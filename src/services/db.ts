@@ -715,6 +715,122 @@ export async function resolveAlert(alertId: string): Promise<FarmAlert> {
   }
 }
 
+export async function updateRecord(id: string, patch: Partial<FarmRecord>): Promise<FarmRecord> {
+  if (getDataMode() === 'demo') {
+    return demoStore.updateRecord(id, patch);
+  }
+  const client = requireLiveClient();
+  const { data, error } = await client
+    .from('records')
+    .update(patch)
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as FarmRecord;
+}
+
+export async function deleteRecord(id: string): Promise<void> {
+  if (getDataMode() === 'demo') {
+    return demoStore.deleteRecord(id);
+  }
+  const client = requireLiveClient();
+  const { error } = await client.from('records').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function reopenAlert(alertId: string): Promise<FarmAlert> {
+  if (getDataMode() === 'demo') {
+    return demoStore.reopenAlert(alertId);
+  }
+  const client = requireLiveClient();
+  const { data, error } = await client
+    .from('alerts')
+    .update({ resolved: false })
+    .eq('id', alertId)
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as FarmAlert;
+}
+
+export async function archiveAnimal(
+  id: string,
+  reason: 'sold' | 'died' | 'moved',
+): Promise<Animal> {
+  if (getDataMode() === 'demo') {
+    return demoStore.archiveAnimal(id, reason);
+  }
+  const client = requireLiveClient();
+  const { data: current, error: fetchErr } = await client
+    .from('animals')
+    .select('*')
+    .eq('id', id)
+    .single();
+  if (fetchErr) throw new Error(fetchErr.message);
+  const animal = current as Animal;
+  const nextMeta = {
+    ...(animal.meta || {}),
+    archived: true,
+    archive_reason: reason,
+    archived_on: new Date().toISOString(),
+  };
+  const { data, error } = await client
+    .from('animals')
+    .update({ meta: nextMeta })
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as Animal;
+}
+
+export async function restoreAnimal(id: string): Promise<Animal> {
+  if (getDataMode() === 'demo') {
+    return demoStore.restoreAnimal(id);
+  }
+  const client = requireLiveClient();
+  const { data: current, error: fetchErr } = await client
+    .from('animals')
+    .select('*')
+    .eq('id', id)
+    .single();
+  if (fetchErr) throw new Error(fetchErr.message);
+  const animal = current as Animal;
+  const nextMeta = {
+    ...(animal.meta || {}),
+    archived: false,
+    archive_reason: undefined,
+    archived_on: undefined,
+  };
+  const { data, error } = await client
+    .from('animals')
+    .update({ meta: nextMeta })
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as Animal;
+}
+
+export async function munshiUndoLast(code: string, pin: string): Promise<{ undone: number }> {
+  if (getDataMode() === 'demo') {
+    return demoStore.munshiUndoLast(code, pin);
+  }
+  const client = requireLiveClient();
+  const { data, error } = await client.rpc('munshi_undo_last', {
+    p_code: code.trim().toUpperCase(),
+    p_pin: pin.trim(),
+  });
+  if (error) throw new Error(error.message);
+  if (typeof data === 'number') return { undone: data };
+  if (data && typeof data === 'object' && 'undone' in data) {
+    return { undone: Number((data as { undone: number }).undone) || 1 };
+  }
+  return { undone: 1 };
+}
+
+
 export async function updateFarm(
   farmId: string,
   patch: Partial<Omit<Farm, 'id' | 'owner_id'>>,

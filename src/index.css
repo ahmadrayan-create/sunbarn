@@ -112,6 +112,7 @@
 }
 
 .register-ruled-paper {
+  background-size: 100% 40px;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,

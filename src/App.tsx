@@ -7,6 +7,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { RegisterSkeleton } from './components/RegisterSkeleton';
 import { RouteMeta } from './components/RouteMeta';
 import { LanguageProvider } from './context/LanguageContext';
+import { ToastProvider } from './components/Toast';
 import { AnimalDetailPage } from './pages/AnimalDetailPage';
 import { BillingPage } from './pages/BillingPage';
 import { HealthPage } from './pages/HealthPage';
@@ -40,37 +41,39 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
         <LanguageProvider>
-          <div className="paper-grain-overlay" aria-hidden="true" />
-          <BrowserRouter>
-            <RouteMeta />
-            <Suspense fallback={<RegisterRouteFallback />}>
-              <Routes>
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/m" element={<Navigate to="/m/OKARA1" replace />} />
-                <Route path="/m/:farmCode" element={<MunshiPage />} />
-                <Route
-                  path="/app"
-                  element={
-                    <ProtectedRoute>
-                      <OwnerLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route index element={<OwnerDashboardPage />} />
-                  <Route path="herd" element={<HerdPage />} />
-                  <Route path="money" element={<MoneyPage />} />
-                  <Route path="sun" element={<SunPage />} />
-                  <Route path="health" element={<HealthPage />} />
-                  <Route path="animals/:id" element={<AnimalDetailPage />} />
-                  <Route path="settings" element={<SettingsPage />} />
-                  <Route path="billing" element={<BillingPage />} />
-                </Route>
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
+          <ToastProvider>
+            <div className="paper-grain-overlay" aria-hidden="true" />
+            <BrowserRouter>
+              <RouteMeta />
+              <Suspense fallback={<RegisterRouteFallback />}>
+                <Routes>
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/m" element={<Navigate to="/m/OKARA1" replace />} />
+                  <Route path="/m/:farmCode" element={<MunshiPage />} />
+                  <Route
+                    path="/app"
+                    element={
+                      <ProtectedRoute>
+                        <OwnerLayout />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route index element={<OwnerDashboardPage />} />
+                    <Route path="herd" element={<HerdPage />} />
+                    <Route path="money" element={<MoneyPage />} />
+                    <Route path="sun" element={<SunPage />} />
+                    <Route path="health" element={<HealthPage />} />
+                    <Route path="animals/:id" element={<AnimalDetailPage />} />
+                    <Route path="settings" element={<SettingsPage />} />
+                    <Route path="billing" element={<BillingPage />} />
+                  </Route>
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </ToastProvider>
         </LanguageProvider>
       </ErrorBoundary>
     </MotionConfig>

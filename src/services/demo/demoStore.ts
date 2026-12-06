@@ -520,6 +520,134 @@ export async function insertOwnerRecords(
   return inserted;
 }
 
+export async function updateRecord(id: string, patch: Partial<FarmRecord>): Promise<FarmRecord> {
+  const state = readState();
+  const idx = state.records.findIndex((r) => r.id === id);
+  if (idx === -1) throw new Error('Record not found.');
+  state.records[idx] = { ...state.records[idx], ...patch };
+  writeState(state);
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'owner',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+  return state.records[idx];
+}
+
+export async function deleteRecord(id: string): Promise<void> {
+  const state = readState();
+  state.records = state.records.filter((r) => r.id !== id);
+  writeState(state);
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'owner',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+}
+
+export async function reopenAlert(id: string): Promise<FarmAlert> {
+  const state = readState();
+  const idx = state.alerts.findIndex((a) => a.id === id);
+  if (idx === -1) throw new Error('Alert not found.');
+  state.alerts[idx] = { ...state.alerts[idx], resolved: false };
+  writeState(state);
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'owner',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+  return state.alerts[idx];
+}
+
+export async function archiveAnimal(
+  id: string,
+  reason: 'sold' | 'died' | 'moved',
+): Promise<Animal> {
+  const state = readState();
+  const idx = state.animals.findIndex((a) => a.id === id);
+  if (idx === -1) throw new Error('Animal not found.');
+  const animal = state.animals[idx];
+  const nextMeta = {
+    ...(animal.meta || {}),
+    archived: true,
+    archive_reason: reason,
+    archived_on: new Date().toISOString(),
+  };
+  state.animals[idx] = { ...animal, meta: nextMeta };
+  writeState(state);
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'owner',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+  return state.animals[idx];
+}
+
+export async function restoreAnimal(id: string): Promise<Animal> {
+  const state = readState();
+  const idx = state.animals.findIndex((a) => a.id === id);
+  if (idx === -1) throw new Error('Animal not found.');
+  const animal = state.animals[idx];
+  const nextMeta = {
+    ...(animal.meta || {}),
+    archived: false,
+    archive_reason: undefined,
+    archived_on: undefined,
+  };
+  state.animals[idx] = { ...animal, meta: nextMeta };
+  writeState(state);
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'owner',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+  return state.animals[idx];
+}
+
+export async function munshiUndoLast(code: string, pin: string): Promise<{ undone: number }> {
+  const state = readState();
+  if (
+    state.farm.code.toUpperCase() !== code.trim().toUpperCase() ||
+    state.farm.munshi_pin !== pin.trim()
+  ) {
+    throw new Error('WRONG_CODE_OR_PIN');
+  }
+
+  // Find most recent munshi batch (created within last 10 minutes or last submission)
+  const munshiRecs = state.records.filter((r) => r.created_by === 'munshi');
+  if (munshiRecs.length === 0) return { undone: 0 };
+
+  const latestTime = munshiRecs[0].created_at;
+  const cutoffTime = new Date(new Date(latestTime).getTime() - 10 * 60 * 1000).toISOString();
+
+  const toRemove = munshiRecs.filter((r) => r.created_at >= cutoffTime);
+  const removeIds = new Set(toRemove.map((r) => r.id));
+
+  state.records = state.records.filter((r) => !removeIds.has(r.id));
+  writeState(state);
+
+  broadcastEvent({
+    farmId: state.farm.id,
+    sourceLabel: 'munshi',
+    newRecords: [],
+    newAlerts: [],
+    at: Date.now(),
+  });
+
+  return { undone: toRemove.length || 1 };
+}
+
+
 export async function createDemoFarm(input: {
   name: string;
   district: string;

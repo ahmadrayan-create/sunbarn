@@ -289,7 +289,7 @@ export function LandingPage() {
             {/* Chapter 05:00 */}
             <article
               id="chapter-0500"
-              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+              className={`pt-6 pb-16 border-b ${ruleBorder} scroll-mt-24 space-y-5`}
             >
               <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
                 <Clock time={ch.c05.time} size="md" />
@@ -299,27 +299,30 @@ export function LandingPage() {
                 {ch.c05.time} · {ch.c05.period}
               </p>
               <h2 className="text-display-sm font-medium mb-4">{ch.c05.title}</h2>
-              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c05.body}</p>
+              <p className={`text-base leading-relaxed mb-6 ${textSecondary}`}>{ch.c05.body}</p>
 
               {/* Torn Register Line + 6 Missed Calls */}
-              <div className={`border ${surfaceBox} rounded-[2px] p-5 register-ruled-paper`}>
-                <div className="flex items-center justify-between gap-4 pb-3 mb-3 border-b border-hairline">
-                  <span className="font-mono-tabular text-xs text-muted">
-                    {ch.c05.registerHeader}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-alert-red font-mono-tabular text-xs font-medium">
-                    <BellIcon className="w-4 h-4" />
+              <div className={`border ${surfaceBox} rounded-[2px] p-6 shadow-sm register-ruled-paper my-4 space-y-4`}>
+                <div className="flex items-center justify-between gap-4 pb-3 border-b border-hairline">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-alert-red" />
+                    <span className="font-mono-tabular text-xs uppercase tracking-wider text-muted font-medium">
+                      {ch.c05.registerHeader}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-dawn border border-hairline rounded-[2px] text-alert-red font-mono-tabular text-xs font-semibold">
+                    <BellIcon className="w-3.5 h-3.5 shrink-0" />
                     {ch.c05.missedCalls}
                   </span>
                 </div>
-                <div className="space-y-3 font-mono-tabular text-sm text-ink">
-                  <div className="flex items-center justify-between py-1">
-                    <span>{ch.c05.registerLine1}</span>
-                    <span className="text-muted">05:14</span>
+                <div className="font-mono-tabular text-sm text-ink space-y-2">
+                  <div className="flex items-center justify-between h-[40px] px-3 bg-milk/80 border border-hairline rounded-[2px]">
+                    <span className="font-medium">{ch.c05.registerLine1}</span>
+                    <span className="text-xs text-muted bg-milk-2 px-2 py-0.5 rounded-[2px]">05:14</span>
                   </div>
-                  <div className="flex items-center justify-between py-1 border-t border-hairline">
-                    <span>{ch.c05.registerLine2}</span>
-                    <span className="text-muted">05:28</span>
+                  <div className="flex items-center justify-between h-[40px] px-3 bg-milk/80 border border-hairline rounded-[2px]">
+                    <span className="font-medium">{ch.c05.registerLine2}</span>
+                    <span className="text-xs text-muted bg-milk-2 px-2 py-0.5 rounded-[2px]">05:28</span>
                   </div>
                 </div>
               </div>

@@ -36,7 +36,7 @@ export function PricingRegister({
         return (
           <div
             key={planKey}
-            className="py-5 sm:py-6 grid grid-cols-1 md:grid-cols-12 items-baseline gap-3 md:gap-6"
+            className="py-6 sm:py-8 grid grid-cols-1 md:grid-cols-12 items-start gap-4 md:gap-8"
           >
             <div className="md:col-span-3 flex items-baseline justify-between md:block">
               <h3 className={`font-display text-2xl font-medium ${nameColor}`}>{tier.name}</h3>
