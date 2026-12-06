@@ -199,6 +199,12 @@ export function LandingPage() {
                 >
                   {t.landing.closing.startFree}
                 </Link>
+                <Link
+                  to="/m/OKARA1"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap`}
+                >
+                  {t.nav.openMunshiDemo}
+                </Link>
               </div>
               {demoError && (
                 <p className="mt-3 text-sm text-alert-red font-medium" role="alert">
@@ -453,6 +459,12 @@ export function LandingPage() {
                 >
                   {t.landing.closing.startFree}
                 </Link>
+                <Link
+                  to="/m/OKARA1"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap"
+                >
+                  {t.nav.openMunshiDemo}
+                </Link>
               </div>
             </article>
           </div>
@@ -463,6 +475,9 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-mono-tabular">
           <span>{t.brand} · {t.landing.kicker}</span>
           <div className="flex items-center gap-6">
+            <Link to="/m/OKARA1" className="hover:underline">
+              {t.nav.openMunshiDemo}
+            </Link>
             <Link to="/login" className="hover:underline">
               {t.nav.signIn}
             </Link>

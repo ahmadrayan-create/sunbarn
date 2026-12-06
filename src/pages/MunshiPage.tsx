@@ -1,0 +1,366 @@
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { BackendNotice } from '../components/BackendNotice';
+import { LanguageToggle } from '../components/LanguageToggle';
+import { MessageComposer } from '../components/MessageComposer';
+import { useLanguage } from '../context/LanguageContext';
+import { isBackendConnected } from '../lib/supabase';
+import { formatLitres, formatPKR } from '../services/calc';
+import { munshiJoin, munshiSubmit } from '../services/db';
+import type { ParsedRecord } from '../services/ai';
+import type { Animal, Farm, FarmRecord } from '../types/farm';
+
+const MUNSHI_STORAGE_KEY = 'sunbarn_munshi_session';
+
+interface StoredMunshiSession {
+  code: string;
+  pin: string;
+}
+
+function loadStoredSession(): StoredMunshiSession | null {
+  try {
+    const raw = window.localStorage.getItem(MUNSHI_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredMunshiSession>;
+    if (typeof parsed.code === 'string' && typeof parsed.pin === 'string') {
+      return { code: parsed.code.toUpperCase(), pin: parsed.pin };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredSession(code: string, pin: string) {
+  try {
+    window.localStorage.setItem(
+      MUNSHI_STORAGE_KEY,
+      JSON.stringify({ code: code.toUpperCase(), pin }),
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearStoredSession() {
+  try {
+    window.localStorage.removeItem(MUNSHI_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function MunshiPage() {
+  const { farmCode = '' } = useParams<{ farmCode: string }>();
+  const normalizedCode = farmCode.trim().toUpperCase();
+  const { lang, t } = useLanguage();
+
+  const [digits, setDigits] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [joining, setJoining] = useState(false);
+  const [autoChecking, setAutoChecking] = useState(true);
+  const [pinError, setPinError] = useState<string | null>(null);
+
+  const [activePin, setActivePin] = useState<string | null>(null);
+  const [farm, setFarm] = useState<Farm | null>(null);
+  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [recent, setRecent] = useState<FarmRecord[]>([]);
+
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const attemptJoin = async (code: string, pin: string, silent = false) => {
+    if (!silent) {
+      setJoining(true);
+      setPinError(null);
+    }
+    try {
+      const res = await munshiJoin(code, pin);
+      saveStoredSession(code, pin);
+      setActivePin(pin);
+      setFarm(res.farm);
+      setAnimals(res.animals);
+      setRecent(res.recent);
+      setPinError(null);
+    } catch (err) {
+      clearStoredSession();
+      setActivePin(null);
+      setFarm(null);
+      if (!silent) {
+        const msg = err instanceof Error ? err.message : '';
+        setPinError(
+          msg.includes('WRONG_CODE_OR_PIN')
+            ? t.munshi.wrongPinError
+            : msg || t.munshi.wrongPinError,
+        );
+      }
+    } finally {
+      setJoining(false);
+      setAutoChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isBackendConnected() || !normalizedCode) {
+      setAutoChecking(false);
+      return;
+    }
+    const stored = loadStoredSession();
+    if (stored && stored.code === normalizedCode && stored.pin.length === 4) {
+      void attemptJoin(stored.code, stored.pin, true);
+    } else {
+      setAutoChecking(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalizedCode]);
+
+  if (!isBackendConnected()) {
+    return <BackendNotice />;
+  }
+
+  const handleDigitChange = (idx: number, raw: string) => {
+    const clean = raw.replace(/\D/g, '').slice(-1);
+    const next: [string, string, string, string] = [...digits] as [
+      string,
+      string,
+      string,
+      string,
+    ];
+    next[idx] = clean;
+    setDigits(next);
+    setPinError(null);
+
+    if (clean && idx < 3) {
+      inputRefs.current[idx + 1]?.focus();
+    }
+
+    const combined = next.join('');
+    if (combined.length === 4 && next.every((d) => d.length === 1)) {
+      void attemptJoin(normalizedCode, combined);
+    }
+  };
+
+  const handleDigitKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !digits[idx] && idx > 0) {
+      inputRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handleDigitPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
+    if (pasted.length === 4) {
+      e.preventDefault();
+      const next: [string, string, string, string] = [
+        pasted[0],
+        pasted[1],
+        pasted[2],
+        pasted[3],
+      ];
+      setDigits(next);
+      inputRefs.current[3]?.focus();
+      void attemptJoin(normalizedCode, pasted);
+    }
+  };
+
+  const handlePinSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const combined = digits.join('');
+    if (combined.length < 4) {
+      setPinError(t.munshi.wrongPinError);
+      return;
+    }
+    void attemptJoin(normalizedCode, combined);
+  };
+
+  const handleLock = () => {
+    clearStoredSession();
+    setActivePin(null);
+    setFarm(null);
+    setAnimals([]);
+    setRecent([]);
+    setDigits(['', '', '', '']);
+    setPinError(null);
+  };
+
+  const handleSaveRecords = async (sourceText: string, recordsToSave: ParsedRecord[]) => {
+    if (!activePin) throw new Error(t.munshi.wrongPinError);
+    const result = await munshiSubmit(normalizedCode, activePin, sourceText, recordsToSave);
+    // Refresh animals and recent entries right away
+    try {
+      const refreshed = await munshiJoin(normalizedCode, activePin);
+      setFarm(refreshed.farm);
+      setAnimals(refreshed.animals);
+      setRecent(refreshed.recent);
+    } catch {
+      // ignore refresh hiccup if save succeeded
+    }
+    return result.saved;
+  };
+
+  if (autoChecking) {
+    return (
+      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
+        <p className="font-mono-tabular text-sm text-muted">{t.munshi.checkingPin}</p>
+      </div>
+    );
+  }
+
+  // PIN ENTRY SCREEN
+  if (!farm || !activePin) {
+    return (
+      <div className="min-h-screen bg-milk text-ink flex flex-col justify-between px-4 py-6">
+        <header className="max-w-md w-full mx-auto flex items-center justify-between gap-4 pb-4 border-b border-hairline">
+          <Link to="/" className="font-display text-2xl font-medium tracking-tight text-ink">
+            {t.brand}
+          </Link>
+          <LanguageToggle />
+        </header>
+
+        <main className="max-w-md w-full mx-auto my-auto py-10">
+          <div className="border border-hairline bg-milk rounded-[2px] p-6 space-y-6">
+            <div>
+              <p className="font-mono-tabular text-xs text-muted mb-1">
+                {t.munshi.farmCodeLabel}:{' '}
+                <span className="text-ink font-semibold">{normalizedCode}</span>
+              </p>
+              <h1 className="text-display-sm font-medium">{t.munshi.pinTitle}</h1>
+              <p className="text-sm text-muted mt-2">{t.munshi.pinSubtitle}</p>
+            </div>
+
+            <form onSubmit={handlePinSubmit} className="space-y-5">
+              <div dir="ltr" className="grid grid-cols-4 gap-3">
+                {digits.map((digit, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => {
+                      inputRefs.current[idx] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={1}
+                    autoComplete="one-time-code"
+                    aria-label={`PIN digit ${idx + 1}`}
+                    value={digit}
+                    onChange={(e) => handleDigitChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                    onPaste={handleDigitPaste}
+                    className="h-16 w-full text-center font-mono-tabular text-2xl font-semibold bg-milk border border-ink rounded-[2px] focus:outline-none focus:bg-milk-2"
+                  />
+                ))}
+              </div>
+
+              {pinError && (
+                <p className="text-sm text-alert-red font-medium" role="alert">
+                  {pinError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={joining}
+                className="w-full min-h-[48px] px-5 py-3 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {joining ? t.munshi.checkingPin : t.munshi.enterPinBtn}
+              </button>
+            </form>
+          </div>
+        </main>
+
+        <footer className="max-w-md w-full mx-auto pt-4 border-t border-hairline text-xs font-mono-tabular text-muted flex items-center justify-between">
+          <span>{t.brand}</span>
+          <Link to="/" className="hover:underline">
+            {t.nav.backHome}
+          </Link>
+        </footer>
+      </div>
+    );
+  }
+
+  // MAIN MUNSHI REGISTER SCREEN (one column, thumb-friendly)
+  const animalNameMap = new Map(animals.map((a) => [a.id, a.name]));
+
+  return (
+    <div className="min-h-screen bg-milk text-ink px-4 py-5">
+      <div className="max-w-lg mx-auto space-y-8">
+        <header className="pb-4 border-b border-hairline flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-medium text-ink truncate">
+              {farm.name}
+            </h1>
+            <p className="font-mono-tabular text-xs text-muted">
+              {farm.code} · {farm.district}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={handleLock}
+              className="min-h-[44px] px-3 py-2 border border-hairline rounded-[2px] text-xs font-mono-tabular text-muted hover:text-ink cursor-pointer whitespace-nowrap"
+            >
+              {t.munshi.switchFarm}
+            </button>
+          </div>
+        </header>
+
+        <section>
+          <MessageComposer
+            animals={animals}
+            prominentMic
+            onSaveRecords={handleSaveRecords}
+          />
+        </section>
+
+        <section className="space-y-3 pt-2 border-t border-hairline">
+          <h2 className="text-base font-medium text-ink">{t.munshi.recentHeading}</h2>
+          {recent.length === 0 ? (
+            <p className="text-sm text-muted py-3">{t.munshi.noRecent}</p>
+          ) : (
+            <div className="border-t border-hairline divide-y divide-hairline">
+              {recent.map((rec) => {
+                const animalName = rec.animal_id ? animalNameMap.get(rec.animal_id) : null;
+                const timeStr = new Date(rec.created_at).toLocaleTimeString(
+                  lang === 'ur' ? 'ur-PK' : 'en-GB',
+                  { hour: '2-digit', minute: '2-digit' },
+                );
+                return (
+                  <div
+                    key={rec.id}
+                    className="py-3 flex items-baseline justify-between gap-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono-tabular text-xs text-muted me-2">
+                        {t.composer.types[rec.type]}
+                      </span>
+                      {animalName && (
+                        <span className="font-medium text-ink me-2">{animalName}</span>
+                      )}
+                      <span className="text-ink/90">
+                        {rec.type === 'milk' &&
+                          `${formatLitres(Number(rec.litres ?? 0))}${
+                            rec.session ? ` · ${rec.session}` : ''
+                          }`}
+                        {rec.type === 'health' && (rec.symptom ?? '')}
+                        {rec.type === 'treatment' &&
+                          `${rec.medicine ?? ''}${
+                            rec.withdrawal_days ? ` (${rec.withdrawal_days}d hold)` : ''
+                          }`}
+                        {(rec.type === 'feed' || rec.type === 'expense') &&
+                          `${rec.item ?? ''}${
+                            rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
+                          }`}
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-xs text-muted shrink-0">
+                      {timeStr}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

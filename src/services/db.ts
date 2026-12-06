@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isBackendConnected, supabase } from '../lib/supabase';
 import type { Animal, Farm, FarmAlert, FarmLoad, FarmRecord } from '../types/farm';
+import type { ParsedRecord } from './ai';
 
 function requireClient() {
   if (!supabase || !isBackendConnected()) {
@@ -151,6 +152,118 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
   return data as Animal;
 }
 
+export interface MunshiJoinResult {
+  farm: Farm;
+  animals: Animal[];
+  recent: FarmRecord[];
+}
+
+export async function munshiJoin(code: string, pin: string): Promise<MunshiJoinResult> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('munshi_join', {
+    p_code: code.trim().toUpperCase(),
+    p_pin: pin.trim(),
+  });
+
+  if (error) {
+    if (error.message.includes('WRONG_CODE_OR_PIN')) {
+      throw new Error('WRONG_CODE_OR_PIN');
+    }
+    throw new Error(error.message);
+  }
+
+  if (!data || typeof data !== 'object') {
+    throw new Error('WRONG_CODE_OR_PIN');
+  }
+
+  const payload = data as {
+    farm?: Farm;
+    animals?: Animal[];
+    recent?: FarmRecord[];
+    error?: string;
+  };
+
+  if (payload.error === 'WRONG_CODE_OR_PIN' || !payload.farm) {
+    throw new Error('WRONG_CODE_OR_PIN');
+  }
+
+  return {
+    farm: payload.farm,
+    animals: Array.isArray(payload.animals) ? payload.animals : [],
+    recent: Array.isArray(payload.recent) ? payload.recent : [],
+  };
+}
+
+export async function munshiSubmit(
+  code: string,
+  pin: string,
+  sourceText: string,
+  records: ParsedRecord[],
+): Promise<{ saved: number }> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('munshi_submit', {
+    p_code: code.trim().toUpperCase(),
+    p_pin: pin.trim(),
+    p_source_text: sourceText,
+    p_records: records,
+  });
+
+  if (error) {
+    if (error.message.includes('WRONG_CODE_OR_PIN')) {
+      throw new Error('WRONG_CODE_OR_PIN');
+    }
+    throw new Error(error.message);
+  }
+
+  if (typeof data === 'number') {
+    return { saved: data };
+  }
+
+  if (data && typeof data === 'object' && 'saved' in data) {
+    return { saved: Number((data as { saved: number }).saved) || records.length };
+  }
+
+  return { saved: records.length };
+}
+
+export async function insertOwnerRecords(
+  farmId: string,
+  sourceText: string,
+  records: ParsedRecord[],
+): Promise<FarmRecord[]> {
+  const client = requireClient();
+  const rows = records.map((rec) => ({
+    farm_id: farmId,
+    animal_id: rec.animal_id || null,
+    type: rec.type,
+    litres: rec.litres,
+    session: rec.session,
+    symptom: rec.symptom,
+    medicine: rec.medicine,
+    withdrawal_days: rec.withdrawal_days,
+    item: rec.item,
+    quantity: rec.quantity,
+    unit: rec.unit,
+    amount_pkr: rec.amount_pkr,
+    assumption: rec.assumption,
+    source_text: sourceText || null,
+    matched_phrase: rec.matched_phrase,
+    created_by: 'owner' as const,
+  }));
+
+  const { data, error } = await client.from('records').insert(rows).select('*');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as FarmRecord[];
+}
+
+export interface LiveArrivalNotice {
+  id: string;
+  time: string;
+  sourceLabel: 'munshi' | 'owner' | 'system';
+  summary: string;
+  animalIds: string[];
+}
+
 export interface FarmDataState {
   farm: Farm | null;
   animals: Animal[];
@@ -159,10 +272,58 @@ export interface FarmDataState {
   loads: FarmLoad[];
   loading: boolean;
   error: string | null;
+  latestArrival: LiveArrivalNotice | null;
+  highlightedAnimalIds: string[];
+  dismissArrival: () => void;
   refresh: () => Promise<void>;
   setFarmLocal: (farm: Farm) => void;
   removeAlertLocal: (alertId: string) => void;
   upsertAnimalLocal: (animal: Animal) => void;
+}
+
+function buildArrivalSummary(
+  incomingRecords: FarmRecord[],
+  incomingAlerts: FarmAlert[],
+  animals: Animal[],
+): string {
+  const nameById = new Map<string, string>();
+  for (const a of animals) nameById.set(a.id, a.name);
+
+  const parts: string[] = [];
+
+  for (const rec of incomingRecords) {
+    const animalName = rec.animal_id ? nameById.get(rec.animal_id) : null;
+    if (rec.type === 'milk' && rec.litres !== null) {
+      parts.push(
+        `${animalName ? `${animalName} ` : ''}${Number(rec.litres).toFixed(1).replace(/\.0$/, '')} L`,
+      );
+    } else if (rec.type === 'treatment' && rec.medicine) {
+      parts.push(
+        `${animalName ? `${animalName} ` : ''}${rec.medicine}${
+          rec.withdrawal_days ? ` (${rec.withdrawal_days}d hold)` : ''
+        }`,
+      );
+    } else if (rec.type === 'feed' || rec.type === 'expense') {
+      const itemLabel = rec.item ?? rec.type;
+      const amt = rec.amount_pkr ? ` Rs ${Math.round(rec.amount_pkr).toLocaleString('en-PK')}` : '';
+      parts.push(`${itemLabel}${amt}`);
+    } else if (rec.type === 'health' && rec.symptom && incomingAlerts.length === 0) {
+      parts.push(`${animalName ? `${animalName} ` : ''}${rec.symptom}`);
+    }
+  }
+
+  for (const al of incomingAlerts) {
+    if (al.kind === 'health' || al.kind === 'milk_drop' || al.kind === 'treatment') {
+      const label = al.reason.toLowerCase().includes('fever') || al.reason.toLowerCase().includes('bukhar')
+        ? 'fever alert'
+        : al.reason;
+      parts.push(label);
+    } else {
+      parts.push(al.reason);
+    }
+  }
+
+  return parts.slice(0, 4).join(', ') || 'Register updated';
 }
 
 export function useFarmData(): FarmDataState {
@@ -173,6 +334,17 @@ export function useFarmData(): FarmDataState {
   const [loads, setLoads] = useState<FarmLoad[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [latestArrival, setLatestArrival] = useState<LiveArrivalNotice | null>(null);
+  const [highlightedAnimalIds, setHighlightedAnimalIds] = useState<string[]>([]);
+
+  const animalsRef = useRef<Animal[]>([]);
+  animalsRef.current = animals;
+
+  const pendingRecordsRef = useRef<FarmRecord[]>([]);
+  const pendingAlertsRef = useRef<FarmAlert[]>([]);
+  const flushTimerRef = useRef<number | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   const loadAll = useCallback(async () => {
     if (!isBackendConnected() || !supabase) {
@@ -220,19 +392,81 @@ export function useFarmData(): FarmDataState {
     if (!client || !farm?.id) return;
 
     const farmId = farm.id;
+
+    const scheduleArrivalFlush = () => {
+      if (flushTimerRef.current !== null) {
+        window.clearTimeout(flushTimerRef.current);
+      }
+      flushTimerRef.current = window.setTimeout(() => {
+        const recBatch = [...pendingRecordsRef.current];
+        const alertBatch = [...pendingAlertsRef.current];
+        pendingRecordsRef.current = [];
+        pendingAlertsRef.current = [];
+        flushTimerRef.current = null;
+
+        if (recBatch.length === 0 && alertBatch.length === 0) return;
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const affectedIds = Array.from(
+          new Set(
+            [...recBatch.map((r) => r.animal_id), ...alertBatch.map((a) => a.animal_id)].filter(
+              (id): id is string => Boolean(id),
+            ),
+          ),
+        );
+
+        const primarySource =
+          recBatch.find((r) => r.created_by === 'munshi')?.created_by ??
+          recBatch[0]?.created_by ??
+          'munshi';
+
+        const summary = buildArrivalSummary(recBatch, alertBatch, animalsRef.current);
+
+        setLatestArrival({
+          id: `${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+          time: `${hh}:${mm}`,
+          sourceLabel: primarySource,
+          summary,
+          animalIds: affectedIds,
+        });
+
+        if (affectedIds.length > 0) {
+          setHighlightedAnimalIds(affectedIds);
+          if (highlightTimerRef.current !== null) {
+            window.clearTimeout(highlightTimerRef.current);
+          }
+          highlightTimerRef.current = window.setTimeout(() => {
+            setHighlightedAnimalIds([]);
+            highlightTimerRef.current = null;
+          }, 5000);
+        }
+      }, 350);
+    };
+
     const channel = client
       .channel(`sunbarn-farm-${farmId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'records', filter: `farm_id=eq.${farmId}` },
-        () => {
+        (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            pendingRecordsRef.current.push(payload.new as FarmRecord);
+            scheduleArrivalFlush();
+          }
           void getRecentRecords(farmId, 8).then(setRecords).catch(() => {});
+          void getAnimals(farmId).then(setAnimals).catch(() => {});
         },
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'alerts', filter: `farm_id=eq.${farmId}` },
-        () => {
+        (payload) => {
+          if (payload.eventType === 'INSERT' && payload.new) {
+            pendingAlertsRef.current.push(payload.new as FarmAlert);
+            scheduleArrivalFlush();
+          }
           void getOpenAlerts(farmId).then(setAlerts).catch(() => {});
         },
       )
@@ -246,9 +480,15 @@ export function useFarmData(): FarmDataState {
       .subscribe();
 
     return () => {
+      if (flushTimerRef.current !== null) window.clearTimeout(flushTimerRef.current);
+      if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
       void client.removeChannel(channel);
     };
   }, [farm?.id]);
+
+  const dismissArrival = useCallback(() => {
+    setLatestArrival(null);
+  }, []);
 
   const setFarmLocal = useCallback((nextFarm: Farm) => {
     setFarm(nextFarm);
@@ -278,6 +518,9 @@ export function useFarmData(): FarmDataState {
     loads,
     loading,
     error,
+    latestArrival,
+    highlightedAnimalIds,
+    dismissArrival,
     refresh: loadAll,
     setFarmLocal,
     removeAlertLocal,

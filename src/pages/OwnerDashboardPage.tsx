@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { MessageComposer } from '../components/MessageComposer';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { BellIcon, TagIcon } from '../components/Pictograms';
 import { SparkBar7 } from '../components/SparkBar7';
 import { useLanguage } from '../context/LanguageContext';
+import type { ParsedRecord } from '../services/ai';
 import {
   animalLitresSeries7,
   animalLitresToday,
@@ -16,7 +18,7 @@ import {
   profitPerDay,
   weeklyLeak,
 } from '../services/calc';
-import { resolveAlert } from '../services/db';
+import { insertOwnerRecords, resolveAlert } from '../services/db';
 import type { Animal, FarmAlert } from '../types/farm';
 
 type HerdSort = 'loss' | 'name';
@@ -46,7 +48,15 @@ export function OwnerDashboardPage() {
   const [searchParams] = useSearchParams();
   const activeSection = searchParams.get('tab') || 'today';
 
-  const { farm, animals, records, alerts, removeAlertLocal } = useOwnerContext();
+  const {
+    farm,
+    animals,
+    records,
+    alerts,
+    highlightedAnimalIds,
+    refresh,
+    removeAlertLocal,
+  } = useOwnerContext();
 
   const [leakOpen, setLeakOpen] = useState(false);
   const [herdSort, setHerdSort] = useState<HerdSort>('loss');
@@ -212,10 +222,13 @@ export function OwnerDashboardPage() {
           <tbody>
             {rows.map(({ animal, todayL, series7, profit, onHold }) => {
               const isLoss = profit < 0;
+              const isHighlighted = highlightedAnimalIds.includes(animal.id);
               return (
                 <tr
                   key={animal.id}
-                  className="border-b border-hairline hover:bg-milk-2/70 transition-colors"
+                  className={`border-b border-hairline transition-colors duration-300 ${
+                    isHighlighted ? 'bg-butter-sun/25' : 'hover:bg-milk-2/70'
+                  }`}
                 >
                   <td className="py-3.5 pe-4 font-mono-tabular text-sm text-muted whitespace-nowrap">
                     #{animal.tag}
@@ -340,9 +353,24 @@ export function OwnerDashboardPage() {
     );
   }
 
-  // Default: TODAY view (Money Leak + breakdown drawer + Top Alerts + Herd Snapshot)
+  const handleOwnerQuickLog = async (sourceText: string, parsed: ParsedRecord[]) => {
+    const savedRows = await insertOwnerRecords(farm.id, sourceText, parsed);
+    await refresh();
+    return savedRows.length || parsed.length;
+  };
+
+  // Default: TODAY view (Quick Log + Money Leak + breakdown drawer + Top Alerts + Herd Snapshot)
   return (
     <div className="space-y-12">
+      {/* Owner Quick Log */}
+      <section className="border border-hairline bg-milk rounded-[2px] p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 className="text-lg font-medium text-ink">{t.app.quickLog.heading}</h2>
+          <p className="text-sm text-muted">{t.app.quickLog.subheading}</p>
+        </div>
+        <MessageComposer animals={animals} onSaveRecords={handleOwnerQuickLog} />
+      </section>
+
       {/* a) Money Leak Banner & Breakdown Drawer */}
       <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 sm:p-7">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

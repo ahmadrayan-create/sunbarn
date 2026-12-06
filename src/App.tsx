@@ -6,6 +6,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { AnimalDetailPage } from './pages/AnimalDetailPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { MunshiPage } from './pages/MunshiPage';
 import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignupPage } from './pages/SignupPage';
@@ -20,6 +21,8 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/m" element={<Navigate to="/m/OKARA1" replace />} />
+            <Route path="/m/:farmCode" element={<MunshiPage />} />
             <Route
               path="/app"
               element={

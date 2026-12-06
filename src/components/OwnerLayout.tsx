@@ -1,10 +1,55 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { LanguageToggle } from './LanguageToggle';
+import { BellIcon } from './Pictograms';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
 import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
+
+function CountUpMetric({
+  value,
+  format,
+}: {
+  value: number;
+  format: (n: number) => string;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+  const prevRef = useRef(value);
+
+  useEffect(() => {
+    const startVal = prevRef.current;
+    prevRef.current = value;
+
+    if (prefersReducedMotion || startVal === value) {
+      setDisplay(value);
+      return;
+    }
+
+    const duration = 550;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(startVal + (value - startVal) * eased);
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplay(value);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [value, prefersReducedMotion]);
+
+  return <>{format(display)}</>;
+}
 
 export type OwnerTab = 'today' | 'alerts' | 'herd' | 'settings';
 
@@ -167,13 +212,13 @@ export function OwnerLayout() {
           <div>
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.litresToday}</p>
             <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-ink">
-              {formatLitres(totalLitresToday)}
+              <CountUpMetric value={totalLitresToday} format={formatLitres} />
             </p>
           </div>
           <div className="border-s border-hairline ps-4 sm:ps-8">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.sellableRevenue}</p>
             <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-grass">
-              {formatPKR(revenueToday)}
+              <CountUpMetric value={revenueToday} format={formatPKR} />
             </p>
           </div>
           <div className="border-s border-hairline ps-4 sm:ps-8">
@@ -183,7 +228,7 @@ export function OwnerLayout() {
                 openAlertsCount > 0 ? 'text-alert-red' : 'text-ink'
               }`}
             >
-              {openAlertsCount}
+              <CountUpMetric value={openAlertsCount} format={(n) => String(Math.round(n))} />
             </p>
           </div>
         </div>
@@ -217,7 +262,43 @@ export function OwnerLayout() {
         </nav>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+        <AnimatePresence>
+          {farmState.latestArrival && (
+            <motion.div
+              key={farmState.latestArrival.id}
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              role="status"
+              className="border border-butter-sun bg-dawn rounded-[2px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2.5 text-sm text-ink">
+                <BellIcon className="w-4 h-4 text-barn-blue shrink-0" />
+                <span>
+                  <strong className="font-medium">
+                    {farmState.latestArrival.sourceLabel === 'owner'
+                      ? t.app.arrival.prefixOwner
+                      : t.app.arrival.prefixMunshi}
+                  </strong>{' '}
+                  <span className="font-mono-tabular text-xs text-muted">
+                    · {farmState.latestArrival.time} ·
+                  </span>{' '}
+                  <span>{farmState.latestArrival.summary}</span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={farmState.dismissArrival}
+                className="min-h-[36px] px-2.5 py-1 border border-hairline bg-milk rounded-[2px] text-xs font-mono-tabular text-muted hover:text-ink cursor-pointer"
+              >
+                {t.app.arrival.dismiss}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <Outlet context={farmState} />
       </main>
 

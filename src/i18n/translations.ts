@@ -10,6 +10,7 @@ export interface Translations {
     enterDemo: string;
     backHome: string;
     signOut: string;
+    openMunshiDemo: string;
   };
   landing: {
     kicker: string;
@@ -225,7 +226,71 @@ export interface Translations {
     loading: string;
     noFarmTitle: string;
     noFarmBody: string;
-    retry: string;
+      retry: string;
+    quickLog: {
+      heading: string;
+      subheading: string;
+    };
+    arrival: {
+      prefixMunshi: string;
+      prefixOwner: string;
+      dismiss: string;
+    };
+  };
+  munshi: {
+    pinTitle: string;
+    pinSubtitle: string;
+    farmCodeLabel: string;
+    enterPinBtn: string;
+    checkingPin: string;
+    wrongPinError: string;
+    switchFarm: string;
+    recentHeading: string;
+    noRecent: string;
+    savedPrefix: string;
+    savedSuffix: string;
+  };
+  composer: {
+    placeholder: string;
+    send: string;
+    reading: string;
+    micStart: string;
+    micListening: string;
+    micStop: string;
+    micError: string;
+    confirmHeading: string;
+    highlightedLabel: string;
+    unmatchedLabel: string;
+    milkHoldWarningBefore: string;
+    milkHoldWarningAfter: string;
+    milkHoldDaysPrefix: string;
+    milkHoldDaysSuffix: string;
+    removeLine: string;
+    confirmBtn: string;
+    savingBtn: string;
+    editMessageBtn: string;
+    parseFailedNote: string;
+    noRecordsNote: string;
+    manualTitle: string;
+    animalSelect: string;
+    farmWideOption: string;
+    typeLabel: string;
+    litresLabel: string;
+    sessionLabel: string;
+    morning: string;
+    evening: string;
+    noteLabel: string;
+    withdrawalLabel: string;
+    amountLabel: string;
+    saveManualBtn: string;
+    backToMessageBtn: string;
+    types: {
+      milk: string;
+      health: string;
+      treatment: string;
+      feed: string;
+      expense: string;
+    };
   };
 }
 
@@ -240,6 +305,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       enterDemo: 'Enter demo farm',
       backHome: 'Back to story',
       signOut: 'Sign out',
+      openMunshiDemo: 'Open munshi demo',
     },
     landing: {
       kicker: 'Okara · Sahiwal · Pattoki · Lahore',
@@ -457,6 +523,70 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       noFarmTitle: 'No farm connected to this account',
       noFarmBody: 'Create your farm register to track daily milk, feed cost, and alerts.',
       retry: 'Try again',
+      quickLog: {
+        heading: 'Log today’s update',
+        subheading: 'Type or speak a shed update in Urdu, Roman Urdu, or English.',
+      },
+      arrival: {
+        prefixMunshi: 'New from munshi',
+        prefixOwner: 'Logged by owner',
+        dismiss: 'Dismiss',
+      },
+    },
+    munshi: {
+      pinTitle: 'Munshi register PIN',
+      pinSubtitle: 'Enter the 4-digit PIN for this farm to log milking, feed, and health updates.',
+      farmCodeLabel: 'Farm code',
+      enterPinBtn: 'Open register',
+      checkingPin: 'Opening…',
+      wrongPinError: 'Code or PIN is wrong — کوڈ یا پن غلط ہے',
+      switchFarm: 'Lock register',
+      recentHeading: 'Recent entries',
+      noRecent: 'No recent entries logged yet.',
+      savedPrefix: 'Saved',
+      savedSuffix: 'entries',
+    },
+    composer: {
+      placeholder: 'آج کیا ہوا؟ — What happened today?',
+      send: 'Send',
+      reading: 'Reading message…',
+      micStart: 'Speak update',
+      micListening: 'Listening… tap to stop',
+      micStop: 'Stop listening',
+      micError: 'Could not hear speech clearly. Please type or try again.',
+      confirmHeading: 'Check register entries before saving',
+      highlightedLabel: 'Matched phrases in your message',
+      unmatchedLabel: 'Not matched automatically',
+      milkHoldWarningBefore: '’s milk is on hold until',
+      milkHoldWarningAfter: '. Do not mix it in the chiller.',
+      milkHoldDaysPrefix: 'milk hold',
+      milkHoldDaysSuffix: 'days',
+      removeLine: 'Remove',
+      confirmBtn: 'Confirm',
+      savingBtn: 'Saving…',
+      editMessageBtn: 'Edit message',
+      parseFailedNote: 'Automatic reading could not process that message. Enter the entry below.',
+      noRecordsNote: 'No structured entries were detected. Log it manually below or edit the message.',
+      manualTitle: 'Manual register entry',
+      animalSelect: 'Animal',
+      farmWideOption: 'Farm-wide (no specific animal)',
+      typeLabel: 'Entry type',
+      litresLabel: 'Litres',
+      sessionLabel: 'Session',
+      morning: 'Morning',
+      evening: 'Evening',
+      noteLabel: 'Note / symptom / item',
+      withdrawalLabel: 'Milk hold (days)',
+      amountLabel: 'Total amount (Rs)',
+      saveManualBtn: 'Save entry',
+      backToMessageBtn: 'Back to message',
+      types: {
+        milk: 'Milk',
+        health: 'Health',
+        treatment: 'Treatment',
+        feed: 'Feed',
+        expense: 'Expense',
+      },
     },
   },
   ur: {
@@ -469,6 +599,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       enterDemo: 'ڈیمو فارم دیکھیں',
       backHome: 'کہانی پر واپس',
       signOut: 'سائن آؤٹ',
+      openMunshiDemo: 'منشی ڈیمو کھولیں',
     },
     landing: {
       kicker: 'اوکاڑہ · ساہیوال · پتوکی · لاہور',
@@ -686,6 +817,70 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       noFarmTitle: 'اس اکاؤنٹ سے کوئی فارم منسلک نہیں',
       noFarmBody: 'روزانہ دودھ، چارے اور الرٹس دیکھنے کے لیے اپنا فارم بنائیں۔',
       retry: 'دوبارہ کوشش کریں',
+      quickLog: {
+        heading: 'آج کا اندراج لکھیں',
+        subheading: 'اردو، رومن اردو یا انگریزی میں فارم کی بات لکھیں یا بولیں۔',
+      },
+      arrival: {
+        prefixMunshi: 'منشی کی جانب سے نیا اندراج',
+        prefixOwner: 'مالک کا نیا اندراج',
+        dismiss: 'بند کریں',
+      },
+    },
+    munshi: {
+      pinTitle: 'منشی رجسٹر پن',
+      pinSubtitle: 'اس فارم کا ۴ ہندسوں کا پن درج کریں تاکہ دودھ، چارے اور علاج کا اندراج ہو سکے۔',
+      farmCodeLabel: 'فارم کوڈ',
+      enterPinBtn: 'رجسٹر کھولیں',
+      checkingPin: 'کھل رہا ہے…',
+      wrongPinError: 'کوڈ یا پن غلط ہے — Code or PIN is wrong',
+      switchFarm: 'رجسٹر بند کریں',
+      recentHeading: 'حالیہ اندراجات',
+      noRecent: 'ابھی کوئی حالیہ اندراج موجود نہیں ہے۔',
+      savedPrefix: 'محفوظ ہوئے:',
+      savedSuffix: 'اندراجات',
+    },
+    composer: {
+      placeholder: 'آج کیا ہوا؟ — What happened today?',
+      send: 'بھیجیں',
+      reading: 'تحریر پڑھی جا رہی ہے…',
+      micStart: 'بول کر لکھوائیں',
+      micListening: 'سن رہے ہیں… روکنے کے لیے دبائیں',
+      micStop: 'سننا بند کریں',
+      micError: 'آواز واضح سمجھ نہیں آئی۔ براہ کرم لکھ دیں یا دوبارہ بولیں۔',
+      confirmHeading: 'محفوظ کرنے سے پہلے اندراجات چیک کریں',
+      highlightedLabel: 'آپ کی تحریر میں پہچانے گئے جملے',
+      unmatchedLabel: 'جو بات الگ سے سمجھ نہیں آئی',
+      milkHoldWarningBefore: 'کا دودھ اس تاریخ تک روک پر ہے:',
+      milkHoldWarningAfter: '۔ اسے چلر میں شامل نہ کریں۔',
+      milkHoldDaysPrefix: 'دودھ روک',
+      milkHoldDaysSuffix: 'دن',
+      removeLine: 'ہٹائیں',
+      confirmBtn: 'تصدیق کریں',
+      savingBtn: 'محفوظ ہو رہا ہے…',
+      editMessageBtn: 'تحریر بدلیں',
+      parseFailedNote: 'خودکار نظام تحریر نہیں پڑھ سکا۔ نیچے ہاتھ سے اندراج درج کریں۔',
+      noRecordsNote: 'کوئی واضح اندراج نہیں ملا۔ نیچے ہاتھ سے درج کریں یا تحریر بدلیں۔',
+      manualTitle: 'دستی رجسٹر اندراج',
+      animalSelect: 'جانور',
+      farmWideOption: 'پورا فارم (کسی ایک جانور کا نہیں)',
+      typeLabel: 'قسم',
+      litresLabel: 'لیٹر',
+      sessionLabel: 'وقت',
+      morning: 'صبح',
+      evening: 'شام',
+      noteLabel: 'تفصیل / علامت / چیز',
+      withdrawalLabel: 'دودھ روک (دن)',
+      amountLabel: 'کل رقم (روپے)',
+      saveManualBtn: 'اندراج محفوظ کریں',
+      backToMessageBtn: 'تحریر پر واپس',
+      types: {
+        milk: 'دودھ',
+        health: 'صحت',
+        treatment: 'علاج',
+        feed: 'چارہ',
+        expense: 'خرچ',
+      },
     },
   },
 };
