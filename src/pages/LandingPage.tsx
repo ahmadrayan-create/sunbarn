@@ -1,0 +1,477 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { Clock } from '../components/Clock';
+import { LanguageToggle } from '../components/LanguageToggle';
+import { BellIcon, DropIcon, PlugIcon, SunIcon, TagIcon } from '../components/Pictograms';
+import { SunArc } from '../components/SunArc';
+import { useLanguage } from '../context/LanguageContext';
+import { isBackendConnected, supabase } from '../lib/supabase';
+
+const CHAPTER_TIMES = ['05:00', '10:00', '13:00', '17:00', '21:00'] as const;
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function lerpColor(a: string, b: string, t: number): string {
+  const clamped = Math.max(0, Math.min(1, t));
+  const [r1, g1, b1] = hexToRgb(a);
+  const [r2, g2, b2] = hexToRgb(b);
+  const r = Math.round(r1 + (r2 - r1) * clamped);
+  const g = Math.round(g1 + (g2 - g1) * clamped);
+  const bl = Math.round(b1 + (b2 - b1) * clamped);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+function getDayColor(progress: number): string {
+  // Dawn #F3E3D3 -> Noon #F7F4EC -> Dusk #EBD9C2 -> Night #1C2430
+  if (progress <= 0.35) {
+    return lerpColor('#F3E3D3', '#F7F4EC', progress / 0.35);
+  }
+  if (progress <= 0.65) {
+    return lerpColor('#F7F4EC', '#EBD9C2', (progress - 0.35) / 0.3);
+  }
+  if (progress <= 0.84) {
+    return lerpColor('#EBD9C2', '#1C2430', (progress - 0.65) / 0.19);
+  }
+  return '#1C2430';
+}
+
+export function LandingPage() {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    setScrollProgress(latest);
+    if (latest < 0.22) setActiveChapter(0);
+    else if (latest < 0.42) setActiveChapter(1);
+    else if (latest < 0.62) setActiveChapter(2);
+    else if (latest < 0.78) setActiveChapter(3);
+    else setActiveChapter(4);
+  });
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setScrollProgress(0);
+    }
+  }, [prefersReducedMotion]);
+
+  const isNight = scrollProgress >= 0.76;
+  const bgColor = prefersReducedMotion ? '#F3E3D3' : getDayColor(scrollProgress);
+
+  const handleEnterDemo = async () => {
+    setDemoError(null);
+    if (!isBackendConnected() || !supabase) {
+      navigate('/login');
+      return;
+    }
+
+    setDemoLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: 'demo@sunbarn.pk',
+        password: 'sunbarn-demo-2026',
+      });
+      if (error) {
+        setDemoError(error.message);
+        setDemoLoading(false);
+        return;
+      }
+      navigate('/app');
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : t.auth.errors.generic);
+      setDemoLoading(false);
+    }
+  };
+
+  const textPrimary = isNight ? 'text-milk' : 'text-ink';
+  const textSecondary = isNight ? 'text-milk/80' : 'text-muted';
+  const ruleBorder = isNight ? 'border-milk/20' : 'border-hairline';
+  const surfaceBox = isNight ? 'bg-milk/5 border-milk/25' : 'bg-milk border-hairline';
+
+  const ch = t.landing.chapters;
+
+  return (
+    <div
+      ref={containerRef}
+      className={`min-h-screen transition-colors duration-200 ${textPrimary}`}
+      style={{ backgroundColor: bgColor }}
+    >
+      {/* Top Bar Contract: Brand wordmark — concise nav — primary action */}
+      <header
+        className={`sticky top-0 z-40 border-b ${ruleBorder} backdrop-blur-none transition-colors duration-200`}
+        style={{ backgroundColor: bgColor }}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
+          <Link
+            to="/"
+            className="font-display text-2xl font-medium tracking-tight whitespace-nowrap shrink-0"
+          >
+            {t.brand}
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm">
+            {CHAPTER_TIMES.map((time, idx) => (
+              <a
+                key={time}
+                href={`#chapter-${time.replace(':', '')}`}
+                className={`font-mono-tabular whitespace-nowrap shrink-0 transition-opacity duration-200 hover:opacity-100 ${
+                  activeChapter === idx ? 'underline underline-offset-4 opacity-100' : 'opacity-65'
+                }`}
+              >
+                {time}
+              </a>
+            ))}
+            <Link
+              to="/login"
+              className="whitespace-nowrap shrink-0 opacity-80 hover:opacity-100 transition-opacity duration-200"
+            >
+              {t.nav.signIn}
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <LanguageToggle nightMode={isNight} />
+            <Link
+              to="/signup"
+              className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[2px] text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
+                isNight
+                  ? 'bg-butter-sun text-ink hover:bg-milk'
+                  : 'bg-ink text-milk hover:bg-barn-blue'
+              }`}
+            >
+              {t.nav.startFree}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Hero Arrival Sequence (Only animated arrival on the first chapter, < 1.2s) */}
+        <section className={`py-12 sm:py-20 border-b ${ruleBorder}`}>
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end"
+          >
+            <div className="lg:col-span-8">
+              <p className={`font-mono-tabular text-xs mb-4 ${textSecondary}`}>
+                {t.landing.kicker}
+              </p>
+              <h1 className="text-display-lg font-medium mb-6">
+                {t.landing.headline}
+              </h1>
+              <p className={`text-lg max-w-2xl leading-relaxed mb-8 ${textSecondary}`}>
+                {t.landing.subhead}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleEnterDemo}
+                  disabled={demoLoading}
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                >
+                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.closing.enterDemo}
+                </button>
+                <Link
+                  to="/signup"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 border ${ruleBorder} rounded-[2px] text-base font-medium hover:border-ink transition-colors duration-200 whitespace-nowrap`}
+                >
+                  {t.landing.closing.startFree}
+                </Link>
+              </div>
+              {demoError && (
+                <p className="mt-3 text-sm text-alert-red font-medium" role="alert">
+                  {demoError}
+                </p>
+              )}
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end">
+              <SunArc progress={0.04} nightMode={false} />
+              <span className={`font-mono-tabular text-xs mt-2 ${textSecondary}`}>
+                {t.landing.scrollPrompt}
+              </span>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* 12-Column Editorial Story with Sticky Clock & SunArc on Desktop */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-12 lg:py-20">
+          {/* Left Sticky Clock + Solar Arc Column (Desktop) */}
+          <aside className="hidden lg:block lg:col-span-4">
+            <div className="sticky top-28 space-y-6">
+              <div>
+                <p className={`font-mono-tabular text-xs mb-2 ${textSecondary}`}>
+                  {t.nav.story}
+                </p>
+                <Clock time={CHAPTER_TIMES[activeChapter]} size="lg" />
+              </div>
+              <SunArc progress={scrollProgress} nightMode={isNight} />
+              <div className={`pt-4 border-t ${ruleBorder} space-y-2`}>
+                {CHAPTER_TIMES.map((time, idx) => (
+                  <a
+                    key={time}
+                    href={`#chapter-${time.replace(':', '')}`}
+                    className={`flex items-center justify-between py-1 text-xs font-mono-tabular transition-opacity ${
+                      activeChapter === idx ? 'opacity-100 font-semibold' : 'opacity-50 hover:opacity-80'
+                    }`}
+                  >
+                    <span>{time}</span>
+                    <span>
+                      {idx === 0 && ch.c05.period}
+                      {idx === 1 && ch.c10.period}
+                      {idx === 2 && ch.c13.period}
+                      {idx === 3 && ch.c17.period}
+                      {idx === 4 && ch.c21.period}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Chapters Column */}
+          <div className="lg:col-span-7 lg:col-start-6 space-y-20 sm:space-y-28">
+            {/* Chapter 05:00 */}
+            <article
+              id="chapter-0500"
+              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
+                <Clock time={ch.c05.time} size="md" />
+                <span className={`font-mono-tabular text-xs ${textSecondary}`}>{ch.c05.period}</span>
+              </div>
+              <p className={`hidden lg:block font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {ch.c05.time} · {ch.c05.period}
+              </p>
+              <h2 className="text-display-sm font-medium mb-4">{ch.c05.title}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c05.body}</p>
+
+              {/* Torn Register Line + 6 Missed Calls */}
+              <div className={`border ${surfaceBox} rounded-[2px] p-5 register-ruled-paper`}>
+                <div className="flex items-center justify-between gap-4 pb-3 mb-3 border-b border-hairline">
+                  <span className="font-mono-tabular text-xs text-muted">
+                    {ch.c05.registerHeader}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs font-medium bg-milk">
+                    <BellIcon className="w-4 h-4" />
+                    {ch.c05.missedCalls}
+                  </span>
+                </div>
+                <div className="space-y-3 font-mono-tabular text-sm text-ink">
+                  <div className="flex items-center justify-between py-1">
+                    <span>{ch.c05.registerLine1}</span>
+                    <span className="text-muted">05:14</span>
+                  </div>
+                  <div className="flex items-center justify-between py-1 border-t border-hairline/70">
+                    <span>{ch.c05.registerLine2}</span>
+                    <span className="text-muted">05:28</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* Chapter 10:00 */}
+            <article
+              id="chapter-1000"
+              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
+                <Clock time={ch.c10.time} size="md" />
+                <span className={`font-mono-tabular text-xs ${textSecondary}`}>{ch.c10.period}</span>
+              </div>
+              <p className={`hidden lg:block font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {ch.c10.time} · {ch.c10.period}
+              </p>
+              <h2 className="text-display-sm font-medium mb-4">{ch.c10.title}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c10.body}</p>
+
+              <div className="border border-alert-red bg-milk rounded-[2px] p-5 text-ink">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hairline">
+                  <div className="flex items-center gap-2.5">
+                    <TagIcon className="w-5 h-5 text-alert-red shrink-0" />
+                    <span className="font-medium text-base">{ch.c10.rowLabel}</span>
+                  </div>
+                  <span className="font-mono-tabular text-base font-semibold text-alert-red">
+                    {ch.c10.rowDelta}
+                  </span>
+                </div>
+                <p className="mt-3 font-mono-tabular text-xs text-muted">{ch.c10.rowNote}</p>
+              </div>
+            </article>
+
+            {/* Chapter 13:00 */}
+            <article
+              id="chapter-1300"
+              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
+                <Clock time={ch.c13.time} size="md" />
+                <span className={`font-mono-tabular text-xs ${textSecondary}`}>{ch.c13.period}</span>
+              </div>
+              <p className={`hidden lg:block font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {ch.c13.time} · {ch.c13.period}
+              </p>
+              <h2 className="text-display-sm font-medium mb-4">{ch.c13.title}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c13.body}</p>
+
+              <div className={`border ${surfaceBox} rounded-[2px] p-5 text-ink`}>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-ink">
+                    <SunIcon className="w-4 h-4 text-barn-blue" />
+                    {ch.c13.solarLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-alert-red">
+                    <PlugIcon className="w-4 h-4" />
+                    {ch.c13.outageLabel}
+                  </span>
+                </div>
+                <div className="relative h-10 border border-hairline bg-milk-2 rounded-[2px] overflow-hidden grid grid-cols-12">
+                  <div className="col-span-4 border-r border-hairline flex items-center px-2 font-mono-tabular text-xs text-muted">
+                    05:00
+                  </div>
+                  <div className="col-span-4 outage-hatch border-r border-alert-red flex items-center justify-center font-mono-tabular text-xs font-semibold text-ink bg-milk/80">
+                    13:00 – 15:00
+                  </div>
+                  <div className="col-span-4 bg-butter-sun/40 flex items-center justify-end px-2 font-mono-tabular text-xs text-ink">
+                    21:00
+                  </div>
+                </div>
+                <p className="mt-3 font-mono-tabular text-xs text-muted">{ch.c13.chillerNote}</p>
+              </div>
+            </article>
+
+            {/* Chapter 17:00 */}
+            <article
+              id="chapter-1700"
+              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
+                <Clock time={ch.c17.time} size="md" />
+                <span className={`font-mono-tabular text-xs ${textSecondary}`}>{ch.c17.period}</span>
+              </div>
+              <p className={`hidden lg:block font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {ch.c17.time} · {ch.c17.period}
+              </p>
+              <h2 className="text-display-sm font-medium mb-4">{ch.c17.title}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c17.body}</p>
+
+              <div className={`border ${surfaceBox} rounded-[2px] p-5 text-ink`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <DropIcon className="w-5 h-5 text-barn-blue shrink-0" />
+                    <div>
+                      <p className="font-medium text-base">{ch.c17.animalName}</p>
+                      <p className="font-mono-tabular text-xs text-muted">{ch.c17.treatmentNote}</p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1.5 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs font-medium">
+                    {ch.c17.holdStamp}
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            {/* Chapter 21:00 (Night) */}
+            <article
+              id="chapter-2100"
+              className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}
+            >
+              <div className="flex items-baseline justify-between gap-4 mb-4 lg:hidden">
+                <Clock time={ch.c21.time} size="md" />
+                <span className={`font-mono-tabular text-xs ${textSecondary}`}>{ch.c21.period}</span>
+              </div>
+              <p className={`hidden lg:block font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {ch.c21.time} · {ch.c21.period}
+              </p>
+              <h2 className="text-display-sm font-medium mb-4">{ch.c21.title}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>{ch.c21.body}</p>
+
+              <div
+                className={`border rounded-[2px] p-6 ${
+                  isNight
+                    ? 'border-milk/30 bg-milk/10 text-milk'
+                    : 'border-hairline bg-milk text-ink'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-current/15">
+                  <span className="font-mono-tabular text-xs uppercase tracking-wider opacity-80">
+                    {ch.c21.briefTitle}
+                  </span>
+                  <span className="font-mono-tabular text-xs opacity-70">{ch.c21.briefMeta}</span>
+                </div>
+                <p className="text-base mb-2">{ch.c21.briefLine1}</p>
+                <p className="text-base text-butter-sun font-medium">{ch.c21.briefLine2}</p>
+              </div>
+            </article>
+
+            {/* Final Chapter: SunBarn Closing CTA */}
+            <article className="pt-4 pb-20">
+              <p className={`font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {t.landing.closing.eyebrow}
+              </p>
+              <h2 className="text-display-lg font-medium mb-4">{t.brand}</h2>
+              <p className="text-xl max-w-xl leading-relaxed mb-8">{t.landing.closing.oneLiner}</p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleEnterDemo}
+                  disabled={demoLoading}
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-[2px] text-base font-medium transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                    isNight
+                      ? 'bg-butter-sun text-ink hover:bg-milk'
+                      : 'bg-ink text-milk hover:bg-barn-blue'
+                  }`}
+                >
+                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.closing.enterDemo}
+                </button>
+                <Link
+                  to="/signup"
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 border ${ruleBorder} rounded-[2px] text-base font-medium hover:opacity-80 transition-opacity duration-200 whitespace-nowrap`}
+                >
+                  {t.landing.closing.startFree}
+                </Link>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`border-t ${ruleBorder} py-8`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-mono-tabular">
+          <span>{t.brand} · {t.landing.kicker}</span>
+          <div className="flex items-center gap-6">
+            <Link to="/login" className="hover:underline">
+              {t.nav.signIn}
+            </Link>
+            <Link to="/signup" className="hover:underline">
+              {t.nav.startFree}
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

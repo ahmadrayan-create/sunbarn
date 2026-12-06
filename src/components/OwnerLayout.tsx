@@ -1,0 +1,251 @@
+import { useEffect } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { LanguageToggle } from './LanguageToggle';
+import { useLanguage } from '../context/LanguageContext';
+import { supabase } from '../lib/supabase';
+import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
+import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
+
+export type OwnerTab = 'today' | 'alerts' | 'herd' | 'settings';
+
+export function useOwnerContext(): FarmDataState {
+  return useOutletContext<FarmDataState>();
+}
+
+function formatClockDate(date: Date, lang: 'en' | 'ur'): string {
+  const locale = lang === 'ur' ? 'ur-PK' : 'en-GB';
+  return date.toLocaleDateString(locale, {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export function OwnerLayout() {
+  const { lang, setLang, t } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const farmState = useFarmData();
+
+  useEffect(() => {
+    if (farmState.farm?.language && farmState.farm.language !== lang) {
+      setLang(farmState.farm.language);
+    }
+    // Only sync initial loaded farm language once when farm loads
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [farmState.farm?.id]);
+
+  const handleLanguageSwitch = async (next: 'en' | 'ur') => {
+    if (!farmState.farm) return;
+    try {
+      const updated = await updateFarm(farmState.farm.id, { language: next });
+      farmState.setFarmLocal(updated);
+    } catch {
+      // Language toggle still works locally even if offline
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    navigate('/login');
+  };
+
+  const activeTab: OwnerTab = location.pathname.startsWith('/app/settings')
+    ? 'settings'
+    : location.pathname.startsWith('/app/animals')
+      ? 'herd'
+      : ((searchParams.get('tab') as OwnerTab) || 'today');
+
+  const today = new Date();
+  const totalLitresToday = litresToday(farmState.records, today);
+  const revenueToday = farmState.farm
+    ? sellableRevenueToday(farmState.farm, farmState.animals, farmState.records, today)
+    : 0;
+  const openAlertsCount = farmState.alerts.length;
+
+  const navItems: { key: OwnerTab; label: string; to: string; count?: number }[] = [
+    { key: 'today', label: t.app.tabs.today, to: '/app' },
+    { key: 'alerts', label: t.app.tabs.alerts, to: '/app?tab=alerts', count: openAlertsCount },
+    { key: 'herd', label: t.app.tabs.herd, to: '/app?tab=herd', count: farmState.animals.length },
+    { key: 'settings', label: t.app.tabs.settings, to: '/app/settings' },
+  ];
+
+  if (farmState.loading) {
+    return (
+      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
+        <p className="font-mono-tabular text-sm text-muted">{t.app.loading}</p>
+      </div>
+    );
+  }
+
+  if (farmState.error) {
+    return (
+      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
+        <div className="max-w-md w-full border border-hairline bg-milk-2 rounded-[2px] p-6">
+          <p className="text-base text-alert-red font-medium mb-4">{farmState.error}</p>
+          <button
+            type="button"
+            onClick={() => void farmState.refresh()}
+            className="min-h-[44px] px-4 py-2 bg-ink text-milk rounded-[2px] text-sm font-medium cursor-pointer"
+          >
+            {t.app.retry}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!farmState.farm) {
+    return (
+      <div className="min-h-screen bg-milk text-ink px-4 sm:px-8 py-8">
+        <header className="max-w-5xl mx-auto flex items-center justify-between pb-6 border-b border-hairline">
+          <Link to="/" className="font-display text-2xl font-medium">
+            {t.brand}
+          </Link>
+          <div className="flex items-center gap-3">
+            <LanguageToggle />
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="min-h-[44px] px-4 py-2 border border-hairline rounded-[2px] text-sm cursor-pointer"
+            >
+              {t.nav.signOut}
+            </button>
+          </div>
+        </header>
+        <main className="max-w-lg mx-auto mt-16 border border-hairline bg-milk-2 rounded-[2px] p-6">
+          <h1 className="text-display-sm font-medium mb-2">{t.app.noFarmTitle}</h1>
+          <p className="text-sm text-muted mb-6">{t.app.noFarmBody}</p>
+          <Link
+            to="/signup"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-ink text-milk rounded-[2px] text-sm font-medium"
+          >
+            {t.nav.startFree}
+          </Link>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-milk text-ink pb-20 md:pb-12">
+      {/* Top Bar: Brand / Farm — Date — Actions */}
+      <header className="border-b border-hairline bg-milk">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <Link
+              to="/app"
+              className="font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
+            >
+              {farmState.farm.name}
+            </Link>
+            <span className="font-mono-tabular text-xs text-muted whitespace-nowrap">
+              {farmState.farm.district}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden sm:inline font-display font-display-num text-xl text-ink whitespace-nowrap">
+              {formatClockDate(today, lang)}
+            </span>
+            <LanguageToggle onAfterChange={(next) => void handleLanguageSwitch(next)} />
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="min-h-[44px] px-3 py-2 border border-hairline rounded-[2px] text-xs font-mono-tabular text-muted hover:text-ink hover:border-ink transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {t.nav.signOut}
+            </button>
+          </div>
+        </div>
+
+        {/* 3 Big Mono Headline Figures + Mobile Date */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-hairline grid grid-cols-3 gap-4 sm:gap-8">
+          <div>
+            <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.litresToday}</p>
+            <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-ink">
+              {formatLitres(totalLitresToday)}
+            </p>
+          </div>
+          <div className="border-s border-hairline ps-4 sm:ps-8">
+            <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.sellableRevenue}</p>
+            <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-grass">
+              {formatPKR(revenueToday)}
+            </p>
+          </div>
+          <div className="border-s border-hairline ps-4 sm:ps-8">
+            <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.openAlerts}</p>
+            <p
+              className={`font-mono-tabular text-xl sm:text-3xl font-semibold ${
+                openAlertsCount > 0 ? 'text-alert-red' : 'text-ink'
+              }`}
+            >
+              {openAlertsCount}
+            </p>
+          </div>
+        </div>
+
+        {/* Desktop Slim Section Switcher */}
+        <nav
+          className="hidden md:flex max-w-6xl mx-auto px-4 sm:px-8 border-t border-hairline items-center gap-8"
+          aria-label="Owner workspace sections"
+        >
+          {navItems.map((item) => {
+            const isActive = activeTab === item.key;
+            return (
+              <Link
+                key={item.key}
+                to={item.to}
+                className={`py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? 'border-ink text-ink'
+                    : 'border-transparent text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+                {typeof item.count === 'number' && (
+                  <span className="ms-1.5 font-mono-tabular text-xs text-muted">
+                    ({item.count})
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8">
+        <Outlet context={farmState} />
+      </main>
+
+      {/* Mobile Bottom Tab Bar (<= 15% height, 44px+ targets) */}
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-milk border-t border-hairline grid grid-cols-4"
+        aria-label="Mobile navigation"
+      >
+        {navItems.map((item) => {
+          const isActive = activeTab === item.key;
+          return (
+            <Link
+              key={item.key}
+              to={item.to}
+              className={`min-h-[52px] flex flex-col items-center justify-center px-2 py-1.5 text-xs font-medium whitespace-nowrap ${
+                isActive ? 'bg-milk-2 text-ink font-semibold' : 'text-muted'
+              }`}
+            >
+              <span>{item.label}</span>
+              {typeof item.count === 'number' && item.key === 'alerts' && item.count > 0 && (
+                <span className="font-mono-tabular text-[11px] text-alert-red">
+                  {item.count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

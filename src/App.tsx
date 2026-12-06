@@ -1,0 +1,41 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { OwnerLayout } from './components/OwnerLayout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { LanguageProvider } from './context/LanguageContext';
+import { AnimalDetailPage } from './pages/AnimalDetailPage';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
+import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { SignupPage } from './pages/SignupPage';
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <LanguageProvider>
+        <div className="paper-grain-overlay" aria-hidden="true" />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route
+              path="/app"
+              element={
+                <ProtectedRoute>
+                  <OwnerLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<OwnerDashboardPage />} />
+              <Route path="animals/:id" element={<AnimalDetailPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </LanguageProvider>
+    </MotionConfig>
+  );
+}

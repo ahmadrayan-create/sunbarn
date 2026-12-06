@@ -1,0 +1,477 @@
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useOwnerContext } from '../components/OwnerLayout';
+import { BellIcon, TagIcon } from '../components/Pictograms';
+import { SparkBar7 } from '../components/SparkBar7';
+import { useLanguage } from '../context/LanguageContext';
+import {
+  animalLitresSeries7,
+  animalLitresToday,
+  dailyLitresAvg7,
+  feedCostPerAnimalPerDay,
+  formatLitres,
+  formatPKR,
+  isOnMilkHold,
+  profitPerDay,
+  weeklyLeak,
+} from '../services/calc';
+import { resolveAlert } from '../services/db';
+import type { Animal, FarmAlert } from '../types/farm';
+
+type HerdSort = 'loss' | 'name';
+
+function formatAlertTime(iso: string, lang: 'en' | 'ur'): string {
+  const date = new Date(iso);
+  return date.toLocaleString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatHoldDay(dateStr: string, lang: 'en' | 'ur'): string {
+  const parsed = new Date(`${dateStr.slice(0, 10)}T12:00:00`);
+  return parsed.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export function OwnerDashboardPage() {
+  const { lang, t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const [searchParams] = useSearchParams();
+  const activeSection = searchParams.get('tab') || 'today';
+
+  const { farm, animals, records, alerts, removeAlertLocal } = useOwnerContext();
+
+  const [leakOpen, setLeakOpen] = useState(false);
+  const [herdSort, setHerdSort] = useState<HerdSort>('loss');
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
+  const [alertError, setAlertError] = useState<string | null>(null);
+
+  const today = new Date();
+
+  const animalMap = useMemo(() => {
+    const map = new Map<string, Animal>();
+    for (const a of animals) map.set(a.id, a);
+    return map;
+  }, [animals]);
+
+  const feedPerAnimal = useMemo(
+    () => feedCostPerAnimalPerDay(animals, records, today),
+    [animals, records],
+  );
+
+  const enrichedHerd = useMemo(() => {
+    if (!farm) return [];
+    return animals.map((animal) => {
+      const todayL = animalLitresToday(animal.id, records, today);
+      const avg7L = dailyLitresAvg7(animal.id, records, today);
+      const series7 = animalLitresSeries7(animal.id, records, today);
+      const profit = profitPerDay(animal, farm, animals, records, today);
+      const onHold = isOnMilkHold(animal, today);
+      return {
+        animal,
+        todayL,
+        avg7L,
+        series7,
+        profit,
+        onHold,
+      };
+    });
+  }, [farm, animals, records]);
+
+  const sortedHerd = useMemo(() => {
+    const copy = [...enrichedHerd];
+    if (herdSort === 'loss') {
+      copy.sort((a, b) => a.profit - b.profit);
+    } else {
+      copy.sort((a, b) => a.animal.name.localeCompare(b.animal.name));
+    }
+    return copy;
+  }, [enrichedHerd, herdSort]);
+
+  const losingAnimals = useMemo(
+    () => enrichedHerd.filter((item) => item.profit < 0).sort((a, b) => a.profit - b.profit),
+    [enrichedHerd],
+  );
+
+  const totalWeeklyLeak = useMemo(() => {
+    if (!farm) return 0;
+    return weeklyLeak(farm, animals, records, today);
+  }, [farm, animals, records]);
+
+  if (!farm) return null;
+
+  const handleResolveAlert = async (alert: FarmAlert) => {
+    setAlertError(null);
+    setResolvingId(alert.id);
+    try {
+      await resolveAlert(alert.id);
+      removeAlertLocal(alert.id);
+    } catch (err) {
+      setAlertError(err instanceof Error ? err.message : t.auth.errors.generic);
+    } finally {
+      setResolvingId(null);
+    }
+  };
+
+  const renderAlertsList = (list: FarmAlert[]) => {
+    if (list.length === 0) {
+      return (
+        <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 text-sm text-muted">
+          {t.app.alerts.empty}
+        </div>
+      );
+    }
+
+    return (
+      <div className="border-t border-hairline">
+        <AnimatePresence initial={false}>
+          {list.map((alert) => {
+            const animal = alert.animal_id ? animalMap.get(alert.animal_id) : undefined;
+            const kindLabel = t.app.alerts.kinds[alert.kind] ?? alert.kind;
+            return (
+              <motion.div
+                key={alert.id}
+                layout={!prefersReducedMotion}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: 6 }}
+                transition={{ duration: 0.2 }}
+                className="py-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular text-muted">
+                    <span className="text-alert-red font-medium">{kindLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {animal ? (
+                        <Link
+                          to={`/app/animals/${animal.id}`}
+                          className="text-ink font-medium underline underline-offset-4"
+                        >
+                          {animal.name} (#{animal.tag})
+                        </Link>
+                      ) : (
+                        t.app.alerts.farmWide
+                      )}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatAlertTime(alert.created_at, lang)}</span>
+                  </div>
+                  <p className="text-base font-medium text-ink">{alert.reason}</p>
+                  {alert.source_phrase && (
+                    <p className="text-sm text-muted italic">“{alert.source_phrase}”</p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleResolveAlert(alert)}
+                  disabled={resolvingId === alert.id}
+                  className="min-h-[44px] px-4 py-2 border border-ink bg-milk rounded-[2px] text-sm font-medium text-ink hover:bg-ink hover:text-milk transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-center"
+                >
+                  {resolvingId === alert.id ? t.app.alerts.resolving : t.app.alerts.markResolved}
+                </button>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </div>
+    );
+  };
+
+  const renderHerdTable = (rows: typeof sortedHerd) => {
+    if (rows.length === 0) {
+      return (
+        <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 text-sm text-muted">
+          {t.app.herd.empty}
+        </div>
+      );
+    }
+
+    return (
+      <div className="overflow-x-auto border-t border-hairline">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-hairline text-xs font-mono-tabular text-muted">
+              <th className="py-3 pe-4 font-normal">{t.app.herd.cols.tag}</th>
+              <th className="py-3 pe-4 font-normal">{t.app.herd.cols.animal}</th>
+              <th className="py-3 pe-4 font-normal hidden sm:table-cell">{t.app.herd.cols.breed}</th>
+              <th className="py-3 pe-4 font-normal text-end">{t.app.herd.cols.today}</th>
+              <th className="py-3 px-4 font-normal hidden md:table-cell">{t.app.herd.cols.sevenDay}</th>
+              <th className="py-3 px-4 font-normal text-end">{t.app.herd.cols.profitDay}</th>
+              <th className="py-3 ps-4 font-normal">{t.app.herd.cols.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ animal, todayL, series7, profit, onHold }) => {
+              const isLoss = profit < 0;
+              return (
+                <tr
+                  key={animal.id}
+                  className="border-b border-hairline hover:bg-milk-2/70 transition-colors"
+                >
+                  <td className="py-3.5 pe-4 font-mono-tabular text-sm text-muted whitespace-nowrap">
+                    #{animal.tag}
+                  </td>
+                  <td className="py-3.5 pe-4">
+                    <Link
+                      to={`/app/animals/${animal.id}`}
+                      className="block font-medium text-ink hover:underline underline-offset-4"
+                    >
+                      {animal.name}
+                    </Link>
+                    <span className="text-xs text-muted">
+                      {t.app.herd.kinds[animal.kind]}
+                    </span>
+                  </td>
+                  <td className="py-3.5 pe-4 text-sm text-muted hidden sm:table-cell">
+                    {animal.breed}
+                  </td>
+                  <td className="py-3.5 pe-4 font-mono-tabular text-sm text-end whitespace-nowrap">
+                    {formatLitres(todayL)}
+                  </td>
+                  <td className="py-3.5 px-4 hidden md:table-cell">
+                    <SparkBar7
+                      values={series7}
+                      alert={isLoss || onHold}
+                      label={`${animal.name} ${t.app.herd.cols.sevenDay}`}
+                    />
+                  </td>
+                  <td
+                    className={`py-3.5 px-4 font-mono-tabular text-sm font-medium text-end whitespace-nowrap ${
+                      isLoss ? 'text-alert-red' : 'text-grass'
+                    }`}
+                  >
+                    {formatPKR(profit)}
+                  </td>
+                  <td className="py-3.5 ps-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-block px-2 py-0.5 border rounded-[2px] font-mono-tabular text-xs whitespace-nowrap ${
+                          animal.status === 'sick'
+                            ? 'border-alert-red text-alert-red'
+                            : animal.status === 'dry'
+                              ? 'border-hairline text-muted'
+                              : 'border-grass text-grass'
+                        }`}
+                      >
+                        {t.app.herd.statuses[animal.status]}
+                      </span>
+                      {onHold && animal.milk_hold_until && (
+                        <span className="inline-block px-2 py-0.5 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs whitespace-nowrap">
+                          {t.app.herd.holdUntil} {formatHoldDay(animal.milk_hold_until, lang)}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
+  if (activeSection === 'alerts') {
+    return (
+      <section className="space-y-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <BellIcon className="w-5 h-5 text-alert-red" />
+            <h1 className="text-display-sm font-medium">{t.app.alerts.heading}</h1>
+          </div>
+          <span className="font-mono-tabular text-sm text-muted">{alerts.length}</span>
+        </div>
+        {alertError && (
+          <p className="text-sm text-alert-red font-medium" role="alert">
+            {alertError}
+          </p>
+        )}
+        {renderAlertsList(alerts)}
+      </section>
+    );
+  }
+
+  if (activeSection === 'herd') {
+    return (
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <TagIcon className="w-5 h-5 text-barn-blue" />
+            <h1 className="text-display-sm font-medium">{t.app.herd.heading}</h1>
+          </div>
+
+          <div
+            className="inline-flex border border-hairline rounded-[2px]"
+            role="group"
+            aria-label="Sort herd"
+          >
+            <button
+              type="button"
+              onClick={() => setHerdSort('loss')}
+              className={`min-h-[44px] px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                herdSort === 'loss' ? 'bg-ink text-milk' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {t.app.herd.sortLoss}
+            </button>
+            <button
+              type="button"
+              onClick={() => setHerdSort('name')}
+              className={`min-h-[44px] px-3.5 py-2 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                herdSort === 'name' ? 'bg-ink text-milk' : 'text-muted hover:text-ink'
+              }`}
+            >
+              {t.app.herd.sortName}
+            </button>
+          </div>
+        </div>
+
+        {renderHerdTable(sortedHerd)}
+      </section>
+    );
+  }
+
+  // Default: TODAY view (Money Leak + breakdown drawer + Top Alerts + Herd Snapshot)
+  return (
+    <div className="space-y-12">
+      {/* a) Money Leak Banner & Breakdown Drawer */}
+      <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            {totalWeeklyLeak > 0 ? (
+              <h1 className="text-display-sm font-medium text-ink">
+                {t.app.leak.bannerPrefix}{' '}
+                <span className="font-mono-tabular font-semibold text-alert-red">
+                  {formatPKR(totalWeeklyLeak)}
+                </span>{' '}
+                {t.app.leak.bannerSuffix}
+              </h1>
+            ) : (
+              <h1 className="text-display-sm font-medium text-grass">
+                {t.app.leak.noneFound}
+              </h1>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLeakOpen((prev) => !prev)}
+            className="min-h-[44px] px-4 py-2 border border-ink bg-milk rounded-[2px] text-sm font-medium text-ink hover:bg-ink hover:text-milk transition-colors duration-200 cursor-pointer whitespace-nowrap self-start sm:self-center"
+          >
+            {leakOpen ? t.app.leak.hideBreakdown : t.app.leak.viewBreakdown}
+          </button>
+        </div>
+
+        {leakOpen && (
+          <div className="mt-6 pt-5 border-t border-hairline">
+            {losingAnimals.length === 0 ? (
+              <p className="text-sm text-muted">{t.app.leak.noLosingAnimals}</p>
+            ) : (
+              <div className="divide-y divide-hairline">
+                {losingAnimals.map(({ animal, avg7L, profit }) => (
+                  <div
+                    key={animal.id}
+                    className="py-3 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div>
+                      <Link
+                        to={`/app/animals/${animal.id}`}
+                        className="font-medium text-ink hover:underline underline-offset-4"
+                      >
+                        {animal.name}
+                      </Link>
+                      <span className="ms-2 font-mono-tabular text-xs text-muted">
+                        #{animal.tag} · {t.app.leak.avgLitres} {formatLitres(avg7L)} ·{' '}
+                        {t.app.leak.feedCost} {formatPKR(feedPerAnimal)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 font-mono-tabular text-sm">
+                      <span className="text-alert-red font-semibold">
+                        {formatPKR(profit)}
+                        {t.app.leak.perDay}
+                      </span>
+                      <span className="text-muted">
+                        ({formatPKR(profit * 7)}
+                        {t.app.leak.perWeek})
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* b) Top Open Alerts */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl font-medium text-ink">{t.app.alerts.heading}</h2>
+          {alerts.length > 3 && (
+            <Link
+              to="/app?tab=alerts"
+              className="text-sm font-medium text-barn-blue hover:underline underline-offset-4"
+            >
+              {t.app.tabs.alerts} ({alerts.length})
+            </Link>
+          )}
+        </div>
+        {alertError && (
+          <p className="text-sm text-alert-red font-medium" role="alert">
+            {alertError}
+          </p>
+        )}
+        {renderAlertsList(alerts.slice(0, 3))}
+      </section>
+
+      {/* c) Herd Snapshot (Sorted Losing Money First) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-xl font-medium text-ink">{t.app.herd.snapshotHeading}</h2>
+          <div className="flex items-center gap-4">
+            <div
+              className="inline-flex border border-hairline rounded-[2px]"
+              role="group"
+              aria-label="Sort herd snapshot"
+            >
+              <button
+                type="button"
+                onClick={() => setHerdSort('loss')}
+                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  herdSort === 'loss' ? 'bg-ink text-milk' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {t.app.herd.sortLoss}
+              </button>
+              <button
+                type="button"
+                onClick={() => setHerdSort('name')}
+                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  herdSort === 'name' ? 'bg-ink text-milk' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {t.app.herd.sortName}
+              </button>
+            </div>
+            <Link
+              to="/app?tab=herd"
+              className="text-sm font-medium text-barn-blue hover:underline underline-offset-4 whitespace-nowrap"
+            >
+              {t.app.herd.viewAll}
+            </Link>
+          </div>
+        </div>
+        {renderHerdTable(sortedHerd.slice(0, 8))}
+      </section>
+    </div>
+  );
+}

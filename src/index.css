@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  --color-milk: #F7F4EC;
+  --color-milk-2: #EDE7DA;
+  --color-ink: #1F2A24;
+  --color-barn-blue: #2C4A6B;
+  --color-butter-sun: #E8C25A;
+  --color-alert-red: #B9472F;
+  --color-grass: #3E7D4F;
+  --color-muted: #6C6F68;
+  --color-hairline: #D6CFC0;
+
+  --color-dawn: #F3E3D3;
+  --color-noon: #F7F4EC;
+  --color-dusk: #EBD9C2;
+  --color-night: #1C2430;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
+
+  --radius-register: 2px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-milk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-milk);
+    color: var(--color-ink);
+  }
+
+  [dir="rtl"] {
+    font-family: var(--font-urdu);
+    line-height: 2.1;
+  }
+
+  [dir="rtl"] .font-mono,
+  [dir="rtl"] input[type="number"],
+  [dir="rtl"] input[type="email"],
+  [dir="rtl"] input[type="password"] {
+    font-family: var(--font-mono);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  [dir="rtl"] .font-display-num {
+    font-family: var(--font-display);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-display-lg {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(2.5rem, 5vw, 4.5rem); /* ~40px to 72px */
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.text-display-md {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 96;
+  font-size: clamp(2rem, 3.6vw, 3.5rem); /* ~32px to 56px */
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.text-display-sm {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 72;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem); /* ~24px to 40px */
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.register-rule {
+  border-color: var(--color-hairline);
+}
+
+.register-ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 39px,
+    var(--color-hairline) 39px,
+    var(--color-hairline) 40px
+  );
+}
+
+.paper-grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.outage-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    #B9472F 6px,
+    #B9472F 7px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
