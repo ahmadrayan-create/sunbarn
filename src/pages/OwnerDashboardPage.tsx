@@ -202,7 +202,6 @@ export function OwnerDashboardPage() {
             return (
               <motion.div
                 key={alert.id}
-                layout={!prefersReducedMotion}
                 initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: 6 }}
@@ -263,24 +262,30 @@ export function OwnerDashboardPage() {
   const renderHerdTable = (rows: typeof sortedHerd) => {
     if (rows.length === 0) {
       return (
-        <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 text-sm text-muted">
-          {t.app.herd.empty}
+        <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 space-y-3">
+          <p className="text-sm text-muted">{t.app.herd.empty}</p>
+          <Link
+            to="/app/settings"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-ink text-milk rounded-[2px] text-sm font-medium hover:bg-barn-blue transition-colors"
+          >
+            {t.app.tabs.settings}
+          </Link>
         </div>
       );
     }
 
     return (
-      <div className="overflow-x-auto border-t border-hairline">
+      <div className="border-t border-hairline">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-hairline text-xs font-mono-tabular text-muted">
-              <th className="py-3 pe-4 font-normal">{t.app.herd.cols.tag}</th>
-              <th className="py-3 pe-4 font-normal">{t.app.herd.cols.animal}</th>
+              <th className="py-3 pe-2 sm:pe-4 font-normal">{t.app.herd.cols.tag}</th>
+              <th className="py-3 pe-2 sm:pe-4 font-normal">{t.app.herd.cols.animal}</th>
               <th className="py-3 pe-4 font-normal hidden sm:table-cell">{t.app.herd.cols.breed}</th>
-              <th className="py-3 pe-4 font-normal text-end">{t.app.herd.cols.today}</th>
+              <th className="py-3 pe-2 sm:pe-4 font-normal text-end">{t.app.herd.cols.today}</th>
               <th className="py-3 px-4 font-normal hidden md:table-cell">{t.app.herd.cols.sevenDay}</th>
-              <th className="py-3 px-4 font-normal text-end">{t.app.herd.cols.profitDay}</th>
-              <th className="py-3 ps-4 font-normal">{t.app.herd.cols.status}</th>
+              <th className="py-3 px-2 sm:px-4 font-normal text-end">{t.app.herd.cols.profitDay}</th>
+              <th className="py-3 ps-2 sm:ps-4 font-normal">{t.app.herd.cols.status}</th>
             </tr>
           </thead>
           <tbody>
@@ -290,17 +295,17 @@ export function OwnerDashboardPage() {
               return (
                 <tr
                   key={animal.id}
-                  className={`border-b border-hairline transition-colors duration-300 ${
-                    isHighlighted ? 'bg-butter-sun/25' : 'hover:bg-milk-2/70'
+                  className={`border-b border-hairline transition-colors duration-200 ${
+                    isHighlighted ? 'bg-dawn' : 'hover:bg-milk-2'
                   }`}
                 >
-                  <td className="py-3.5 pe-4 font-mono-tabular text-sm text-muted whitespace-nowrap">
+                  <td className="py-3.5 pe-2 sm:pe-4 font-mono-tabular text-xs sm:text-sm text-muted whitespace-nowrap">
                     #{animal.tag}
                   </td>
-                  <td className="py-3.5 pe-4">
+                  <td className="py-3.5 pe-2 sm:pe-4 min-w-0">
                     <Link
                       to={`/app/animals/${animal.id}`}
-                      className="block font-medium text-ink hover:underline underline-offset-4"
+                      className="block text-sm sm:text-base font-medium text-ink hover:underline underline-offset-4 truncate"
                     >
                       {animal.name}
                     </Link>
@@ -311,7 +316,7 @@ export function OwnerDashboardPage() {
                   <td className="py-3.5 pe-4 text-sm text-muted hidden sm:table-cell">
                     {animal.breed}
                   </td>
-                  <td className="py-3.5 pe-4 font-mono-tabular text-sm text-end whitespace-nowrap">
+                  <td className="py-3.5 pe-2 sm:pe-4 font-mono-tabular text-xs sm:text-sm text-end whitespace-nowrap">
                     {formatLitres(todayL)}
                   </td>
                   <td className="py-3.5 px-4 hidden md:table-cell">
@@ -322,27 +327,27 @@ export function OwnerDashboardPage() {
                     />
                   </td>
                   <td
-                    className={`py-3.5 px-4 font-mono-tabular text-sm font-medium text-end whitespace-nowrap ${
+                    className={`py-3.5 px-2 sm:px-4 font-mono-tabular text-xs sm:text-sm font-medium text-end whitespace-nowrap ${
                       isLoss ? 'text-alert-red' : 'text-grass'
                     }`}
                   >
                     {formatPKR(profit)}
                   </td>
-                  <td className="py-3.5 ps-4">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <td className="py-3.5 ps-2 sm:ps-4">
+                    <div className="flex flex-col gap-0.5">
                       <span
-                        className={`inline-block px-2 py-0.5 border rounded-[2px] font-mono-tabular text-xs whitespace-nowrap ${
+                        className={`font-mono-tabular text-xs font-medium whitespace-nowrap ${
                           animal.status === 'sick'
-                            ? 'border-alert-red text-alert-red'
+                            ? 'text-alert-red'
                             : animal.status === 'dry'
-                              ? 'border-hairline text-muted'
-                              : 'border-grass text-grass'
+                              ? 'text-muted'
+                              : 'text-grass'
                         }`}
                       >
                         {t.app.herd.statuses[animal.status]}
                       </span>
                       {onHold && animal.milk_hold_until && (
-                        <span className="inline-block px-2 py-0.5 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs whitespace-nowrap">
+                        <span className="font-mono-tabular text-[11px] text-alert-red">
                           {t.app.herd.holdUntil} {formatHoldDay(animal.milk_hold_until, lang)}
                         </span>
                       )}
@@ -464,7 +469,7 @@ export function OwnerDashboardPage() {
                 {monthlySolarLeak > 0 && (
                   <>
                     {' '}
-                    <span className="font-normal text-ink/90">
+                    <span className="font-normal text-ink">
                       {t.app.leak.electricityJoin}{' '}
                       <span className="font-mono-tabular font-semibold text-barn-blue">
                         {formatPKR(monthlySolarLeak)}

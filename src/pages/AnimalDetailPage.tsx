@@ -112,12 +112,12 @@ export function AnimalDetailPage() {
           <div className="flex items-center gap-3">
             <SparkBar7 values={series7} alert={netProfit < 0 || onHold} />
             <span
-              className={`px-2.5 py-1 border rounded-[2px] font-mono-tabular text-xs ${
+              className={`font-mono-tabular text-xs font-medium ${
                 animal.status === 'sick'
-                  ? 'border-alert-red text-alert-red'
+                  ? 'text-alert-red'
                   : animal.status === 'dry'
-                    ? 'border-hairline text-muted'
-                    : 'border-grass text-grass'
+                    ? 'text-muted'
+                    : 'text-grass'
               }`}
             >
               {t.app.herd.statuses[animal.status]}
@@ -236,9 +236,15 @@ export function AnimalDetailPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-medium">{t.app.animalDetail.timelineHeading}</h2>
         {animalRecords.length === 0 ? (
-          <p className="text-sm text-muted border border-hairline bg-milk-2 rounded-[2px] p-6">
-            {t.app.animalDetail.noRecords}
-          </p>
+          <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 space-y-3">
+            <p className="text-sm text-muted">{t.app.animalDetail.noRecords}</p>
+            <Link
+              to="/app"
+              className="inline-flex items-center min-h-[44px] text-sm font-medium text-barn-blue underline underline-offset-4"
+            >
+              {t.app.tabs.today}
+            </Link>
+          </div>
         ) : (
           <div className="border-t border-hairline divide-y divide-hairline">
             {animalRecords.map((rec) => {

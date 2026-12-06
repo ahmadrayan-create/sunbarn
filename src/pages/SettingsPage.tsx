@@ -684,10 +684,10 @@ export function SettingsPage() {
                   <span className="font-medium text-ink">{load.name}</span>
                   <span className="font-mono-tabular text-xs text-muted">
                     {t.app.sun.kinds[load.kind]} · {load.kw} kW · {load.hours}h ·{' '}
-                    {load.default_start.slice(0, 5)}
-                  </span>
-                  <span className="text-xs px-2 py-0.5 border border-hairline rounded-[2px] text-barn-blue">
-                    {load.flexible ? t.app.settings.flexibleOption : t.app.settings.fixedOption}
+                    {load.default_start.slice(0, 5)} ·{' '}
+                    <span className="text-barn-blue">
+                      {load.flexible ? t.app.settings.flexibleOption : t.app.settings.fixedOption}
+                    </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -871,29 +871,35 @@ export function SettingsPage() {
         </form>
 
         {/* Ruled Herd List for quick edits */}
-        <div className="border-t border-hairline divide-y divide-hairline">
-          {animals.map((a) => (
-            <div
-              key={a.id}
-              className="py-3 flex flex-wrap items-center justify-between gap-3"
-            >
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="font-mono-tabular text-muted">#{a.tag}</span>
-                <span className="font-medium text-ink">{a.name}</span>
-                <span className="text-muted">
-                  {t.app.herd.kinds[a.kind]} · {a.breed} · {t.app.herd.statuses[a.status]}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => startEditAnimal(a)}
-                className="min-h-[44px] px-3 py-1.5 border border-hairline rounded-[2px] text-xs font-mono-tabular hover:border-ink cursor-pointer"
+        {animals.length === 0 ? (
+          <p className="text-sm text-muted border border-hairline bg-milk-2 rounded-[2px] p-5">
+            {t.app.settings.emptyAnimals}
+          </p>
+        ) : (
+          <div className="border-t border-hairline divide-y divide-hairline">
+            {animals.map((a) => (
+              <div
+                key={a.id}
+                className="py-3 flex flex-wrap items-center justify-between gap-3"
               >
-                {t.app.settings.editBtn}
-              </button>
-            </div>
-          ))}
-        </div>
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className="font-mono-tabular text-muted">#{a.tag}</span>
+                  <span className="font-medium text-ink">{a.name}</span>
+                  <span className="text-muted">
+                    {t.app.herd.kinds[a.kind]} · {a.breed} · {t.app.herd.statuses[a.status]}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startEditAnimal(a)}
+                  className="min-h-[44px] px-3 py-1.5 border border-hairline rounded-[2px] text-xs font-mono-tabular hover:border-ink cursor-pointer"
+                >
+                  {t.app.settings.editBtn}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

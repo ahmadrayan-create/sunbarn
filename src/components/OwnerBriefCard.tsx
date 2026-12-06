@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { generateFarmBrief, type FarmBriefStats } from '../services/ai';
 import { toLocalDateKey } from '../services/calc';
@@ -93,7 +94,7 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
   }, [lang]);
 
   const whatsappHref = useMemo(() => {
-    if (!brief) return '#';
+    if (!brief) return null;
     const message = buildBriefWhatsAppText(
       farm.name,
       dateLabel,
@@ -108,12 +109,12 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
       aria-label={t.app.brief.title}
       className="bg-ink text-milk border border-ink rounded-[2px] p-5 sm:p-7 space-y-5"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-milk/15">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-muted">
         <div className="flex flex-wrap items-baseline gap-3">
           <span className="font-mono-tabular text-sm font-semibold text-butter-sun">
             {t.app.brief.timeMarker}
           </span>
-          <span aria-hidden="true" className="text-milk/40">
+          <span aria-hidden="true" className="text-muted">
             ·
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-medium text-milk tracking-wide">
@@ -121,21 +122,21 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
           </h2>
         </div>
 
-        <span className="font-mono-tabular text-xs text-milk/70">
+        <span className="font-mono-tabular text-xs text-milk-2">
           {farm.name} · {dateLabel}
         </span>
       </div>
 
       {loading && !brief ? (
-        <p className="font-mono-tabular text-sm text-milk/75 py-2">{t.app.brief.loading}</p>
+        <RegisterSkeleton rows={4} dark label={t.app.brief.loading} />
       ) : brief ? (
         <div className="space-y-5">
-          <div className="space-y-2 text-base sm:text-lg leading-relaxed text-milk/95 max-w-3xl">
+          <div className="space-y-2 text-base sm:text-lg leading-relaxed text-milk max-w-3xl">
             <p>{brief.sentences[0]}</p>
-            <p className="text-milk/85">{brief.sentences[1]}</p>
+            <p className="text-milk-2">{brief.sentences[1]}</p>
           </div>
 
-          <div className="pt-4 border-t border-milk/15 space-y-2.5">
+          <div className="pt-4 border-t border-muted space-y-2.5">
             <p className="font-mono-tabular text-xs text-butter-sun">{t.app.brief.actionsHeading}</p>
             <ol className="space-y-2">
               {brief.actions.map((action, idx) => (
@@ -150,7 +151,7 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
           </div>
 
           {brief.is_fallback && (
-            <p className="font-mono-tabular text-xs text-milk/60">{t.app.brief.fallbackNote}</p>
+            <p className="font-mono-tabular text-xs text-milk-2">{t.app.brief.fallbackNote}</p>
           )}
         </div>
       ) : null}
@@ -162,7 +163,7 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
       )}
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        {brief && (
+        {whatsappHref && (
           <a
             href={whatsappHref}
             target="_blank"
@@ -176,9 +177,13 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
           type="button"
           disabled={loading}
           onClick={() => void runAndCacheBrief(lang, true)}
-          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 border border-milk/30 bg-transparent text-milk rounded-[2px] text-sm font-medium hover:border-milk transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+          className="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 border border-milk-2 bg-transparent text-milk rounded-[2px] text-sm font-medium hover:border-milk transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
         >
-          {loading ? t.app.brief.regenerating : t.app.brief.regenerate}
+          {loading
+            ? t.app.brief.regenerating
+            : errorMsg && !brief
+              ? t.app.retry
+              : t.app.brief.regenerate}
         </button>
       </div>
     </section>

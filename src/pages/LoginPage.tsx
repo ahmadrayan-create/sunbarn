@@ -155,7 +155,7 @@ export function LoginPage() {
               type="button"
               onClick={handleDemo}
               disabled={loading || demoLoading}
-              className="w-full min-h-[44px] px-5 py-2.5 border border-ink bg-milk-2 text-ink rounded-[2px] text-base font-medium hover:bg-butter-sun/40 transition-colors duration-200 cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] px-5 py-2.5 border border-ink bg-milk-2 text-ink rounded-[2px] text-base font-medium hover:bg-butter-sun transition-colors duration-200 cursor-pointer disabled:opacity-60"
             >
               {demoLoading ? t.landing.closing.enteringDemo : t.auth.enterDemoBtn}
             </button>

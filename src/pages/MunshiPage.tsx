@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { BackendNotice } from '../components/BackendNotice';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { MessageComposer } from '../components/MessageComposer';
+import { RegisterSkeleton } from '../components/RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { isBackendConnected } from '../lib/supabase';
 import { formatLitres, formatPKR } from '../services/calc';
@@ -197,8 +198,10 @@ export function MunshiPage() {
 
   if (autoChecking) {
     return (
-      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
-        <p className="font-mono-tabular text-sm text-muted">{t.munshi.checkingPin}</p>
+      <div className="min-h-screen bg-milk text-ink px-4 py-8">
+        <div className="max-w-lg mx-auto">
+          <RegisterSkeleton rows={5} label={t.munshi.checkingPin} />
+        </div>
       </div>
     );
   }
@@ -333,7 +336,9 @@ export function MunshiPage() {
         <section className="space-y-3 pt-2 border-t border-hairline">
           <h2 className="text-base font-medium text-ink">{t.munshi.recentHeading}</h2>
           {recent.length === 0 ? (
-            <p className="text-sm text-muted py-3">{t.munshi.noRecent}</p>
+            <p className="text-sm text-muted border border-hairline bg-milk-2 rounded-[2px] p-4">
+              {t.munshi.noRecent}
+            </p>
           ) : (
             <div className="border-t border-hairline divide-y divide-hairline">
               {recent.map((rec) => {
@@ -360,7 +365,7 @@ export function MunshiPage() {
                       {animalName && (
                         <span className="font-medium text-ink me-2">{animalName}</span>
                       )}
-                      <span className="text-ink/90">
+                      <span className="text-ink">
                         {rec.type === 'milk' &&
                           `${formatLitres(Number(rec.litres ?? 0))}${
                             sessionLabel ? ` · ${sessionLabel}` : ''

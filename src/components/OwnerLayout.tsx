@@ -3,6 +3,8 @@ import { Link, Outlet, useLocation, useNavigate, useOutletContext, useSearchPara
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { LanguageToggle } from './LanguageToggle';
 import { BellIcon } from './Pictograms';
+import { PresenterQrModal } from './PresenterQrModal';
+import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
@@ -72,6 +74,19 @@ export function OwnerLayout() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const farmState = useFarmData();
+  const [qrOpen, setQrOpen] = useState(false);
+  const qrBaselineArrivalIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      qrOpen &&
+      farmState.latestArrival &&
+      farmState.latestArrival.id !== qrBaselineArrivalIdRef.current &&
+      farmState.latestArrival.sourceLabel === 'munshi'
+    ) {
+      setQrOpen(false);
+    }
+  }, [qrOpen, farmState.latestArrival]);
 
   useEffect(() => {
     if (farmState.farm?.language && farmState.farm.language !== lang) {
@@ -123,8 +138,14 @@ export function OwnerLayout() {
 
   if (farmState.loading) {
     return (
-      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
-        <p className="font-mono-tabular text-sm text-muted">{t.app.loading}</p>
+      <div className="min-h-screen bg-milk text-ink px-4 sm:px-8 py-6">
+        <div className="max-w-6xl mx-auto space-y-8">
+          <div className="pb-4 border-b border-hairline flex items-center justify-between">
+            <div className="h-7 w-40 bg-milk-2 rounded-[2px]" />
+            <div className="h-9 w-28 bg-milk-2 rounded-[2px]" />
+          </div>
+          <RegisterSkeleton rows={6} label={t.app.loading} />
+        </div>
       </div>
     );
   }
@@ -195,10 +216,20 @@ export function OwnerLayout() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <span className="hidden sm:inline font-display font-display-num text-xl text-ink whitespace-nowrap">
               {formatClockDate(today, lang)}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                qrBaselineArrivalIdRef.current = farmState.latestArrival?.id ?? null;
+                setQrOpen(true);
+              }}
+              className="min-h-[44px] inline-flex items-center px-3 py-1.5 border border-ink bg-milk text-ink rounded-[2px] font-mono-tabular text-xs font-medium hover:bg-butter-sun transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {t.app.qr.button}
+            </button>
             <Link
               to="/app/billing"
               className={`min-h-[44px] inline-flex items-center px-3 py-1.5 border rounded-[2px] font-mono-tabular text-xs font-medium whitespace-nowrap transition-colors ${
@@ -222,23 +253,23 @@ export function OwnerLayout() {
         </div>
 
         {/* 3 Big Mono Headline Figures + Mobile Date */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-hairline grid grid-cols-3 gap-4 sm:gap-8">
-          <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-hairline grid grid-cols-3 gap-2.5 sm:gap-8">
+          <div className="min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.litresToday}</p>
-            <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-ink">
+            <p className="font-mono-tabular text-lg sm:text-3xl font-semibold text-ink truncate">
               <CountUpMetric value={totalLitresToday} format={formatLitres} />
             </p>
           </div>
-          <div className="border-s border-hairline ps-4 sm:ps-8">
+          <div className="border-s border-hairline ps-2.5 sm:ps-8 min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.sellableRevenue}</p>
-            <p className="font-mono-tabular text-xl sm:text-3xl font-semibold text-grass">
+            <p className="font-mono-tabular text-lg sm:text-3xl font-semibold text-grass truncate">
               <CountUpMetric value={revenueToday} format={formatPKR} />
             </p>
           </div>
-          <div className="border-s border-hairline ps-4 sm:ps-8">
+          <div className="border-s border-hairline ps-2.5 sm:ps-8 min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.openAlerts}</p>
             <p
-              className={`font-mono-tabular text-xl sm:text-3xl font-semibold ${
+              className={`font-mono-tabular text-lg sm:text-3xl font-semibold ${
                 openAlertsCount > 0 ? 'text-alert-red' : 'text-ink'
               }`}
             >
@@ -341,6 +372,12 @@ export function OwnerLayout() {
           );
         })}
       </nav>
+
+      <PresenterQrModal
+        open={qrOpen}
+        farm={farmState.farm}
+        onClose={() => setQrOpen(false)}
+      />
     </div>
   );
 }

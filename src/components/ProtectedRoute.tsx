@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { BackendNotice } from './BackendNotice';
+import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { isBackendConnected, supabase } from '../lib/supabase';
 
@@ -40,8 +41,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-milk text-ink flex items-center justify-center px-4">
-        <p className="font-mono-tabular text-sm text-muted">{t.app.loading}</p>
+      <div className="min-h-screen bg-milk text-ink px-4 sm:px-8 py-12">
+        <div className="max-w-5xl mx-auto">
+          <RegisterSkeleton rows={5} label={t.app.loading} />
+        </div>
       </div>
     );
   }

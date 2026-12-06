@@ -104,21 +104,21 @@ export function LandingPage() {
   };
 
   const textPrimary = isNight ? 'text-milk' : 'text-ink';
-  const textSecondary = isNight ? 'text-milk/80' : 'text-muted';
-  const ruleBorder = isNight ? 'border-milk/20' : 'border-hairline';
-  const surfaceBox = isNight ? 'bg-milk/5 border-milk/25' : 'bg-milk border-hairline';
+  const textSecondary = isNight ? 'text-milk-2' : 'text-muted';
+  const ruleBorder = isNight ? 'border-muted' : 'border-hairline';
+  const surfaceBox = isNight ? 'bg-ink border-muted' : 'bg-milk border-hairline';
 
   const ch = t.landing.chapters;
 
   return (
     <div
       ref={containerRef}
-      className={`min-h-screen transition-colors duration-200 ${textPrimary}`}
+      className={`min-h-screen ${textPrimary}`}
       style={{ backgroundColor: bgColor }}
     >
       {/* Top Bar Contract: Brand wordmark — concise nav — primary action */}
       <header
-        className={`sticky top-0 z-40 border-b ${ruleBorder} backdrop-blur-none transition-colors duration-200`}
+        className={`sticky top-0 z-40 border-b ${ruleBorder}`}
         style={{ backgroundColor: bgColor }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
@@ -281,7 +281,7 @@ export function LandingPage() {
                   <span className="font-mono-tabular text-xs text-muted">
                     {ch.c05.registerHeader}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs font-medium bg-milk">
+                  <span className="inline-flex items-center gap-1.5 text-alert-red font-mono-tabular text-xs font-medium">
                     <BellIcon className="w-4 h-4" />
                     {ch.c05.missedCalls}
                   </span>
@@ -291,7 +291,7 @@ export function LandingPage() {
                     <span>{ch.c05.registerLine1}</span>
                     <span className="text-muted">05:14</span>
                   </div>
-                  <div className="flex items-center justify-between py-1 border-t border-hairline/70">
+                  <div className="flex items-center justify-between py-1 border-t border-hairline">
                     <span>{ch.c05.registerLine2}</span>
                     <span className="text-muted">05:28</span>
                   </div>
@@ -358,10 +358,10 @@ export function LandingPage() {
                   <div className="col-span-4 border-r border-hairline flex items-center px-2 font-mono-tabular text-xs text-muted">
                     05:00
                   </div>
-                  <div className="col-span-4 outage-hatch border-r border-alert-red flex items-center justify-center font-mono-tabular text-xs font-semibold text-ink bg-milk/80">
+                  <div className="col-span-4 outage-hatch border-r border-alert-red flex items-center justify-center font-mono-tabular text-xs font-semibold text-ink bg-milk">
                     13:00 – 15:00
                   </div>
-                  <div className="col-span-4 bg-butter-sun/40 flex items-center justify-end px-2 font-mono-tabular text-xs text-ink">
+                  <div className="col-span-4 bg-butter-sun flex items-center justify-end px-2 font-mono-tabular text-xs text-ink">
                     21:00
                   </div>
                 </div>
@@ -393,7 +393,7 @@ export function LandingPage() {
                       <p className="font-mono-tabular text-xs text-muted">{ch.c17.treatmentNote}</p>
                     </div>
                   </div>
-                  <span className="px-3 py-1.5 border border-alert-red text-alert-red rounded-[2px] font-mono-tabular text-xs font-medium">
+                  <span className="font-mono-tabular text-xs font-medium text-alert-red">
                     {ch.c17.holdStamp}
                   </span>
                 </div>
@@ -418,15 +418,21 @@ export function LandingPage() {
               <div
                 className={`border rounded-[2px] p-6 ${
                   isNight
-                    ? 'border-milk/30 bg-milk/10 text-milk'
+                    ? 'border-muted bg-ink text-milk'
                     : 'border-hairline bg-milk text-ink'
                 }`}
               >
-                <div className="flex items-center justify-between gap-4 pb-3 mb-4 border-b border-current/15">
-                  <span className="font-mono-tabular text-xs uppercase tracking-wider opacity-80">
+                <div
+                  className={`flex items-center justify-between gap-4 pb-3 mb-4 border-b ${
+                    isNight ? 'border-muted' : 'border-hairline'
+                  }`}
+                >
+                  <span className={`font-mono-tabular text-xs ${isNight ? 'text-milk-2' : 'text-muted'}`}>
                     {ch.c21.briefTitle}
                   </span>
-                  <span className="font-mono-tabular text-xs opacity-70">{ch.c21.briefMeta}</span>
+                  <span className={`font-mono-tabular text-xs ${isNight ? 'text-milk-2' : 'text-muted'}`}>
+                    {ch.c21.briefMeta}
+                  </span>
                 </div>
                 <p className="text-base mb-2">{ch.c21.briefLine1}</p>
                 <p className="text-base text-butter-sun font-medium">{ch.c21.briefLine2}</p>

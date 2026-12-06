@@ -246,12 +246,12 @@ export function MessageComposer({
                   type="button"
                   onClick={handleToggleMic}
                   aria-label={listening ? t.composer.micStop : t.composer.micStart}
-                  className={`inline-flex items-center justify-center rounded-full border transition-colors cursor-pointer shrink-0 ${
-                    prominentMic ? 'w-16 h-16' : 'w-11 h-11'
+                  className={`inline-flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+                    prominentMic ? 'w-16 h-16 rounded-full' : 'w-11 h-11 rounded-[2px]'
                   } ${
                     listening
                       ? 'bg-alert-red border-alert-red text-milk'
-                      : 'bg-milk-2 border-ink text-ink hover:bg-butter-sun/50'
+                      : 'bg-milk-2 border-ink text-ink hover:bg-butter-sun'
                   }`}
                 >
                   <MicIcon className={prominentMic ? 'w-7 h-7' : 'w-5 h-5'} />

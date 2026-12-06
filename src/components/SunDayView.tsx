@@ -303,17 +303,17 @@ export function SunDayView() {
 
         <div className="shrink-0 flex items-center gap-1">
           {blk.milkAtRisk && (
-            <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap">
+            <span className="font-mono-tabular text-[11px] font-semibold whitespace-nowrap">
               {t.app.sun.milkAtRisk}
             </span>
           )}
           {blk.protectedMilk && (
-            <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap text-grass">
+            <span className="font-mono-tabular text-[11px] font-semibold whitespace-nowrap text-grass">
               {t.app.sun.protectedTag}
             </span>
           )}
           {!blk.milkAtRisk && blk.atRisk && (
-            <span className="font-mono-tabular text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap">
+            <span className="font-mono-tabular text-[11px] font-semibold whitespace-nowrap">
               {t.app.sun.atRisk}
             </span>
           )}

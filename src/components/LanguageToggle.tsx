@@ -13,12 +13,12 @@ export function LanguageToggle({ nightMode = false, onAfterChange }: LanguageTog
     onAfterChange?.(next);
   };
 
-  const borderClass = nightMode ? 'border-milk/30' : 'border-hairline';
+  const borderClass = nightMode ? 'border-milk-2' : 'border-hairline';
   const activeClass = nightMode
     ? 'bg-milk text-night'
     : 'bg-ink text-milk';
   const idleClass = nightMode
-    ? 'text-milk/80 hover:text-milk'
+    ? 'text-milk-2 hover:text-milk'
     : 'text-muted hover:text-ink';
 
   return (

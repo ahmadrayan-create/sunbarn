@@ -21,10 +21,10 @@ export function PricingRegister({
 }: PricingRegisterProps) {
   const { t } = useLanguage();
 
-  const borderRule = nightMode ? 'border-milk/25 divide-milk/20' : 'border-hairline divide-hairline';
+  const borderRule = nightMode ? 'border-muted divide-muted' : 'border-hairline divide-hairline';
   const nameColor = nightMode ? 'text-milk' : 'text-ink';
   const priceColor = nightMode ? 'text-butter-sun' : 'text-ink';
-  const descColor = nightMode ? 'text-milk/80' : 'text-muted';
+  const descColor = nightMode ? 'text-milk-2' : 'text-muted';
 
   return (
     <div className={`border-y ${borderRule} divide-y`}>
@@ -65,7 +65,7 @@ export function PricingRegister({
                         ? 'bg-butter-sun text-ink hover:bg-milk'
                         : 'bg-ink text-milk hover:bg-barn-blue'
                       : nightMode
-                        ? 'border border-milk/30 text-milk hover:border-milk'
+                        ? 'border border-milk-2 text-milk hover:border-milk'
                         : 'border border-hairline text-ink hover:border-ink'
                   }`}
                 >

@@ -292,6 +292,7 @@ export interface Translations {
       deleteMachineBtn: string;
       savedMachine: string;
       noMachines: string;
+      emptyAnimals: string;
       freeAnimalLimitReached: string;
     };
     sun: {
@@ -359,6 +360,14 @@ export interface Translations {
       prefixMunshi: string;
       prefixOwner: string;
       dismiss: string;
+    };
+    qr: {
+      button: string;
+      title: string;
+      captionPrefix: string;
+      captionSuffix: string;
+      waitingNote: string;
+      close: string;
     };
   };
   munshi: {
@@ -599,7 +608,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       },
       alerts: {
         heading: 'Open alerts',
-        empty: 'All alerts resolved. The shed ledger is clear.',
+        empty:
+          'No open alerts. Health symptoms, antibiotic milk holds, and sudden yield drops logged by the munshi appear here automatically.',
         markResolved: 'Mark resolved',
         resolving: 'Resolving…',
         tellMunshi: 'Tell munshi',
@@ -635,7 +645,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           sick: 'Sick',
         },
         holdUntil: 'Milk on hold until',
-        empty: 'No animals registered yet. Add your first cow or buffalo in Settings.',
+        empty:
+          'No animals in this herd register yet. Add your first cow or buffalo in Settings to track daily profit per animal.',
         viewAll: 'Open full herd register',
         snapshotHeading: 'Herd snapshot',
         animalsUnit: 'animals',
@@ -657,7 +668,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         saving: 'Saving…',
         saved: 'Saved to register.',
         timelineHeading: 'Recent 8-day ledger',
-        noRecords: 'No records logged for this animal in the last 8 days.',
+        noRecords:
+          'No records logged for this animal in the last 8 days. Log a milking or treatment entry from Today or the munshi register.',
         notFound: 'Animal not found in this farm register.',
       },
       settings: {
@@ -712,7 +724,9 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         addMachineBtn: 'Add machine',
         deleteMachineBtn: 'Delete',
         savedMachine: 'Shed machines updated.',
-        noMachines: 'No shed machines added yet.',
+        noMachines:
+          'No shed machines added yet. Add your chiller, tube-well pump, or chaff cutter above to plan your Solar Farm Day.',
+        emptyAnimals: 'No animals registered yet. Use the form above to add your first cow or buffalo.',
         freeAnimalLimitReached: 'Free plan allows up to 10 animals. Switch to the Farm plan to add more.',
       },
       sun: {
@@ -781,6 +795,14 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         prefixOwner: 'Logged by owner',
         dismiss: 'Dismiss',
       },
+      qr: {
+        button: 'Show munshi QR',
+        title: 'Munshi register QR',
+        captionPrefix: 'Scan, PIN',
+        captionSuffix: 'tell us what happened on the farm',
+        waitingNote: 'Closes automatically when the munshi sends a new entry.',
+        close: 'Close',
+      },
     },
     munshi: {
       pinTitle: 'Munshi register PIN',
@@ -791,7 +813,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       wrongPinError: 'Code or PIN is wrong — کوڈ یا پن غلط ہے',
       switchFarm: 'Lock register',
       recentHeading: 'Recent entries',
-      noRecent: 'No recent entries logged yet.',
+      noRecent: 'No recent entries yet. Speak or type what happened above to write today’s first register line.',
       tasksHeading: "Today's tasks",
       savedPrefix: 'Saved',
       savedSuffix: 'entries',
@@ -1018,7 +1040,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       },
       alerts: {
         heading: 'کھلے الرٹس',
-        empty: 'تمام الرٹس حل ہو چکے ہیں۔ باڑے کا رجسٹر صاف ہے۔',
+        empty:
+          'اس وقت کوئی کھلا الرٹ نہیں ہے۔ منشی کی جانب سے بخار، دودھ کی کمی یا علاج کا اندراج خودکار طور پر یہاں ظاہر ہوتا ہے۔',
         markResolved: 'حل شدہ نشان لگائیں',
         resolving: 'محفوظ ہو رہا ہے…',
         tellMunshi: 'منشی کو بتائیں',
@@ -1054,7 +1077,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           sick: 'بیمار',
         },
         holdUntil: 'دودھ روک تا',
-        empty: 'ابھی کوئی جانور درج نہیں ہے۔ ترتیبات میں پہلا جانور شامل کریں۔',
+        empty:
+          'ابھی اس ریوڑ میں کوئی جانور درج نہیں ہے۔ فی جانور منافع دیکھنے کے لیے ترتیبات میں پہلا جانور شامل کریں۔',
         viewAll: 'مکمل ریوڑ رجسٹر کھولیں',
         snapshotHeading: 'ریوڑ کا خلاصہ',
         animalsUnit: 'جانور',
@@ -1076,7 +1100,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         saving: 'محفوظ ہو رہا ہے…',
         saved: 'رجسٹر میں محفوظ ہو گیا۔',
         timelineHeading: 'گزشتہ 8 دن کا کھاتہ',
-        noRecords: 'گزشتہ 8 دنوں میں اس جانور کا کوئی ریکارڈ نہیں ہے۔',
+        noRecords:
+          'گزشتہ 8 دنوں میں اس جانور کا کوئی ریکارڈ نہیں ملا۔ آج کے صفحے یا منشی رجسٹر سے دودھ یا علاج درج کریں۔',
         notFound: 'یہ جانور اس فارم رجسٹر میں موجود نہیں ہے۔',
       },
       settings: {
@@ -1131,7 +1156,9 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         addMachineBtn: 'مشین شامل کریں',
         deleteMachineBtn: 'حذف کریں',
         savedMachine: 'مشینوں کی فہرست اپڈیٹ ہو گئی۔',
-        noMachines: 'ابھی کوئی مشین شامل نہیں ہے۔',
+        noMachines:
+          'ابھی کوئی مشین شامل نہیں ہے۔ سولر فارم ڈے چلانے کے لیے اوپر چلر، ٹیوب ویل پمپ یا ٹوکہ مشین شامل کریں۔',
+        emptyAnimals: 'ابھی کوئی جانور درج نہیں ہے۔ پہلا جانور شامل کرنے کے لیے اوپر دیا گیا فارم پُر کریں۔',
         freeAnimalLimitReached: 'مفت پلان میں زیادہ سے زیادہ 10 جانور شامل ہو سکتے ہیں۔ مزید جانوروں کے لیے فارم پلان منتخب کریں۔',
       },
       sun: {
@@ -1200,6 +1227,14 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         prefixOwner: 'مالک کا نیا اندراج',
         dismiss: 'بند کریں',
       },
+      qr: {
+        button: 'منشی QR دکھائیں',
+        title: 'منشی رجسٹر QR',
+        captionPrefix: 'اسکین کریں، پن',
+        captionSuffix: 'بتائیں آج فارم پر کیا ہوا',
+        waitingNote: 'منشی کا نیا اندراج آتے ہی یہ سکرین خود بند ہو جائے گی۔',
+        close: 'بند کریں',
+      },
     },
     munshi: {
       pinTitle: 'منشی رجسٹر پن',
@@ -1210,7 +1245,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       wrongPinError: 'کوڈ یا پن غلط ہے — Code or PIN is wrong',
       switchFarm: 'رجسٹر بند کریں',
       recentHeading: 'حالیہ اندراجات',
-      noRecent: 'ابھی کوئی حالیہ اندراج موجود نہیں ہے۔',
+      noRecent: 'ابھی کوئی اندراج نہیں ہوا۔ آج کا پہلا اندراج لکھنے کے لیے اوپر بولیں یا تحریر لکھیں۔',
       tasksHeading: 'آج کے کام',
       savedPrefix: 'محفوظ ہوئے:',
       savedSuffix: 'اندراجات',

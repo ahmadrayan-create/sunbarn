@@ -22,14 +22,14 @@ export function BackendNotice() {
         <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 sm:p-10">
           <div className="flex items-center gap-3 text-barn-blue mb-5">
             <SunIcon className="w-6 h-6 shrink-0" />
-            <span className="font-mono-tabular text-xs uppercase tracking-wider text-muted">
+            <span className="font-mono-tabular text-xs text-muted">
               Supabase
             </span>
           </div>
           <h1 className="text-display-sm font-medium text-ink mb-4">
             {t.backendNotice.title}
           </h1>
-          <p className="text-base text-ink/90 leading-relaxed mb-4">
+          <p className="text-base text-ink leading-relaxed mb-4">
             {t.backendNotice.body}
           </p>
           <p className="text-sm text-muted leading-relaxed mb-8">
