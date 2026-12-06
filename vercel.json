@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!sw\\.js$|manifest\\.webmanifest$|favicon\\.svg$|apple-touch-icon\\.png$|icon-.*\\.png$|assets/).*)",
       "destination": "/index.html"
     }
   ]

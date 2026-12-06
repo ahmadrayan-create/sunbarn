@@ -2,98 +2,73 @@
 
 **The munshi talks. The owner sees money. The farm runs on the sun.**
 
-Live demo: `[Add your deployed Vercel URL here]`  
+Live app: https://sunbarn.vercel.app  
 Demo Owner: `demo@sunbarn.pk` / `sunbarn-demo-2026`  
-Demo Munshi: Farm code `OKARA1` · PIN `1234` (`/m/OKARA1`)
+Demo Munshi: Farm code `OKARA1` · PIN `1234` (`/m/OKARA1`)  
+Offline Demo Shortcut: `/app?demo=1`
 
 ---
 
-## The Person & The Problem
+## The Problem & Who Pays
 
-Bilal owns a 40-animal dairy farm near Okara and lives in Lahore. His munshi runs daily shed operations in a paper register and calls him throughout the day. Because milk yield, bulk feed bills, veterinary treatments, and electricity outages live on separate pages:
-
-1. Bilal cannot tell which animals lose money every day against feed cost.
-2. Antibiotic milk withdrawal periods slip through paper pages and risk spoiling an entire evening chiller batch.
-3. During daytime load-shedding, 25 kW of rooftop solar panels sit underused while chillers warm up and flexible tube-well pumps / fodder cutters pull expensive grid electricity.
+- **Who pays:** Dairy farm owners with 20–150 animals (for example, Bilal running a herd near Okara while living in Lahore).
+- **What hurts:** Milk yield, feed cost, buyer credit, veterinary holds, and grid/generator electricity live in separate notebooks—so money and milk leak invisibly every day.
+- **Why pay:** One saved chiller batch of milk or one chronic losing animal caught early pays for months of SunBarn.
+- **Why it's better:** The munshi talks in Urdu, the farm schedules flexible loads around the sun, and the entire register works offline.
 
 ---
 
 ## What Works End to End
 
-- **Scroll-Driven Farm Day Story (`/`)**: Dawn (`05:00`) to night (`21:00`) interactive landing story with sun arc progression, register pricing table, and one-click demo access.
-- **Munshi Register App (`/m/:farmCode`)**: Public, PIN-protected mobile web app opened via QR code. Supports Urdu/English voice dictation (`ur-PK` with `en-US` fallback via Web Speech API) or text, highlights matched phrases in the original message, warns immediately if a milked animal is on antibiotic hold, lets the munshi edit or remove parsed lines, includes manual entry fallback, and displays today's tasks from the owner's nightly brief.
-- **Live Presenter QR & Realtime Sync (`/app`)**: Clicking **Show munshi QR** opens a full-screen QR overlay for `/m/<code>` with PIN instructions. As soon as a munshi record arrives via Supabase Realtime, the overlay closes automatically and plays the live arrival slip.
-- **Today Money Leak & Per-Animal Profit**: Computes 7-day rolling yield vs shared daily feed cost per animal, surfaces weekly losing-animal leaks alongside avoidable monthly grid electricity costs, and links directly to each animal's 8-day ledger (`/app/animals/:id`).
-- **Milk Safety Guard & Open Alerts**: Automatically excludes animals on `milk_hold_until` from sellable revenue, warns during milking confirmation, and provides one-tap **Tell munshi** WhatsApp instructions in Urdu plus alert resolution.
-- **Solar Farm Day (`/app?tab=sun`)**: Pure TypeScript solar generation curve (`05:00–23:00`) and load-shedding timeline. **Optimize the day** glides flexible machines (pumps, chaff cutters) under midday solar peak, inserts 1-hour 3 kW **Chiller pre-cool** blocks before outages, counts up daily/monthly PKR savings and protected evening litres, and persists schedules to `farms.schedule`.
-- **21:00 Nightly Brief & WhatsApp Loop**: Summarizes the day in 2 sentences + 3 numbered actions (cached daily per language in `farms.schedule.brief`) with a **Send to my WhatsApp** link (`wa.me`).
-- **Bilingual EN / اردو & Plans (`/app/billing`)**: Instant RTL Urdu (`Noto Nastaliq Urdu` with Western digits) and English switching across all views, plus Free (10-animal cap), Farm, and Enterprise plan switching.
+- **Day-Scroll Landing Story (`/`)**: Dawn (`05:00`) through Night (`21:00`) scroll-driven farm narrative with solar arc progression, transparent register pricing, and direct entry to the live demo farm, munshi app, and solar chapter.
+- **Munshi Voice & Urdu App (`/m/:farmCode`)**: Public, PIN-protected mobile register opened by QR scan. Supports Urdu (`ur-PK`) and English (`en-US`) speech dictation, highlights matched phrases with human assumptions, warns immediately when milking an animal on antibiotic hold, allows inline edits/manual entry, and displays today's tasks from the nightly brief.
+- **05:00 Today (`/app`)**: Nightly owner brief card, combined **Money Leak** summary (weekly losing animals + avoidable grid & diesel electricity + monthly middleman rate gap), compact `"Today under the sun"` strip, quick log composer, unresolved alerts (including overdue vaccines) with **AI advice** and WhatsApp Urdu forward, and herd snapshot.
+- **06:00 Herd (`/app/herd`) & Animal Detail (`/app/animals/:id`)**: Filter chips (`All`, `Milking`, `Pregnant`, `Inseminated`, `Dry`, `Sick`, `Milk on hold`, `Losing money`), search, Add Animal drawer, 14-day Morning vs Evening milk bar chart, breeding & calving cycle tracker (due dates, heat, pregnancy check, dry-off), **AI review**, and full animal ledger.
+- **10:00 Milk & Money (`/app/money`)**: Tap-to-log Today's Milk Sheet updating headline litres immediately, Buyers Ledger with billed/paid/owed balances and inline sale/payment recording, **Middleman rate gap** + **AI buyer advice**, monthly P&L, and a 300–900 **Farm Credit Score** with a printable verified farm statement (`window.print()`).
+- **12:00 Sun (`/app/sun`) — Solar Command Center**: Interactive `05:00–23:00` timeline with weather selector (`Sunny ×1.0`, `Hazy/smog ×0.7`, `Cloudy/monsoon ×0.4`), battery reserve curve (shows exact depletion time or evening coverage), generator/diesel PKR avoided, automatic 1-hour 3 kW **Chiller pre-cool** before outages, **Optimize the day** + Save/Reset/Compare, inline outage/machine editors, **Explain this plan** AI summary, and WhatsApp schedule sharing.
+- **17:00 Health (`/app/health`)**: Herd vaccination schedule (`FMD`, `HS`, `LSD`) with Overdue / Due soon / OK states and one-tap **Mark done today**, antibiotic milk-hold list with hold clearing, 30-day breeding calendar, quick disease watch, and open alerts.
+- **Presenter Mode (`P` or `Present`)**: Full-screen night presentation view showing the munshi QR code, data-mode indicator, and four live count-up counters (`Litres today`, `Open alerts`, `Rs saved by the sun`, `Records today`) with live arrival slips playing on top.
+- **Never-Fail Live, Demo, Offline & PWA**: Works against live Supabase or falls back cleanly to local `OKARA1` demo data with an offline outbox queue that syncs automatically on reconnect, plus installable PWA shell caching (`public/manifest.webmanifest` + `public/sw.js`).
+- **Full EN / اردو RTL & Plans (`/app/billing`)**: Instant English and Urdu (`Noto Nastaliq Urdu`, `dir="rtl"`) switching across every view, plus Free / Farm / Enterprise register plans.
 
 ---
 
-## Core Loop & Database Automation
+## Architecture
 
-1. **Munshi submits an update** on `/m/OKARA1` -> `parse-farm-message` converts Urdu, Roman Urdu, or English text into structured `records` (`milk`, `health`, `treatment`, `feed`, `expense`) with `matched_phrase` and assumptions.
-2. **Confirmed entries save via RPC** `munshi_submit(p_code, p_pin, p_source_text, p_records)` into `records`.
-3. **Database automation triggers** fire automatically on `records` inserts:
-   - Treatment entries with `withdrawal_days` update `animals.milk_hold_until` automatically.
-   - Fever/symptom notes, sudden milk drops, treatments, or abnormal costs insert rows into `alerts`.
-4. **Supabase Realtime** pushes `records`, `alerts`, and `animals` changes to the owner's `/app` session immediately—closing the Presenter QR overlay if open, playing the arrival slip, highlighting affected herd rows, and recalculating profit and sellable revenue.
-
----
-
-## Architecture: Supabase & Edge Functions
-
-SunBarn deploys as static files (`vite build`) backed directly by Supabase (Row Level Security scopes signed-in owners strictly to their farm):
-
-### Tables
-- `farms`: `id, owner_id, name, district, code, munshi_pin, milk_price_pkr, tariff_pkr, solar_kw, load_shedding, schedule, plan, language`
-- `animals`: `id, farm_id, tag, name, breed, kind, status, milk_hold_until`
-- `records`: `id, farm_id, animal_id, type, litres, session, symptom, medicine, withdrawal_days, item, quantity, unit, amount_pkr, assumption, source_text, matched_phrase, created_by, created_at`
-- `loads`: `id, farm_id, name, kind, kw, hours, flexible, default_start`
-- `alerts`: `id, farm_id, animal_id, kind, reason, source_phrase, resolved, created_at`
-
-### RPCs & Edge Functions
-- `create_farm(p_name, p_district, p_milk_price, p_solar_kw, p_tariff)`
-- `munshi_join(p_code, p_pin)`
-- `munshi_submit(p_code, p_pin, p_source_text, p_records)`
-- `supabase.functions.invoke('parse-farm-message')`
-- `supabase.functions.invoke('farm-brief')`
+- **Frontend:** React + TypeScript + Vite SPA styled with Tailwind CSS (`milk #F7F4EC`, `ink #1F2A24`, `barn-blue #2C4A6B`, `butter-sun #E8C25A`, `alert-red #B9472F`, `grass #3E7D4F`), `react-router-dom`, `motion`, `qrcode.react`, top-level `ErrorBoundary`, and `Suspense` register fallbacks.
+- **Database & Security (Supabase Postgres):** Row Level Security scopes signed-in owners strictly to their farm across `farms`, `animals`, `records`, `loads`, and `alerts`.
+- **Database Triggers & RPCs:** Postgres triggers automatically update `animals.milk_hold_until` on withdrawal treatments and raise `alerts` on symptoms, milk drops, treatments, or unusual costs. RPCs handle `create_farm`, `munshi_join`, and `munshi_submit`.
+- **Realtime & Offline Sync:** Supabase Realtime pushes new munshi entries to the owner view immediately; offline mutations queue in `localStorage` and flush automatically when connectivity returns.
+- **AI Edge Functions + Deterministic Fallbacks:**
+  - `parse-farm-message` — turns Urdu/Roman Urdu/English farm updates into structured records with highlighted `matched_phrase` spans and assumptions.
+  - `farm-brief` — produces the `21:00` 2-sentence brief and 3 tomorrow actions.
+  - `farm-insight` — powers `alert_advice`, `animal_review`, `buyer_advice`, and `solar_explain` with explicit `"Gemini"` vs `"On-device"` source tags and deterministic register-based fallbacks when offline or unconfigured.
+- **PWA Shell (`public/sw.js`):** Cache-first for app shell, Google Fonts, and static assets; network-first for non-auth Supabase reads (never caching auth responses); offline navigation fallback to `/index.html`.
 
 ---
 
-## How AI Is Used
+## Demo Logins & Checks
 
-All AI calls execute server-side inside Supabase Edge Functions (never from the browser) and have deterministic fallbacks in `src/services/ai.ts`:
-
-- **`parse-farm-message`**: Extracts multi-entry milking yields, health symptoms, antibiotic withdrawal periods, feed bills, and expenses from natural Urdu/English farm notes while returning exact `matched_phrase` substrings and human assumptions. Falls back cleanly to `ManualEntryForm` if offline or unmatched.
-- **`farm-brief`**: Distills live farm metrics (`litresToday`, `litresAvg7`, `sellableRevenueToday`, `openAlerts`, `animalsOnHold`, `losingAnimals`, `solarSavingMonth`) into a concise 2-sentence summary and 3 prioritized actions for tomorrow, with a deterministic register-template fallback.
+- **Owner login:** `demo@sunbarn.pk` / `sunbarn-demo-2026`
+- **Munshi login:** `/m/OKARA1` · PIN `1234`
+- **Offline/demo direct entry:** `/app?demo=1`
+- **Local build & type-check:**
+  ```bash
+  npm install
+  npm run lint
+  npm run build
+  ```
 
 ---
 
-## Running Locally & Deploying
+## How AI Tools Were Used
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-2. **Connect Supabase**
-   Update `SUPABASE_URL` and `SUPABASE_ANON_KEY` in `src/lib/supabase.ts` with your project credentials. (If left as placeholders, `/login`, `/app`, and `/m/:farmCode` display a calm `"Backend not connected yet"` notice while keeping the landing story visible.)
-3. **Run development server**
-   ```bash
-   npm run dev
-   ```
-4. **Type-check & build static files**
-   ```bash
-   npm run lint
-   npm run build
-   ```
-5. **Deploy**
-   `vercel.json` is preconfigured with SPA rewrites (`/(.*) -> /index.html`). Deploy `dist/` to Vercel or any static host.
+- **Runtime AI inside SunBarn:** Gemini powers the three server-side Supabase Edge Functions (`parse-farm-message`, `farm-brief`, and `farm-insight`), wrapped in `src/services/ai.ts` with transparent `"Gemini"` / `"On-device"` indicators and deterministic offline fallbacks so live demos never fail.
+- **Engineering workflow:** AI coding tools accelerated TypeScript domain modeling (`calc.ts`, `energy.ts`, `farmOs.ts`), bilingual EN/اردو translation parity, and offline/PWA resilience checks under strict Design Bible constraints.
 
 ---
 
 ## Team
 
-- `[Member 1 — Frontend & Design System]`
-- `[Member 2 — Supabase Schema, Triggers & Edge Functions]`
+- Product, Frontend & Design System — SunBarn Team
+- Supabase Schema, Triggers & Gemini Edge Functions — SunBarn Team

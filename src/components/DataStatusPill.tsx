@@ -58,7 +58,7 @@ export function DataStatusPill() {
       >
         <span
           aria-hidden="true"
-          className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`}
+          className={`w-2 h-2 rounded-[2px] shrink-0 ${dotClass}`}
         />
         <span>{label}</span>
       </button>

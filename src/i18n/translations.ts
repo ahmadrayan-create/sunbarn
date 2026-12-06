@@ -73,6 +73,43 @@ export interface Translations {
       startFree: string;
       enteringDemo: string;
     };
+    heroActions: {
+      enterDemo: string;
+      openMunshiApp: string;
+      seeSolarDay: string;
+    };
+    judgeSummary: {
+      kicker: string;
+      whoPaysLabel: string;
+      whoPaysValue: string;
+      whatHurtsLabel: string;
+      whatHurtsValue: string;
+      whyPayLabel: string;
+      whyPayValue: string;
+      whyBetterLabel: string;
+      whyBetterValue: string;
+    };
+  };
+  meta: {
+    landing: string;
+    login: string;
+    signup: string;
+    munshi: string;
+    today: string;
+    herd: string;
+    money: string;
+    sun: string;
+    health: string;
+    animal: string;
+    settings: string;
+    billing: string;
+  };
+  errorBoundary: {
+    tag: string;
+    title: string;
+    body: string;
+    tryAgain: string;
+    openDemo: string;
   };
   backendNotice: {
     title: string;
@@ -560,6 +597,27 @@ export interface Translations {
       waitingNote: string;
       close: string;
     };
+    presenter: {
+      button: string;
+      shortcutHint: string;
+      title: string;
+      captionPrefix: string;
+      captionSuffix: string;
+      close: string;
+      litresToday: string;
+      openAlerts: string;
+      solarSavedMonth: string;
+      recordsToday: string;
+      waitingNote: string;
+    };
+    pwa: {
+      installBtn: string;
+      installIosBtn: string;
+      iosTitle: string;
+      iosSteps: string;
+      sectionTitle: string;
+      installedNote: string;
+    };
   };
   munshi: {
     pinTitle: string;
@@ -700,6 +758,43 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         startFree: 'Start free',
         enteringDemo: 'Opening demo farm…',
       },
+      heroActions: {
+        enterDemo: 'Enter demo farm',
+        openMunshiApp: 'Open munshi app',
+        seeSolarDay: 'See the solar day',
+      },
+      judgeSummary: {
+        kicker: 'In one glance',
+        whoPaysLabel: 'Who pays',
+        whoPaysValue: 'Dairy farm owners with 20–150 animals.',
+        whatHurtsLabel: 'What hurts',
+        whatHurtsValue: 'Milk, money, and electricity are invisible and leak every day.',
+        whyPayLabel: 'Why pay',
+        whyPayValue: 'One saved batch of milk or one losing animal found pays for months.',
+        whyBetterLabel: "Why it's better",
+        whyBetterValue: 'The munshi just talks in Urdu, the farm runs on the sun, and it works offline.',
+      },
+    },
+    meta: {
+      landing: 'SunBarn — Dairy Farm Register & Solar Day',
+      login: 'Sign in · SunBarn',
+      signup: 'Start free · SunBarn',
+      munshi: 'Munshi · SunBarn',
+      today: 'Today · SunBarn',
+      herd: 'Herd · SunBarn',
+      money: 'Milk & Money · SunBarn',
+      sun: 'Sun · SunBarn',
+      health: 'Health · SunBarn',
+      animal: 'Animal · SunBarn',
+      settings: 'Settings · SunBarn',
+      billing: 'Billing · SunBarn',
+    },
+    errorBoundary: {
+      tag: 'Register recovery',
+      title: 'This page hit an unexpected pause.',
+      body: 'Your farm records are safe on this device. Retry loading this screen or open the offline demo farm.',
+      tryAgain: 'Try again',
+      openDemo: 'Open demo data',
     },
     backendNotice: {
       title: 'Backend not connected yet',
@@ -1191,6 +1286,27 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         waitingNote: 'Closes automatically when the munshi sends a new entry.',
         close: 'Close',
       },
+      presenter: {
+        button: 'Present',
+        shortcutHint: 'P',
+        title: 'Presenter Mode',
+        captionPrefix: 'Scan · PIN',
+        captionSuffix: 'tell us what happened on the farm',
+        close: 'Close (Esc)',
+        litresToday: 'Litres today',
+        openAlerts: 'Open alerts',
+        solarSavedMonth: 'Rs saved by the sun',
+        recordsToday: 'Records today',
+        waitingNote: 'Live counters update automatically when the munshi sends an update.',
+      },
+      pwa: {
+        installBtn: 'Install app',
+        installIosBtn: 'Add to Home Screen',
+        iosTitle: 'Install SunBarn on iPhone / iPad',
+        iosSteps: 'Tap Share in Safari, then choose Add to Home Screen so SunBarn opens offline in standalone mode.',
+        sectionTitle: 'Offline app install',
+        installedNote: 'Running as an installed offline-ready app.',
+      },
     },
     munshi: {
       pinTitle: 'Munshi register PIN',
@@ -1329,6 +1445,43 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         startFree: 'مفت شروع کریں',
         enteringDemo: 'ڈیمو فارم کھل رہا ہے…',
       },
+      heroActions: {
+        enterDemo: 'ڈیمو فارم دیکھیں',
+        openMunshiApp: 'منشی ایپ کھولیں',
+        seeSolarDay: 'سولر دن دیکھیں',
+      },
+      judgeSummary: {
+        kicker: 'ایک نظر میں',
+        whoPaysLabel: 'کون ادائیگی کرتا ہے',
+        whoPaysValue: '20 سے 150 جانوروں والے ڈیری فارم مالکان۔',
+        whatHurtsLabel: 'اصل مسئلہ کیا ہے',
+        whatHurtsValue: 'دودھ، پیسہ اور بجلی روزانہ چھپے ہوئے ضائع ہوتے ہیں۔',
+        whyPayLabel: 'کیوں خریدیں',
+        whyPayValue: 'دودھ کا ایک بچایا گیا بیچ یا ایک نقصان والا جانور مہینوں کی فیس نکال دیتا ہے۔',
+        whyBetterLabel: 'یہ بہتر کیوں ہے',
+        whyBetterValue: 'منشی صرف اردو میں بولتا ہے، فارم دھوپ پر چلتا ہے، اور یہ آف لائن بھی کام کرتا ہے۔',
+      },
+    },
+    meta: {
+      landing: 'سن بارن — ڈیری فارم رجسٹر اور سولر ڈے',
+      login: 'سائن ان · سن بارن',
+      signup: 'مفت شروع کریں · سن بارن',
+      munshi: 'منشی · سن بارن',
+      today: 'آج · سن بارن',
+      herd: 'ریوڑ · سن بارن',
+      money: 'دودھ اور پیسہ · سن بارن',
+      sun: 'سولر · سن بارن',
+      health: 'صحت · سن بارن',
+      animal: 'جانور · سن بارن',
+      settings: 'ترتیبات · سن بارن',
+      billing: 'بلنگ · سن بارن',
+    },
+    errorBoundary: {
+      tag: 'رجسٹر بحالی',
+      title: 'اس صفحے پر غیر متوقع رکاوٹ آ گئی۔',
+      body: 'آپ کا فارم ریکارڈ اس ڈیوائس پر محفوظ ہے۔ صفحہ دوبارہ چلائیں یا آف لائن ڈیمو فارم کھولیں۔',
+      tryAgain: 'دوبارہ کوشش کریں',
+      openDemo: 'ڈیمو ڈیٹا کھولیں',
     },
     backendNotice: {
       title: 'بیک اینڈ ابھی منسلک نہیں ہے',
@@ -1819,6 +1972,27 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         captionSuffix: 'بتائیں آج فارم پر کیا ہوا',
         waitingNote: 'منشی کا نیا اندراج آتے ہی یہ سکرین خود بند ہو جائے گی۔',
         close: 'بند کریں',
+      },
+      presenter: {
+        button: 'پیشکش',
+        shortcutHint: 'P',
+        title: 'پریزنٹر موڈ',
+        captionPrefix: 'اسکین · پن',
+        captionSuffix: 'بتائیں آج فارم پر کیا ہوا',
+        close: 'بند کریں (Esc)',
+        litresToday: 'آج کا دودھ (لیٹر)',
+        openAlerts: 'کھلے الرٹس',
+        solarSavedMonth: 'سولر سے ماہانہ بچت',
+        recordsToday: 'آج کے اندراجات',
+        waitingNote: 'منشی کے اندراج بھیجتے ہی یہ اعداد و شمار خودکار اپڈیٹ ہو جائیں گے۔',
+      },
+      pwa: {
+        installBtn: 'ایپ انسٹال کریں',
+        installIosBtn: 'ہوم اسکرین پر شامل کریں',
+        iosTitle: 'آئی فون / آئی پیڈ پر انسٹال کریں',
+        iosSteps: 'سفاری میں شیئر بٹن دبائیں اور ہوم اسکرین پر شامل کریں منتخب کریں تاکہ سن بارن آف لائن بھی کھلے۔',
+        sectionTitle: 'آف لائن ایپ انسٹال',
+        installedNote: 'آف لائن ایپ موڈ میں فعال ہے۔',
       },
     },
     munshi: {

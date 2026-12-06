@@ -3,12 +3,13 @@ import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { DataStatusPill } from './DataStatusPill';
 import { LanguageToggle } from './LanguageToggle';
-import { BellIcon } from './Pictograms';
+import { BellIcon, SunBarnMark } from './Pictograms';
 import { PresenterQrModal } from './PresenterQrModal';
+import { PWAInstallButton } from './PWAInstallButton';
 import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
-import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
+import { formatLitres, formatPKR, litresToday, sellableRevenueToday, toLocalDateKey } from '../services/calc';
 import { clearDemoSession, withTimeout } from '../services/dataSource';
 import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
 import {
@@ -89,19 +90,28 @@ export function OwnerLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const farmState = useFarmData();
-  const [qrOpen, setQrOpen] = useState(false);
-  const qrBaselineArrivalIdRef = useRef<string | null>(null);
+  const [presenterOpen, setPresenterOpen] = useState(false);
 
   useEffect(() => {
-    if (
-      qrOpen &&
-      farmState.latestArrival &&
-      farmState.latestArrival.id !== qrBaselineArrivalIdRef.current &&
-      farmState.latestArrival.sourceLabel === 'munshi'
-    ) {
-      setQrOpen(false);
-    }
-  }, [qrOpen, farmState.latestArrival]);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() !== 'p') return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setPresenterOpen((prev) => !prev);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
 
   useEffect(() => {
     if (farmState.farm?.language && farmState.farm.language !== lang) {
@@ -189,6 +199,11 @@ export function OwnerLayout() {
     return Math.max(0, Math.round(m.rsSavedMonth));
   }, [farmState.farm, farmState.loads, farmState.records, totalLitresToday]);
 
+  const todayKey = toLocalDateKey(today);
+  const recordsTodayCount = useMemo(() => {
+    return farmState.records.filter((r) => toLocalDateKey(r.created_at) === todayKey).length;
+  }, [farmState.records, todayKey]);
+
   const navItems: { key: OwnerSection; label: string; to: string; count?: number }[] = [
     { key: 'today', label: t.app.tabs.today, to: '/app' },
     { key: 'herd', label: t.app.tabs.herd, to: '/app/herd', count: farmState.animals.length },
@@ -233,8 +248,9 @@ export function OwnerLayout() {
     return (
       <div className="min-h-screen bg-milk text-ink px-4 sm:px-8 py-8">
         <header className="max-w-5xl mx-auto flex items-center justify-between pb-6 border-b border-hairline">
-          <Link to="/" className="font-display text-2xl font-medium">
-            {t.brand}
+          <Link to="/" className="inline-flex items-center gap-2.5 font-display text-2xl font-medium">
+            <SunBarnMark className="w-6 h-6 shrink-0" />
+            <span>{t.brand}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <DataStatusPill />
@@ -267,12 +283,13 @@ export function OwnerLayout() {
       {/* Top Bar: Brand / Farm — Date — Actions */}
       <header className="border-b border-hairline bg-milk no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-baseline gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/app"
-              className="font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2.5 font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
             >
-              {farmState.farm.name}
+              <SunBarnMark className="w-6 h-6 shrink-0" />
+              <span>{farmState.farm.name}</span>
             </Link>
             <span className="font-mono-tabular text-xs text-muted whitespace-nowrap">
               {farmState.farm.district}
@@ -284,15 +301,16 @@ export function OwnerLayout() {
               {formatClockDate(today, lang)}
             </span>
             <DataStatusPill />
+            <PWAInstallButton compact />
             <button
               type="button"
-              onClick={() => {
-                qrBaselineArrivalIdRef.current = farmState.latestArrival?.id ?? null;
-                setQrOpen(true);
-              }}
-              className="min-h-[44px] inline-flex items-center px-3 py-1.5 border border-ink bg-milk text-ink rounded-[2px] font-mono-tabular text-xs font-medium hover:bg-butter-sun transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => setPresenterOpen(true)}
+              className="min-h-[44px] inline-flex items-center gap-2 px-3 py-1.5 border border-ink bg-milk text-ink rounded-[2px] font-mono-tabular text-xs font-medium hover:bg-butter-sun transition-colors cursor-pointer whitespace-nowrap"
             >
-              {t.app.qr.button}
+              <span>{t.app.presenter.button}</span>
+              <span className="hidden sm:inline px-1 border border-hairline bg-milk-2 rounded-[2px] text-[10px]">
+                {t.app.presenter.shortcutHint}
+              </span>
             </button>
             <Link
               to="/app/billing"
@@ -450,9 +468,15 @@ export function OwnerLayout() {
       </nav>
 
       <PresenterQrModal
-        open={qrOpen}
+        open={presenterOpen}
         farm={farmState.farm}
-        onClose={() => setQrOpen(false)}
+        litresToday={totalLitresToday}
+        openAlertsCount={openAlertsCount}
+        solarSavedMonth={solarSavedMonth}
+        recordsTodayCount={recordsTodayCount}
+        latestArrival={farmState.latestArrival}
+        onDismissArrival={farmState.dismissArrival}
+        onClose={() => setPresenterOpen(false)}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DataStatusPill } from '../components/DataStatusPill';
 import { LanguageToggle } from '../components/LanguageToggle';
+import { SunBarnMark } from '../components/Pictograms';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import {
@@ -142,9 +143,10 @@ export function LoginPage() {
       <header className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-hairline">
         <Link
           to="/"
-          className="font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
         >
-          {t.brand}
+          <SunBarnMark className="w-6 h-6 shrink-0" />
+          <span>{t.brand}</span>
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <DataStatusPill />

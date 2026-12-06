@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { useOwnerContext } from '../components/OwnerLayout';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import {
@@ -391,7 +392,7 @@ export function SettingsPage() {
             <p className="inline-flex items-center gap-2 font-mono-tabular text-xs text-ink">
               <span
                 aria-hidden="true"
-                className={`w-2 h-2 rounded-full ${
+                className={`w-2 h-2 rounded-[2px] ${
                   dataStatus.mode === 'live' ? 'bg-grass' : 'bg-butter-sun'
                 }`}
               />
@@ -404,6 +405,7 @@ export function SettingsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <PWAInstallButton />
             <button
               type="button"
               disabled={sourceSwitching}

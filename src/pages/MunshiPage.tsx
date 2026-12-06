@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { DataStatusPill } from '../components/DataStatusPill';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { MessageComposer } from '../components/MessageComposer';
+import { SunBarnMark } from '../components/Pictograms';
 import { RegisterSkeleton } from '../components/RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { formatLitres, formatPKR } from '../services/calc';
@@ -232,8 +233,9 @@ export function MunshiPage() {
     return (
       <div className="min-h-screen bg-milk text-ink flex flex-col justify-between px-4 py-6">
         <header className="max-w-md w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
-          <Link to="/" className="font-display text-2xl font-medium tracking-tight text-ink">
-            {t.brand}
+          <Link to="/" className="inline-flex items-center gap-2 font-display text-2xl font-medium tracking-tight text-ink">
+            <SunBarnMark className="w-6 h-6 shrink-0" />
+            <span>{t.brand}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <DataStatusPill />
@@ -312,13 +314,16 @@ export function MunshiPage() {
     <div className="min-h-screen bg-milk text-ink px-4 py-5">
       <div className="max-w-lg mx-auto space-y-8">
         <header className="pb-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-medium text-ink truncate">
-              {farm.name}
-            </h1>
-            <p className="font-mono-tabular text-xs text-muted">
-              {farm.code} · {farm.district}
-            </p>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <SunBarnMark className="w-6 h-6 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl font-medium text-ink truncate">
+                {farm.name}
+              </h1>
+              <p className="font-mono-tabular text-xs text-muted">
+                {farm.code} · {farm.district}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">

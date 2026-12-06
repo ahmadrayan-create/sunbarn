@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { Clock } from '../components/Clock';
 import { LanguageToggle } from '../components/LanguageToggle';
-import { BellIcon, DropIcon, PlugIcon, SunIcon, TagIcon } from '../components/Pictograms';
+import { BellIcon, DropIcon, PlugIcon, SunBarnMark, SunIcon, TagIcon } from '../components/Pictograms';
 import { PricingRegister } from '../components/PricingRegister';
 import { SunArc } from '../components/SunArc';
 import { useLanguage } from '../context/LanguageContext';
@@ -149,9 +149,10 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <Link
             to="/"
-            className="font-display text-2xl font-medium tracking-tight whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 font-display text-2xl font-medium tracking-tight whitespace-nowrap shrink-0"
           >
-            {t.brand}
+            <SunBarnMark className="w-6 h-6 shrink-0" />
+            <span>{t.brand}</span>
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm">
@@ -217,20 +218,20 @@ export function LandingPage() {
                   disabled={demoLoading}
                   className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
-                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.closing.enterDemo}
+                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.heroActions.enterDemo}
                 </button>
                 <Link
-                  to="/signup"
+                  to="/m/OKARA1"
                   className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 border ${ruleBorder} rounded-[2px] text-base font-medium hover:border-ink transition-colors duration-200 whitespace-nowrap`}
                 >
-                  {t.landing.closing.startFree}
+                  {t.landing.heroActions.openMunshiApp}
                 </Link>
-                <Link
-                  to="/m/OKARA1"
-                  className={`inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap`}
+                <a
+                  href="#chapter-1300"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap"
                 >
-                  {t.nav.openMunshiDemo}
-                </Link>
+                  {t.landing.heroActions.seeSolarDay}
+                </a>
               </div>
               {demoError && (
                 <p className="mt-3 text-sm text-alert-red font-medium" role="alert">
@@ -462,6 +463,47 @@ export function LandingPage() {
                 <p className="text-base mb-2">{ch.c21.briefLine1}</p>
                 <p className="text-base text-butter-sun font-medium">{ch.c21.briefLine2}</p>
               </div>
+            </article>
+
+            {/* Who pays · What hurts · Why pay · Why it's better */}
+            <article className={`pt-4 pb-14 border-b ${ruleBorder}`}>
+              <p className={`font-mono-tabular text-xs mb-4 ${textSecondary}`}>
+                {t.landing.judgeSummary.kicker}
+              </p>
+              <dl className={`border-t border-b ${ruleBorder} divide-y ${isNight ? 'divide-muted' : 'divide-hairline'}`}>
+                <div className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
+                  <dt className={`sm:col-span-4 font-mono-tabular text-xs uppercase tracking-wide ${textSecondary}`}>
+                    {t.landing.judgeSummary.whoPaysLabel}
+                  </dt>
+                  <dd className="sm:col-span-8 text-base font-medium">
+                    {t.landing.judgeSummary.whoPaysValue}
+                  </dd>
+                </div>
+                <div className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
+                  <dt className={`sm:col-span-4 font-mono-tabular text-xs uppercase tracking-wide ${textSecondary}`}>
+                    {t.landing.judgeSummary.whatHurtsLabel}
+                  </dt>
+                  <dd className="sm:col-span-8 text-base font-medium">
+                    {t.landing.judgeSummary.whatHurtsValue}
+                  </dd>
+                </div>
+                <div className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
+                  <dt className={`sm:col-span-4 font-mono-tabular text-xs uppercase tracking-wide ${textSecondary}`}>
+                    {t.landing.judgeSummary.whyPayLabel}
+                  </dt>
+                  <dd className="sm:col-span-8 text-base font-medium">
+                    {t.landing.judgeSummary.whyPayValue}
+                  </dd>
+                </div>
+                <div className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline">
+                  <dt className={`sm:col-span-4 font-mono-tabular text-xs uppercase tracking-wide ${textSecondary}`}>
+                    {t.landing.judgeSummary.whyBetterLabel}
+                  </dt>
+                  <dd className="sm:col-span-8 text-base font-medium">
+                    {t.landing.judgeSummary.whyBetterValue}
+                  </dd>
+                </div>
+              </dl>
             </article>
 
             {/* Pricing Register after 21:00 chapter */}
