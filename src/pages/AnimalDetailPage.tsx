@@ -282,6 +282,16 @@ export function AnimalDetailPage() {
                         `${rec.item ?? t.composer.types[rec.type]}${
                           rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
                         }`}
+                      {rec.type === 'sale' &&
+                        `${rec.litres ? `${formatLitres(Number(rec.litres))} · ` : ''}${
+                          rec.item ?? t.composer.types.sale
+                        }${rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''}`}
+                      {(rec.type === 'payment' ||
+                        rec.type === 'vaccination' ||
+                        rec.type === 'breeding') &&
+                        `${rec.item ?? t.composer.types[rec.type]}${
+                          rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
+                        }`}
                     </p>
                     {(rec.matched_phrase || rec.source_text) && (
                       <p className="text-xs text-muted italic mt-0.5">

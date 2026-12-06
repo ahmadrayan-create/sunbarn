@@ -238,7 +238,12 @@ export function SunDayView() {
     if (farm.schedule?.placements && farm.schedule.placements.length > 0) {
       setSaving(true);
       try {
-        const nextSchedule = farm.schedule.brief ? { brief: farm.schedule.brief } : null;
+        const preserved = {
+          ...(farm.schedule.brief ? { brief: farm.schedule.brief } : {}),
+          ...(farm.schedule.buyers ? { buyers: farm.schedule.buyers } : {}),
+          ...(farm.schedule.energy ? { energy: farm.schedule.energy } : {}),
+        };
+        const nextSchedule = Object.keys(preserved).length > 0 ? preserved : null;
         const updated = await updateFarm(farm.id, { schedule: nextSchedule });
         setFarmLocal(updated);
       } catch (err) {

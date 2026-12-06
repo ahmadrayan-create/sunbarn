@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { BackendNotice } from '../components/BackendNotice';
+import { DataStatusPill } from '../components/DataStatusPill';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { MessageComposer } from '../components/MessageComposer';
 import { RegisterSkeleton } from '../components/RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
-import { isBackendConnected } from '../lib/supabase';
 import { formatLitres, formatPKR } from '../services/calc';
-import { munshiJoin, munshiSubmit } from '../services/db';
+import { initDataSource } from '../services/dataSource';
+import { munshiJoin, munshiSubmit, registerSyncRefreshListener } from '../services/db';
 import type { ParsedRecord } from '../services/ai';
 import type { Animal, Farm, FarmRecord } from '../types/farm';
 
@@ -100,22 +100,43 @@ export function MunshiPage() {
   };
 
   useEffect(() => {
-    if (!isBackendConnected() || !normalizedCode) {
+    if (!normalizedCode) {
       setAutoChecking(false);
       return;
     }
-    const stored = loadStoredSession();
-    if (stored && stored.code === normalizedCode && stored.pin.length === 4) {
-      void attemptJoin(stored.code, stored.pin, true);
-    } else {
-      setAutoChecking(false);
-    }
+    let active = true;
+    void initDataSource()
+      .catch(() => 'demo')
+      .then(() => {
+        if (!active) return;
+        const stored = loadStoredSession();
+        if (stored && stored.code === normalizedCode && stored.pin.length === 4) {
+          void attemptJoin(stored.code, stored.pin, true);
+        } else {
+          setAutoChecking(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [normalizedCode]);
 
-  if (!isBackendConnected()) {
-    return <BackendNotice />;
-  }
+  useEffect(() => {
+    if (!activePin || !normalizedCode) return;
+    return registerSyncRefreshListener(() => {
+      void munshiJoin(normalizedCode, activePin)
+        .then((refreshed) => {
+          setFarm(refreshed.farm);
+          setAnimals(refreshed.animals);
+          setRecent(refreshed.recent);
+        })
+        .catch(() => {
+          // ignore silent sync refresh failures
+        });
+    });
+  }, [activePin, normalizedCode]);
 
   const handleDigitChange = (idx: number, raw: string) => {
     const clean = raw.replace(/\D/g, '').slice(-1);
@@ -210,11 +231,14 @@ export function MunshiPage() {
   if (!farm || !activePin) {
     return (
       <div className="min-h-screen bg-milk text-ink flex flex-col justify-between px-4 py-6">
-        <header className="max-w-md w-full mx-auto flex items-center justify-between gap-4 pb-4 border-b border-hairline">
+        <header className="max-w-md w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
           <Link to="/" className="font-display text-2xl font-medium tracking-tight text-ink">
             {t.brand}
           </Link>
-          <LanguageToggle />
+          <div className="flex flex-wrap items-center gap-2">
+            <DataStatusPill />
+            <LanguageToggle />
+          </div>
         </header>
 
         <main className="max-w-md w-full mx-auto my-auto py-10">
@@ -287,7 +311,7 @@ export function MunshiPage() {
   return (
     <div className="min-h-screen bg-milk text-ink px-4 py-5">
       <div className="max-w-lg mx-auto space-y-8">
-        <header className="pb-4 border-b border-hairline flex items-center justify-between gap-3">
+        <header className="pb-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-medium text-ink truncate">
               {farm.name}
@@ -297,7 +321,8 @@ export function MunshiPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <DataStatusPill />
             <LanguageToggle />
             <button
               type="button"
@@ -378,6 +403,16 @@ export function MunshiPage() {
                               : ''
                           }`}
                         {(rec.type === 'feed' || rec.type === 'expense') &&
+                          `${rec.item ?? ''}${
+                            rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
+                          }`}
+                        {rec.type === 'sale' &&
+                          `${rec.litres ? `${formatLitres(Number(rec.litres))} · ` : ''}${
+                            rec.item ?? ''
+                          }${rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''}`}
+                        {(rec.type === 'payment' ||
+                          rec.type === 'vaccination' ||
+                          rec.type === 'breeding') &&
                           `${rec.item ?? ''}${
                             rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
                           }`}

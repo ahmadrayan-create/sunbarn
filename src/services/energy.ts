@@ -368,12 +368,13 @@ export function hydrateSavedSchedule(
   return evaluatePlan(blocks, solarKw, outages);
 }
 
-// Serializes an optimized DayPlan into the farms.schedule JSONB payload while preserving any cached brief.
+// Serializes an optimized DayPlan into the farms.schedule JSONB payload while preserving brief, buyers, and energy config.
 export function serializeSchedule(
   plan: DayPlan,
   existingSchedule?: SavedSolarSchedule | null,
 ): SavedSolarSchedule {
   return {
+    ...(existingSchedule ?? {}),
     version: 1,
     saved_at: new Date().toISOString(),
     placements: plan.blocks
@@ -382,7 +383,6 @@ export function serializeSchedule(
         load_id: b.loadId!,
         start: formatHoursToTime(b.startHour),
       })),
-    ...(existingSchedule?.brief ? { brief: existingSchedule.brief } : {}),
   };
 }
 

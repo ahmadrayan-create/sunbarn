@@ -1,9 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BackendNotice } from '../components/BackendNotice';
+import { DataStatusPill } from '../components/DataStatusPill';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { useLanguage } from '../context/LanguageContext';
-import { isBackendConnected, supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import {
+  clearDemoSession,
+  getDataMode,
+  getDemoSession,
+  initDataSource,
+  setDataMode,
+  setDemoSession,
+  withTimeout,
+} from '../services/dataSource';
 
 export function LoginPage() {
   const { t } = useLanguage();
@@ -16,18 +25,36 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let mounted = true;
+    void initDataSource().catch(() => 'demo');
+
+    if (getDemoSession()) {
+      navigate('/app', { replace: true });
+      return;
+    }
+
     const client = supabase;
-    if (!client || !isBackendConnected()) return;
-    void client.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        navigate('/app', { replace: true });
-      }
-    });
+    if (!client) return;
+    void withTimeout(client.auth.getSession(), 4000)
+      .then(({ data }) => {
+        if (mounted && data.session) {
+          navigate('/app', { replace: true });
+        }
+      })
+      .catch(() => {
+        // stay on login page
+      });
+
+    return () => {
+      mounted = false;
+    };
   }, [navigate]);
 
-  if (!isBackendConnected()) {
-    return <BackendNotice />;
-  }
+  const openLocalDemo = () => {
+    setDataMode('demo', false);
+    setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
+    navigate('/app');
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -36,60 +63,91 @@ export function LoginPage() {
       setError(t.auth.errors.requiredFields);
       return;
     }
-    if (!supabase) return;
+
+    if (!supabase || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      setError(t.auth.errors.offlineLoginHint);
+      return;
+    }
 
     setLoading(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { error: authError } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        }),
+        6000,
+        'Sign-in timed out',
+      );
       if (authError) {
         const msg = authError.message.toLowerCase();
         setError(
-          msg.includes('invalid') ? t.auth.errors.invalidCredentials : authError.message,
+          msg.includes('invalid')
+            ? t.auth.errors.invalidCredentials
+            : msg.includes('fetch') || msg.includes('network')
+              ? t.auth.errors.offlineLoginHint
+              : authError.message,
         );
         setLoading(false);
         return;
       }
+      clearDemoSession();
+      setDataMode('live', false);
       navigate('/app');
     } catch {
-      setError(t.auth.errors.generic);
+      setError(t.auth.errors.offlineLoginHint);
       setLoading(false);
     }
   };
 
   const handleDemo = async () => {
-    if (!supabase) return;
     setError(null);
     setDemoLoading(true);
+
+    if (
+      !supabase ||
+      getDataMode() === 'demo' ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false)
+    ) {
+      openLocalDemo();
+      setDemoLoading(false);
+      return;
+    }
+
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: 'demo@sunbarn.pk',
-        password: 'sunbarn-demo-2026',
-      });
+      const { error: authError } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: 'demo@sunbarn.pk',
+          password: 'sunbarn-demo-2026',
+        }),
+        5000,
+        'Demo sign-in timed out',
+      );
       if (authError) {
-        setError(authError.message);
-        setDemoLoading(false);
+        openLocalDemo();
         return;
       }
+      clearDemoSession();
+      setDataMode('live', false);
       navigate('/app');
     } catch {
-      setError(t.auth.errors.generic);
+      openLocalDemo();
+    } finally {
       setDemoLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-milk text-ink flex flex-col justify-between px-4 sm:px-8 py-6">
-      <header className="max-w-5xl w-full mx-auto flex items-center justify-between gap-4 pb-6 border-b border-hairline">
+      <header className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-hairline">
         <Link
           to="/"
           className="font-display text-2xl font-medium tracking-tight text-ink whitespace-nowrap shrink-0"
         >
           {t.brand}
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <DataStatusPill />
           <LanguageToggle />
           <Link
             to="/"

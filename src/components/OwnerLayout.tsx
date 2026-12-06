@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { DataStatusPill } from './DataStatusPill';
 import { LanguageToggle } from './LanguageToggle';
 import { BellIcon } from './Pictograms';
 import { PresenterQrModal } from './PresenterQrModal';
@@ -8,6 +9,7 @@ import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
+import { clearDemoSession, withTimeout } from '../services/dataSource';
 import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
 
 function CountUpMetric({
@@ -107,8 +109,9 @@ export function OwnerLayout() {
   };
 
   const handleSignOut = async () => {
+    clearDemoSession();
     if (supabase) {
-      await supabase.auth.signOut();
+      await withTimeout(supabase.auth.signOut(), 2500).catch(() => {});
     }
     navigate('/login');
   };
@@ -174,7 +177,8 @@ export function OwnerLayout() {
           <Link to="/" className="font-display text-2xl font-medium">
             {t.brand}
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <DataStatusPill />
             <LanguageToggle />
             <button
               type="button"
@@ -217,9 +221,10 @@ export function OwnerLayout() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="hidden sm:inline font-display font-display-num text-xl text-ink whitespace-nowrap">
+            <span className="hidden lg:inline font-display font-display-num text-xl text-ink whitespace-nowrap">
               {formatClockDate(today, lang)}
             </span>
+            <DataStatusPill />
             <button
               type="button"
               onClick={() => {

@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { isOnMilkHold } from '../services/calc';
-import type { ParsedRecord } from '../services/ai';
+import type { AiSource, ParsedRecord } from '../services/ai';
 import type { Animal, MilkSession, RecordType } from '../types/farm';
 
 interface ConfirmationCardProps {
   sourceText: string;
   records: ParsedRecord[];
   unmatchedPhrases: string[];
+  source?: AiSource;
   animals: Animal[];
   saving: boolean;
   error: string | null;
@@ -84,6 +85,7 @@ export function ConfirmationCard({
   sourceText,
   records,
   unmatchedPhrases,
+  source = 'gemini',
   animals,
   saving,
   error,
@@ -168,7 +170,12 @@ export function ConfirmationCard({
       )}
 
       <div>
-        <h3 className="text-sm font-medium text-ink mb-2">{t.composer.confirmHeading}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 className="text-sm font-medium text-ink">{t.composer.confirmHeading}</h3>
+          <span className="font-mono-tabular text-xs text-muted">
+            {source === 'device' ? t.composer.sourceDevice : t.composer.sourceGemini}
+          </span>
+        </div>
         <div className="border-t border-hairline divide-y divide-hairline">
           {records.map((rec, idx) => (
             <div key={idx} className="py-3.5 space-y-2.5">
@@ -180,13 +187,23 @@ export function ConfirmationCard({
                     onChange={(e) => updateLine(idx, { type: e.target.value as RecordType })}
                     className="min-h-[38px] px-2 py-1 border border-hairline bg-milk-2 rounded-[2px] font-mono-tabular text-xs font-medium text-ink"
                   >
-                    {(['milk', 'health', 'treatment', 'feed', 'expense'] as RecordType[]).map(
-                      (tp) => (
-                        <option key={tp} value={tp}>
-                          {t.composer.types[tp]}
-                        </option>
-                      ),
-                    )}
+                    {(
+                      [
+                        'milk',
+                        'health',
+                        'treatment',
+                        'feed',
+                        'expense',
+                        'sale',
+                        'payment',
+                        'vaccination',
+                        'breeding',
+                      ] as RecordType[]
+                    ).map((tp) => (
+                      <option key={tp} value={tp}>
+                        {t.composer.types[tp]}
+                      </option>
+                    ))}
                   </select>
 
                   <select
@@ -323,7 +340,50 @@ export function ConfirmationCard({
                   </>
                 )}
 
-                {(rec.type === 'feed' || rec.type === 'expense' || rec.amount_pkr !== null) && (
+                {rec.type === 'sale' && (
+                  <>
+                    <label className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-muted">
+                      <span>{t.composer.litresLabel}:</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={rec.litres ?? ''}
+                        onChange={(e) =>
+                          updateLine(idx, {
+                            litres: e.target.value === '' ? null : Number(e.target.value),
+                          })
+                        }
+                        className="w-20 min-h-[38px] px-2 py-1 border border-hairline bg-milk rounded-[2px] font-mono-tabular text-sm text-ink"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      aria-label={t.composer.noteLabel}
+                      value={rec.item ?? ''}
+                      onChange={(e) => updateLine(idx, { item: e.target.value || null })}
+                      placeholder={t.composer.noteLabel}
+                      className="flex-1 min-w-[120px] min-h-[38px] px-2.5 py-1 border border-hairline bg-milk rounded-[2px] text-sm text-ink"
+                    />
+                  </>
+                )}
+
+                {(rec.type === 'payment' || rec.type === 'vaccination' || rec.type === 'breeding') && (
+                  <input
+                    type="text"
+                    aria-label={t.composer.noteLabel}
+                    value={rec.item ?? ''}
+                    onChange={(e) => updateLine(idx, { item: e.target.value || null })}
+                    placeholder={t.composer.noteLabel}
+                    className="flex-1 min-w-[160px] min-h-[38px] px-2.5 py-1 border border-hairline bg-milk rounded-[2px] text-sm text-ink"
+                  />
+                )}
+
+                {(rec.type === 'feed' ||
+                  rec.type === 'expense' ||
+                  rec.type === 'sale' ||
+                  rec.type === 'payment' ||
+                  rec.amount_pkr !== null) && (
                   <label className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-muted">
                     <span>Rs</span>
                     <input

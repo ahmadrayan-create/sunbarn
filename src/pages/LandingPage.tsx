@@ -7,7 +7,14 @@ import { BellIcon, DropIcon, PlugIcon, SunIcon, TagIcon } from '../components/Pi
 import { PricingRegister } from '../components/PricingRegister';
 import { SunArc } from '../components/SunArc';
 import { useLanguage } from '../context/LanguageContext';
-import { isBackendConnected, supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import {
+  clearDemoSession,
+  getDataMode,
+  setDataMode,
+  setDemoSession,
+  withTimeout,
+} from '../services/dataSource';
 
 const CHAPTER_TIMES = ['05:00', '10:00', '13:00', '17:00', '21:00'] as const;
 
@@ -78,27 +85,45 @@ export function LandingPage() {
   const isNight = scrollProgress >= 0.76;
   const bgColor = prefersReducedMotion ? '#F3E3D3' : getDayColor(scrollProgress);
 
+  const openLocalDemo = () => {
+    setDataMode('demo', false);
+    setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
+    navigate('/app');
+  };
+
   const handleEnterDemo = async () => {
     setDemoError(null);
-    if (!isBackendConnected() || !supabase) {
-      navigate('/login');
+    setDemoLoading(true);
+
+    if (
+      !supabase ||
+      getDataMode() === 'demo' ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false)
+    ) {
+      openLocalDemo();
+      setDemoLoading(false);
       return;
     }
 
-    setDemoLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: 'demo@sunbarn.pk',
-        password: 'sunbarn-demo-2026',
-      });
+      const { error } = await withTimeout(
+        supabase.auth.signInWithPassword({
+          email: 'demo@sunbarn.pk',
+          password: 'sunbarn-demo-2026',
+        }),
+        5000,
+        'Demo sign-in timed out',
+      );
       if (error) {
-        setDemoError(error.message);
-        setDemoLoading(false);
+        openLocalDemo();
         return;
       }
+      clearDemoSession();
+      setDataMode('live', false);
       navigate('/app');
-    } catch (err) {
-      setDemoError(err instanceof Error ? err.message : t.auth.errors.generic);
+    } catch {
+      openLocalDemo();
+    } finally {
       setDemoLoading(false);
     }
   };

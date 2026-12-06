@@ -97,6 +97,7 @@ export interface Translations {
     createFarmBtn: string;
     creatingFarm: string;
     enterDemoBtn: string;
+    continueDemoBtn: string;
     demoNote: string;
     noAccount: string;
     haveAccount: string;
@@ -107,8 +108,22 @@ export interface Translations {
       invalidCredentials: string;
       requiredFields: string;
       confirmEmail: string;
+      offlineLoginHint: string;
       generic: string;
     };
+  };
+  dataStatus: {
+    live: string;
+    demo: string;
+    offlineCached: string;
+    offlineWaitingPrefix: string;
+    offlineWaitingSuffix: string;
+    synced: string;
+    explainLive: string;
+    explainDemo: string;
+    explainOfflineCached: string;
+    explainOfflineOutbox: string;
+    explainSynced: string;
   };
   pricing: {
     landingKicker: string;
@@ -294,6 +309,16 @@ export interface Translations {
       noMachines: string;
       emptyAnimals: string;
       freeAnimalLimitReached: string;
+      dataSourceSection: string;
+      dataSourceLive: string;
+      dataSourceDemo: string;
+      switchToDemo: string;
+      switchToLive: string;
+      switchingSource: string;
+      resetDemoBtn: string;
+      resetDemoDone: string;
+      liveSwitchNeedsLogin: string;
+      liveSwitchOffline: string;
     };
     sun: {
       heading: string;
@@ -418,12 +443,18 @@ export interface Translations {
     amountLabel: string;
     saveManualBtn: string;
     backToMessageBtn: string;
+    sourceGemini: string;
+    sourceDevice: string;
     types: {
       milk: string;
       health: string;
       treatment: string;
       feed: string;
       expense: string;
+      sale: string;
+      payment: string;
+      vaccination: string;
+      breeding: string;
     };
   };
 }
@@ -527,6 +558,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       createFarmBtn: 'Create farm & open ledger',
       creatingFarm: 'Setting up farm…',
       enterDemoBtn: 'Enter demo farm',
+      continueDemoBtn: 'Continue now with demo data',
       demoNote: 'Opens Bilal’s 18-animal Okara demo farm (demo@sunbarn.pk).',
       noAccount: 'New to SunBarn?',
       haveAccount: 'Already have a farm account?',
@@ -537,8 +569,22 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         invalidCredentials: 'That email or password did not match.',
         requiredFields: 'Please complete all farm details before continuing.',
         confirmEmail: 'Check your email to confirm your account, then sign in to finish creating your farm.',
+        offlineLoginHint: 'Cannot reach live login right now. You can enter the demo farm offline below.',
         generic: 'Something went wrong while connecting. Please try again.',
       },
+    },
+    dataStatus: {
+      live: 'Live · Supabase',
+      demo: 'Demo data · works offline',
+      offlineCached: 'Offline · showing saved data',
+      offlineWaitingPrefix: 'Offline ·',
+      offlineWaitingSuffix: 'waiting to sync',
+      synced: 'Synced ✓',
+      explainLive: 'Connected to your live Supabase farm register with real-time updates.',
+      explainDemo: 'Running on Bilal Dairy Farm sample data saved on this device.',
+      explainOfflineCached: 'No internet connection right now; showing your last saved farm register.',
+      explainOfflineOutbox: 'Entries are saved on this device and will sync automatically when online.',
+      explainSynced: 'Queued entries just finished syncing to the live farm register.',
     },
     pricing: {
       landingKicker: 'Transparent Register Pricing',
@@ -728,6 +774,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           'No shed machines added yet. Add your chiller, tube-well pump, or chaff cutter above to plan your Solar Farm Day.',
         emptyAnimals: 'No animals registered yet. Use the form above to add your first cow or buffalo.',
         freeAnimalLimitReached: 'Free plan allows up to 10 animals. Switch to the Farm plan to add more.',
+        dataSourceSection: 'Data source',
+        dataSourceLive: 'Live · Supabase',
+        dataSourceDemo: 'Demo · on this device',
+        switchToDemo: 'Switch to demo mode',
+        switchToLive: 'Switch to live mode',
+        switchingSource: 'Switching…',
+        resetDemoBtn: 'Reset demo data',
+        resetDemoDone: 'Demo data reset to Bilal Dairy Farm.',
+        liveSwitchNeedsLogin: 'Sign in with your owner account to view the live Supabase farm.',
+        liveSwitchOffline: 'Cannot reach Supabase right now. Stay in demo mode until online.',
       },
       sun: {
         heading: 'Your farm’s day, under the sun',
@@ -852,12 +908,18 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       amountLabel: 'Total amount (Rs)',
       saveManualBtn: 'Save entry',
       backToMessageBtn: 'Back to message',
+      sourceGemini: 'Read by Gemini',
+      sourceDevice: 'Read on this phone',
       types: {
         milk: 'Milk',
         health: 'Health',
         treatment: 'Treatment',
         feed: 'Feed',
         expense: 'Expense',
+        sale: 'Sale',
+        payment: 'Payment',
+        vaccination: 'Vaccination',
+        breeding: 'Breeding',
       },
     },
   },
@@ -959,6 +1021,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       createFarmBtn: 'فارم بنائیں اور آگے بڑھیں',
       creatingFarm: 'فارم بن رہا ہے…',
       enterDemoBtn: 'ڈیمو فارم دیکھیں',
+      continueDemoBtn: 'ابھی ڈیمو ڈیٹا کے ساتھ جاری رکھیں',
       demoNote: 'اوکاڑہ کے 18 جانوروں والا بلال کا ڈیمو فارم کھولتا ہے۔',
       noAccount: 'سن بارن پر نئے ہیں؟',
       haveAccount: 'پہلے سے فارم اکاؤنٹ موجود ہے؟',
@@ -969,8 +1032,22 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         invalidCredentials: 'ای میل یا پاس ورڈ درست نہیں ہے۔',
         requiredFields: 'آگے بڑھنے سے پہلے فارم کی تمام معلومات درج کریں۔',
         confirmEmail: 'اکاؤنٹ کی تصدیق کے لیے اپنا ای میل چیک کریں، پھر فارم مکمل کرنے کے لیے سائن ان کریں۔',
+        offlineLoginHint: 'اس وقت لائیو سائن ان دستیاب نہیں۔ آپ نیچے ڈیمو فارم کھول سکتے ہیں۔',
         generic: 'رابطے میں مسئلہ آیا۔ براہ کرم دوبارہ کوشش کریں۔',
       },
+    },
+    dataStatus: {
+      live: 'Live · Supabase',
+      demo: 'Demo data · works offline',
+      offlineCached: 'Offline · showing saved data',
+      offlineWaitingPrefix: 'Offline ·',
+      offlineWaitingSuffix: 'waiting to sync',
+      synced: 'Synced ✓',
+      explainLive: 'لائیو سپابیس فارم رجسٹر سے منسلک ہے اور تازہ تبدیلیاں فوراً آتی ہیں۔',
+      explainDemo: 'اس فون پر محفوظ بلال ڈیری فارم کے ڈیمو ڈیٹا پر چل رہا ہے۔',
+      explainOfflineCached: 'انٹرنیٹ بند ہے؛ آخری محفوظ شدہ فارم رجسٹر دکھایا جا رہا ہے۔',
+      explainOfflineOutbox: 'اندراجات اس فون پر محفوظ ہیں اور آن لائن ہوتے ہی خودکار طور پر منتقل ہو جائیں گے۔',
+      explainSynced: 'قطار میں موجود اندراجات لائیو رجسٹر میں محفوظ ہو گئے ہیں۔',
     },
     pricing: {
       landingKicker: 'رجسٹر کے مطابق صاف نرخ',
@@ -1160,6 +1237,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           'ابھی کوئی مشین شامل نہیں ہے۔ سولر فارم ڈے چلانے کے لیے اوپر چلر، ٹیوب ویل پمپ یا ٹوکہ مشین شامل کریں۔',
         emptyAnimals: 'ابھی کوئی جانور درج نہیں ہے۔ پہلا جانور شامل کرنے کے لیے اوپر دیا گیا فارم پُر کریں۔',
         freeAnimalLimitReached: 'مفت پلان میں زیادہ سے زیادہ 10 جانور شامل ہو سکتے ہیں۔ مزید جانوروں کے لیے فارم پلان منتخب کریں۔',
+        dataSourceSection: 'ڈیٹا سورس',
+        dataSourceLive: 'Live · Supabase',
+        dataSourceDemo: 'Demo · on this device',
+        switchToDemo: 'ڈیمو موڈ پر جائیں',
+        switchToLive: 'لائیو موڈ پر جائیں',
+        switchingSource: 'تبدیل ہو رہا ہے…',
+        resetDemoBtn: 'ڈیمو ڈیٹا ری سیٹ کریں',
+        resetDemoDone: 'ڈیمو ڈیٹا بلال ڈیری فارم کی اصل حالت پر بحال ہو گیا۔',
+        liveSwitchNeedsLogin: 'لائیو سپابیس فارم دیکھنے کے لیے اپنے مالک اکاؤنٹ سے سائن ان کریں۔',
+        liveSwitchOffline: 'اس وقت سپابیس دستیاب نہیں ہے۔ آن لائن ہونے تک ڈیمو موڈ استعمال کریں۔',
       },
       sun: {
         heading: 'دھوپ کے نیچے آپ کے فارم کا دن',
@@ -1284,12 +1371,18 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       amountLabel: 'کل رقم (روپے)',
       saveManualBtn: 'اندراج محفوظ کریں',
       backToMessageBtn: 'تحریر پر واپس',
+      sourceGemini: 'Read by Gemini',
+      sourceDevice: 'Read on this phone',
       types: {
         milk: 'دودھ',
         health: 'صحت',
         treatment: 'علاج',
         feed: 'چارہ',
         expense: 'خرچ',
+        sale: 'فروخت',
+        payment: 'ادائیگی',
+        vaccination: 'ٹیکہ کاری',
+        breeding: 'نسل کشی',
       },
     },
   },

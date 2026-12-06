@@ -1,9 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { useLanguage } from '../context/LanguageContext';
+import { supabase } from '../lib/supabase';
+import {
+  checkLiveHealth,
+  clearDemoSession,
+  setDataMode,
+  setDemoSession,
+  useDataStatus,
+  withTimeout,
+} from '../services/dataSource';
 import { deleteLoad, updateFarm, upsertAnimal, upsertLoad } from '../services/db';
+import { resetDemo } from '../services/demo/demoStore';
 import type {
   Animal,
   AnimalKind,
@@ -17,10 +27,14 @@ const LOAD_KINDS: LoadKind[] = ['chiller', 'pump', 'cutter', 'milking', 'fans', 
 
 export function SettingsPage() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dataStatus = useDataStatus();
   const {
     farm,
     animals,
     loads,
+    refresh,
     setFarmLocal,
     upsertAnimalLocal,
     upsertLoadLocal,
@@ -62,6 +76,10 @@ export function SettingsPage() {
   const [deletingLoadId, setDeletingLoadId] = useState<string | null>(null);
   const [loadSaved, setLoadSaved] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [sourceSwitching, setSourceSwitching] = useState(false);
+  const [sourceMsg, setSourceMsg] = useState<string | null>(null);
+  const [sourceError, setSourceError] = useState<string | null>(null);
 
   useEffect(() => {
     if (farm) {
@@ -294,6 +312,65 @@ export function SettingsPage() {
     }
   };
 
+  const handleSwitchDataSource = async () => {
+    setSourceMsg(null);
+    setSourceError(null);
+    setSourceSwitching(true);
+    try {
+      if (dataStatus.mode === 'live') {
+        setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
+        setDataMode('demo', true);
+        if (location.search.includes('live=1')) {
+          navigate('/app/settings', { replace: true });
+        }
+        await refresh();
+        return;
+      }
+
+      const healthy = await checkLiveHealth(4000);
+      if (!healthy || !supabase) {
+        setSourceError(t.app.settings.liveSwitchOffline);
+        return;
+      }
+
+      const { data: sessionData } = await withTimeout(supabase.auth.getSession(), 4000);
+      if (!sessionData.session) {
+        const { error: demoAuthErr } = await withTimeout(
+          supabase.auth.signInWithPassword({
+            email: 'demo@sunbarn.pk',
+            password: 'sunbarn-demo-2026',
+          }),
+          5000,
+        );
+        if (demoAuthErr) {
+          setSourceError(t.app.settings.liveSwitchNeedsLogin);
+          return;
+        }
+      }
+
+      clearDemoSession();
+      setDataMode('live', true);
+      if (location.search.includes('demo=1')) {
+        navigate('/app/settings', { replace: true });
+      }
+      await refresh();
+    } catch {
+      setSourceError(t.app.settings.liveSwitchOffline);
+    } finally {
+      setSourceSwitching(false);
+    }
+  };
+
+  const handleResetDemo = async () => {
+    setSourceMsg(null);
+    setSourceError(null);
+    resetDemo();
+    if (dataStatus.mode === 'demo') {
+      await refresh();
+    }
+    setSourceMsg(t.app.settings.resetDemoDone);
+  };
+
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
@@ -305,6 +382,61 @@ export function SettingsPage() {
           {t.pricing.tiers[farm.plan].name} · {t.pricing.managePlan}
         </Link>
       </div>
+
+      {/* Data Source & Demo Controls */}
+      <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-medium">{t.app.settings.dataSourceSection}</h2>
+            <p className="inline-flex items-center gap-2 font-mono-tabular text-xs text-ink">
+              <span
+                aria-hidden="true"
+                className={`w-2 h-2 rounded-full ${
+                  dataStatus.mode === 'live' ? 'bg-grass' : 'bg-butter-sun'
+                }`}
+              />
+              <span>
+                {dataStatus.mode === 'live'
+                  ? t.app.settings.dataSourceLive
+                  : t.app.settings.dataSourceDemo}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={sourceSwitching}
+              onClick={() => void handleSwitchDataSource()}
+              className="min-h-[44px] px-4 py-2 border border-ink bg-milk text-ink rounded-[2px] text-xs font-mono-tabular font-medium hover:bg-butter-sun transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              {sourceSwitching
+                ? t.app.settings.switchingSource
+                : dataStatus.mode === 'live'
+                  ? t.app.settings.switchToDemo
+                  : t.app.settings.switchToLive}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleResetDemo()}
+              className="min-h-[44px] px-4 py-2 border border-hairline bg-milk text-ink rounded-[2px] text-xs font-mono-tabular hover:border-ink transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {t.app.settings.resetDemoBtn}
+            </button>
+          </div>
+        </div>
+
+        {sourceError && (
+          <p className="text-sm text-alert-red font-medium" role="alert">
+            {sourceError}
+          </p>
+        )}
+        {sourceMsg && (
+          <p className="text-sm text-grass font-medium" role="status">
+            {sourceMsg}
+          </p>
+        )}
+      </section>
 
       {/* Farm Parameters + Energy + QR Code */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

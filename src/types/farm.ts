@@ -2,10 +2,21 @@ export type FarmLanguage = 'en' | 'ur';
 export type FarmPlan = 'free' | 'farm' | 'enterprise';
 export type AnimalKind = 'cow' | 'buffalo';
 export type AnimalStatus = 'milking' | 'dry' | 'sick';
-export type RecordType = 'milk' | 'health' | 'treatment' | 'feed' | 'expense';
+export type RecordType =
+  | 'milk'
+  | 'health'
+  | 'treatment'
+  | 'feed'
+  | 'expense'
+  | 'sale'
+  | 'payment'
+  | 'vaccination'
+  | 'breeding';
 export type MilkSession = 'morning' | 'evening';
 export type LoadKind = 'chiller' | 'pump' | 'cutter' | 'milking' | 'fans' | 'other';
 export type AlertKind = 'health' | 'milk_drop' | 'treatment' | 'heat' | 'cost';
+export type BreedingEvent = 'heat' | 'insemination' | 'pregnancy_confirmed' | 'calving';
+export type AnimalStage = 'milking' | 'pregnant' | 'inseminated' | 'dry';
 
 export interface LoadSheddingWindow {
   start: string;
@@ -26,11 +37,26 @@ export interface CachedBrief {
   is_fallback?: boolean;
 }
 
+export interface FarmBuyer {
+  name: string;
+  rate: number;
+  terms?: string;
+}
+
+export interface FarmEnergyConfig {
+  battery_kwh?: number;
+  generator?: string;
+  diesel_rs_per_litre?: number;
+  generator_litres_per_hour?: number;
+}
+
 export interface SavedSolarSchedule {
   version?: 1;
   saved_at?: string;
   placements?: SavedSchedulePlacement[];
   brief?: CachedBrief | null;
+  buyers?: FarmBuyer[];
+  energy?: FarmEnergyConfig;
 }
 
 export interface Farm {
@@ -49,6 +75,15 @@ export interface Farm {
   language: FarmLanguage;
 }
 
+export interface AnimalMeta {
+  lactation?: number;
+  last_calving?: string;
+  stage?: AnimalStage;
+  due_date?: string;
+  inseminated_on?: string;
+  last_heat?: string;
+}
+
 export interface Animal {
   id: string;
   farm_id: string;
@@ -58,6 +93,21 @@ export interface Animal {
   kind: AnimalKind;
   status: AnimalStatus;
   milk_hold_until: string | null;
+  meta?: AnimalMeta | null;
+}
+
+export interface RecordExtra {
+  buyer?: string;
+  rate?: number;
+  paid?: boolean;
+  direction?: 'in' | 'out';
+  vaccine?: string;
+  interval_days?: number;
+  scope?: 'herd' | 'animal' | string;
+  event?: BreedingEvent;
+  semen?: string;
+  due_date?: string;
+  [key: string]: unknown;
 }
 
 export interface FarmRecord {
@@ -77,6 +127,7 @@ export interface FarmRecord {
   assumption: string | null;
   source_text: string | null;
   matched_phrase: string | null;
+  extra?: RecordExtra | null;
   created_by: 'munshi' | 'owner' | 'system';
   created_at: string;
 }

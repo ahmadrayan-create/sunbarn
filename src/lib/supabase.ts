@@ -1,7 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export const SUPABASE_URL = 'PASTE_SUPABASE_URL';
-export const SUPABASE_ANON_KEY = 'PASTE_SUPABASE_KEY';
+// Public Supabase URL and anon key; Row Level Security enforces per-owner farm access.
+export const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL || 'https://fugiwekgomyubwcjtxor.supabase.co';
+export const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ1Z2l3ZWtnb215dWJ3Y2p0eG9yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MzI2MDMsImV4cCI6MjExMjEwODYwM30.6zMebrz7p5jnUv050MhGuuV11NywgOJiVPYgo7o4Rsg';
 
 export function isBackendConnected(): boolean {
   return (

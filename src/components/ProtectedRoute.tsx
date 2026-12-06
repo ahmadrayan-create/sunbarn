@@ -1,43 +1,88 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
-import { BackendNotice } from './BackendNotice';
+import { Navigate, useLocation } from 'react-router-dom';
 import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
-import { isBackendConnected, supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import {
+  getDemoSession,
+  initDataSource,
+  setDataMode,
+  setDemoSession,
+  withTimeout,
+} from '../services/dataSource';
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
+  const location = useLocation();
   const [checking, setChecking] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
-    const client = supabase;
-    if (!client || !isBackendConnected()) {
-      setChecking(false);
-      return;
-    }
-
     let mounted = true;
-    void client.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setAuthenticated(Boolean(data.session));
-      setChecking(false);
-    });
+    const params = new URLSearchParams(location.search);
+    const urlDemo = params.get('demo') === '1';
 
-    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+    const checkAuth = async () => {
+      await initDataSource().catch(() => 'demo');
+
+      if (urlDemo) {
+        setDataMode('demo', true);
+        if (!getDemoSession()) {
+          setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
+        }
+        if (mounted) {
+          setAuthenticated(true);
+          setChecking(false);
+        }
+        return;
+      }
+
+      if (getDemoSession()) {
+        if (mounted) {
+          setAuthenticated(true);
+          setChecking(false);
+        }
+        return;
+      }
+
+      if (!supabase) {
+        if (mounted) {
+          setAuthenticated(false);
+          setChecking(false);
+        }
+        return;
+      }
+
+      try {
+        const { data } = await withTimeout(
+          supabase.auth.getSession(),
+          4500,
+          'Auth session check timed out',
+        );
+        if (mounted) {
+          setAuthenticated(Boolean(data.session) || Boolean(getDemoSession()));
+        }
+      } catch {
+        if (mounted) {
+          setAuthenticated(Boolean(getDemoSession()));
+        }
+      } finally {
+        if (mounted) setChecking(false);
+      }
+    };
+
+    void checkAuth();
+
+    const sub = supabase?.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
-      setAuthenticated(Boolean(session));
+      setAuthenticated(Boolean(session) || Boolean(getDemoSession()));
     });
 
     return () => {
       mounted = false;
-      sub.subscription.unsubscribe();
+      sub?.data.subscription.unsubscribe();
     };
-  }, []);
-
-  if (!isBackendConnected()) {
-    return <BackendNotice />;
-  }
+  }, [location.search]);
 
   if (checking) {
     return (

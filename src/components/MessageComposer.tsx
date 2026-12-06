@@ -3,7 +3,7 @@ import { ConfirmationCard } from './ConfirmationCard';
 import { ManualEntryForm } from './ManualEntryForm';
 import { CheckIcon, MicIcon } from './Pictograms';
 import { useLanguage } from '../context/LanguageContext';
-import { parseFarmMessage, type ParsedRecord } from '../services/ai';
+import { parseFarmMessage, type AiSource, type ParsedRecord } from '../services/ai';
 import type { Animal } from '../types/farm';
 
 interface SpeechRecognitionAlternativeLike {
@@ -63,6 +63,7 @@ export function MessageComposer({
   const [saving, setSaving] = useState(false);
   const [parsedRecords, setParsedRecords] = useState<ParsedRecord[]>([]);
   const [unmatchedPhrases, setUnmatchedPhrases] = useState<string[]>([]);
+  const [parseSource, setParseSource] = useState<AiSource>('gemini');
   const [manualNotice, setManualNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
@@ -155,6 +156,7 @@ export function MessageComposer({
       } else {
         setParsedRecords(result.records);
         setUnmatchedPhrases(result.unmatched_phrases);
+        setParseSource(result.source);
         setStage('confirm');
       }
     } catch (err) {
@@ -281,6 +283,7 @@ export function MessageComposer({
           sourceText={text}
           records={parsedRecords}
           unmatchedPhrases={unmatchedPhrases}
+          source={parseSource}
           animals={animals}
           saving={saving}
           error={errorMsg}

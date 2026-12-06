@@ -59,7 +59,15 @@ export function ManualEntryForm({
       symptom: type === 'health' ? note.trim() || null : null,
       medicine: type === 'treatment' ? note.trim() || null : null,
       withdrawal_days: type === 'treatment' ? parsedWithdrawal : null,
-      item: type === 'feed' || type === 'expense' ? note.trim() || null : null,
+      item:
+        type === 'feed' ||
+        type === 'expense' ||
+        type === 'sale' ||
+        type === 'payment' ||
+        type === 'vaccination' ||
+        type === 'breeding'
+          ? note.trim() || null
+          : null,
       quantity: null,
       unit: null,
       amount_pkr: parsedAmount,
@@ -98,7 +106,19 @@ export function ManualEntryForm({
             onChange={(e) => setType(e.target.value as RecordType)}
             className="w-full min-h-[44px] px-3 py-2 bg-milk border border-hairline rounded-[2px] text-sm"
           >
-            {(['milk', 'health', 'treatment', 'feed', 'expense'] as RecordType[]).map((tp) => (
+            {(
+              [
+                'milk',
+                'health',
+                'treatment',
+                'feed',
+                'expense',
+                'sale',
+                'payment',
+                'vaccination',
+                'breeding',
+              ] as RecordType[]
+            ).map((tp) => (
               <option key={tp} value={tp}>
                 {t.composer.types[tp]}
               </option>
