@@ -75,7 +75,7 @@ function segmentHighlightedText(sourceText: string, phrases: string[]): TextSegm
 
 function formatHoldDay(dateStr: string, lang: 'en' | 'ur'): string {
   const parsed = new Date(`${dateStr.slice(0, 10)}T12:00:00`);
-  return parsed.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+  return parsed.toLocaleDateString(lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB', {
     weekday: 'short',
   });
 }

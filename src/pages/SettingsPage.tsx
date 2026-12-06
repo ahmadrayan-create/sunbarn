@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { useLanguage } from '../context/LanguageContext';
@@ -177,6 +178,11 @@ export function SettingsPage() {
     setAnimalError(null);
     setAnimalSaved(null);
 
+    if (!editingId && farm.plan === 'free' && animals.length >= 10) {
+      setAnimalError(t.app.settings.freeAnimalLimitReached);
+      return;
+    }
+
     if (!tag.trim() || !animalName.trim() || !breed.trim()) {
       setAnimalError(t.auth.errors.requiredFields);
       return;
@@ -290,7 +296,15 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-12">
-      <h1 className="text-display-sm font-medium">{t.app.settings.heading}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 className="text-display-sm font-medium">{t.app.settings.heading}</h1>
+        <Link
+          to="/app/billing"
+          className="font-mono-tabular text-xs text-barn-blue underline underline-offset-4"
+        >
+          {t.pricing.tiers[farm.plan].name} · {t.pricing.managePlan}
+        </Link>
+      </div>
 
       {/* Farm Parameters + Energy + QR Code */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -701,7 +715,29 @@ export function SettingsPage() {
 
       {/* Add / Edit Animals */}
       <section className="border-t border-hairline pt-8 space-y-6">
-        <h2 className="text-xl font-medium">{t.app.settings.herdSection}</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-xl font-medium">{t.app.settings.herdSection}</h2>
+          {farm.plan === 'free' && (
+            <Link
+              to="/app/billing"
+              className="font-mono-tabular text-xs text-muted hover:text-ink underline underline-offset-4"
+            >
+              {animals.length} / 10 {t.app.herd.animalsUnit}
+            </Link>
+          )}
+        </div>
+
+        {!editingId && farm.plan === 'free' && animals.length >= 10 && (
+          <div className="border border-hairline bg-milk-2 rounded-[2px] p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink">{t.app.settings.freeAnimalLimitReached}</p>
+            <Link
+              to="/app/billing"
+              className="inline-flex items-center min-h-[44px] px-4 py-2 bg-ink text-milk rounded-[2px] text-xs font-medium whitespace-nowrap"
+            >
+              {t.app.sun.upgradeBtn}
+            </Link>
+          </div>
+        )}
 
         <form
           onSubmit={handleSaveAnimal}
@@ -823,7 +859,7 @@ export function SettingsPage() {
 
           <button
             type="submit"
-            disabled={animalSaving}
+            disabled={animalSaving || (!editingId && farm.plan === 'free' && animals.length >= 10)}
             className="min-h-[44px] px-5 py-2.5 bg-ink text-milk rounded-[2px] text-sm font-medium hover:bg-barn-blue transition-colors cursor-pointer disabled:opacity-60"
           >
             {animalSaving

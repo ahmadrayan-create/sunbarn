@@ -106,7 +106,42 @@ export interface Translations {
     errors: {
       invalidCredentials: string;
       requiredFields: string;
+      confirmEmail: string;
       generic: string;
+    };
+  };
+  pricing: {
+    landingKicker: string;
+    landingHeading: string;
+    landingSubtitle: string;
+    billingHeading: string;
+    billingSubtitle: string;
+    testModeNote: string;
+    herdUsageLabel: string;
+    currentPlan: string;
+    switchPlan: string;
+    switching: string;
+    switchedPrefix: string;
+    managePlan: string;
+    tiers: {
+      free: {
+        name: string;
+        price: string;
+        features: string;
+        landingCta: string;
+      };
+      farm: {
+        name: string;
+        price: string;
+        features: string;
+        landingCta: string;
+      };
+      enterprise: {
+        name: string;
+        price: string;
+        features: string;
+        landingCta: string;
+      };
     };
   };
   app: {
@@ -146,6 +181,7 @@ export interface Translations {
       empty: string;
       markResolved: string;
       resolving: string;
+      tellMunshi: string;
       farmWide: string;
       kinds: {
         health: string;
@@ -181,6 +217,7 @@ export interface Translations {
       empty: string;
       viewAll: string;
       snapshotHeading: string;
+      animalsUnit: string;
     };
     animalDetail: {
       backToHerd: string;
@@ -255,6 +292,7 @@ export interface Translations {
       deleteMachineBtn: string;
       savedMachine: string;
       noMachines: string;
+      freeAnimalLimitReached: string;
     };
     sun: {
       heading: string;
@@ -278,6 +316,10 @@ export interface Translations {
       noLoads: string;
       beforeLabel: string;
       afterLabel: string;
+      peakLabel: string;
+      lockedTitle: string;
+      lockedBody: string;
+      upgradeBtn: string;
       metrics: {
         gridUnitsDay: string;
         rsSavedDay: string;
@@ -294,6 +336,16 @@ export interface Translations {
         fans: string;
         other: string;
       };
+    };
+    brief: {
+      timeMarker: string;
+      title: string;
+      loading: string;
+      regenerate: string;
+      regenerating: string;
+      sendWhatsapp: string;
+      fallbackNote: string;
+      actionsHeading: string;
     };
     loading: string;
     noFarmTitle: string;
@@ -319,6 +371,7 @@ export interface Translations {
     switchFarm: string;
     recentHeading: string;
     noRecent: string;
+    tasksHeading: string;
     savedPrefix: string;
     savedSuffix: string;
   };
@@ -474,7 +527,42 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       errors: {
         invalidCredentials: 'That email or password did not match.',
         requiredFields: 'Please complete all farm details before continuing.',
+        confirmEmail: 'Check your email to confirm your account, then sign in to finish creating your farm.',
         generic: 'Something went wrong while connecting. Please try again.',
+      },
+    },
+    pricing: {
+      landingKicker: 'Transparent Register Pricing',
+      landingHeading: 'Simple plans in rupees, built for real sheds.',
+      landingSubtitle: 'Start free with your first 10 animals. Upgrade when your herd and solar plant grow.',
+      billingHeading: 'Farm plan & billing',
+      billingSubtitle: 'Choose the tier that matches your shed size and solar automation.',
+      testModeNote: 'Test mode, no payment taken',
+      herdUsageLabel: 'Registered herd',
+      currentPlan: 'Current plan',
+      switchPlan: 'Switch plan',
+      switching: 'Switching…',
+      switchedPrefix: 'Switched to plan:',
+      managePlan: 'Manage plan',
+      tiers: {
+        free: {
+          name: 'Free',
+          price: 'Rs 0 / month',
+          features: 'up to 10 animals · munshi app · alerts',
+          landingCta: 'Start free',
+        },
+        farm: {
+          name: 'Farm',
+          price: 'Rs 4,999/month',
+          features: 'up to 100 animals · profit per animal · Solar Farm Day · Milk Safety Guard · nightly brief',
+          landingCta: 'Start Farm plan',
+        },
+        enterprise: {
+          name: 'Enterprise',
+          price: 'Rs 12,999/month',
+          features: 'multiple farms · collection-centre reports',
+          landingCta: 'Choose Enterprise',
+        },
       },
     },
     app: {
@@ -514,6 +602,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         empty: 'All alerts resolved. The shed ledger is clear.',
         markResolved: 'Mark resolved',
         resolving: 'Resolving…',
+        tellMunshi: 'Tell munshi',
         farmWide: 'Farm-wide',
         kinds: {
           health: 'Health',
@@ -549,6 +638,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         empty: 'No animals registered yet. Add your first cow or buffalo in Settings.',
         viewAll: 'Open full herd register',
         snapshotHeading: 'Herd snapshot',
+        animalsUnit: 'animals',
       },
       animalDetail: {
         backToHerd: 'Back to herd',
@@ -623,6 +713,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         deleteMachineBtn: 'Delete',
         savedMachine: 'Shed machines updated.',
         noMachines: 'No shed machines added yet.',
+        freeAnimalLimitReached: 'Free plan allows up to 10 animals. Switch to the Farm plan to add more.',
       },
       sun: {
         heading: 'Your farm’s day, under the sun',
@@ -646,6 +737,10 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         noLoads: 'Add your shed chiller, tube-well pump, or chaff cutter in Settings to simulate the solar day.',
         beforeLabel: 'Before',
         afterLabel: 'After',
+        peakLabel: 'peak',
+        lockedTitle: 'Solar Farm Day is part of the Farm plan',
+        lockedBody: 'Upgrade from Free (up to 10 animals) to Farm (Rs 4,999/month) to schedule pumps and chillers around solar peak and load-shedding.',
+        upgradeBtn: 'Upgrade to Farm',
         metrics: {
           gridUnitsDay: 'Grid units / day',
           rsSavedDay: 'Rs saved / day',
@@ -662,6 +757,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           fans: 'Fans',
           other: 'Other',
         },
+      },
+      brief: {
+        timeMarker: '21:00',
+        title: "Tonight's brief",
+        loading: 'Preparing tonight’s brief…',
+        regenerate: 'Regenerate',
+        regenerating: 'Regenerating…',
+        sendWhatsapp: 'Send to my WhatsApp',
+        fallbackNote: 'Register summary (live brief offline)',
+        actionsHeading: 'Three actions for tomorrow',
       },
       loading: 'Opening today’s farm register…',
       noFarmTitle: 'No farm connected to this account',
@@ -687,6 +792,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       switchFarm: 'Lock register',
       recentHeading: 'Recent entries',
       noRecent: 'No recent entries logged yet.',
+      tasksHeading: "Today's tasks",
       savedPrefix: 'Saved',
       savedSuffix: 'entries',
     },
@@ -749,14 +855,14 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       kicker: 'اوکاڑہ · ساہیوال · پتوکی · لاہور',
       headline: 'فارم کا ایک دن، لیٹر اور روپے میں۔',
       subhead:
-        'بلال کے پاس اوکاڑہ کے قریب ۴۰ جانور ہیں اور وہ لاہور میں رہتے ہیں۔ منشی کاغذ کے رجسٹر پر حساب رکھتا ہے۔ فجر سے رات تک یہی ہوتا ہے۔',
+        'بلال کے پاس اوکاڑہ کے قریب 40 جانور ہیں اور وہ لاہور میں رہتے ہیں۔ منشی کاغذ کے رجسٹر پر حساب رکھتا ہے۔ فجر سے رات تک یہی ہوتا ہے۔',
       scrollPrompt: 'دن کے ساتھ نیچے سکرول کریں',
       chapters: {
         c05: {
           time: '05:00',
           period: 'فجر · اوکاڑہ باڑہ',
           title: 'منشی دودھ دوہنا شروع کرتا ہے۔ بلال لاہور میں سو رہے ہیں۔',
-          body: 'شہر جاگنے سے پہلے چالیس گائیں اور بھینسیں دوہی جا چکی ہوتی ہیں۔ ہر لیٹر کاپی میں لکھا جاتا ہے اور مالک کو گھنٹوں بعد فون پر خبر ملتی ہے۔',
+          body: 'شہر جاگنے سے پہلے 40 گائیں اور بھینسیں دوہی جا چکی ہوتی ہیں۔ ہر لیٹر کاپی میں لکھا جاتا ہے اور مالک کو گھنٹوں بعد فون پر خبر ملتی ہے۔',
           registerHeader: 'رجسٹر · صبح کی شفٹ',
           registerLine1: 'نوری (نیلی راوی) — 11.5 L',
           registerLine2: 'چاندنی (ساہیوال) — 9.0 L',
@@ -764,18 +870,18 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         },
         c10: {
           time: '10:00',
-          period: 'صبح دس بجے · چارہ گاہ',
+          period: 'صبح 10 بجے · چارہ گاہ',
           title: 'چارے کا بل آ گیا۔ کون سا جانور اپنا خرچ نکالتا ہے؟',
           body: 'ونڈا اور سبز چارہ ایک ساتھ تولا جاتا ہے۔ فی جانور حساب نہ ہو تو کم دودھ دینے والے جانور اچھے جانوروں کا منافع کھا جاتے ہیں۔',
           rowLabel: 'ہیرا · ٹیگ #04 · ساہیوال گائے',
           rowDelta: '−Rs 160 روزانہ',
-          rowNote: '3.2 لیٹر دودھ بمقابلہ 736 روپے روزانہ چارہ',
+          rowNote: '3.2 لیٹر دودھ بمقابلہ Rs 736 روزانہ چارہ',
         },
         c13: {
           time: '13:00',
           period: 'دوپہر · سولر اور گرڈ',
-          title: 'لوڈشیڈنگ۔ ۴۰۰ لیٹر دودھ گرم چلر میں پڑا ہے۔',
-          body: 'عین دوپہر کو ۲۵ کلوواٹ سولر اوپر چمک رہا ہے اور واپڈا بند ہے۔ چلر گرم ہو رہا ہے اور ٹوکہ مشین بھی اسی وقت مانگتی ہے۔',
+          title: 'لوڈشیڈنگ۔ 400 لیٹر دودھ گرم چلر میں پڑا ہے۔',
+          body: 'عین دوپہر کو 25 کلوواٹ سولر اوپر چمک رہا ہے اور واپڈا بند ہے۔ چلر گرم ہو رہا ہے اور ٹوکہ مشین بھی اسی وقت مانگتی ہے۔',
           outageLabel: 'بجلی بند · 13:00–15:00',
           solarLabel: '25 kW سولر مکمل دھوپ',
           chillerNote: '400 L دودھ ٹینک · چلر کو ترجیح درکار',
@@ -786,17 +892,17 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           title: 'شام کی دوہائی۔ رانی کو کل ٹیکہ لگا تھا۔',
           body: 'کاغذ کے صفحات میں دوائی کی مدت گم ہو جاتی ہے۔ ایک بالٹی خراب دودھ پتوکی جانے والا پورا ٹینک ضائع کر سکتا ہے۔',
           animalName: 'رانی · ٹیگ #11',
-          treatmentNote: 'اینٹی بائیوٹک · ۴۸ گھنٹے روک',
+          treatmentNote: 'اینٹی بائیوٹک · 48 گھنٹے روک',
           holdStamp: 'بدھ تک دودھ روک پر',
         },
         c21: {
           time: '21:00',
           period: 'رات · لاہور دفتر',
-          title: 'بلال دس فون کالز کے بجائے ایک مختصر پیغام پڑھتے ہیں۔',
+          title: 'بلال 10 فون کالز کے بجائے ایک مختصر پیغام پڑھتے ہیں۔',
           body: 'سونے سے پہلے پورا دن صاف نظر آتا ہے: فروخت کے قابل دودھ، روکے گئے جانور، اور باڑے میں کہاں پیسہ ضائع ہو رہا ہے۔',
           briefTitle: 'شام کا فارم رجسٹر خلاصہ',
           briefLine1: 'آج: 382 L قابلِ فروخت (Rs 68,760)۔ رانی بدھ تک روک پر۔',
-          briefLine2: 'ہفتہ وار نقصان: ہیرا اور بھولی روزانہ 290 روپے خسارے میں۔',
+          briefLine2: 'ہفتہ وار نقصان: ہیرا اور بھولی روزانہ Rs 290 خسارے میں۔',
           briefMeta: 'اوکاڑہ فارم · بند 21:00',
         },
       },
@@ -818,7 +924,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       loginTitle: 'مالک سائن ان',
       loginSubtitle: 'اپنے فارم کا رجسٹر، لائیو الرٹس اور منافع دیکھیں۔',
       signupTitle: 'اپنا فارم رجسٹر کریں',
-      signupSubtitle: 'دو منٹ میں باڑے کا حساب شروع کریں۔ شروعات مفت ہے۔',
+      signupSubtitle: '2 منٹ میں باڑے کا حساب شروع کریں۔ شروعات مفت ہے۔',
       email: 'مالک کا ای میل',
       password: 'پاس ورڈ',
       farmName: 'فارم کا نام',
@@ -831,7 +937,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       createFarmBtn: 'فارم بنائیں اور آگے بڑھیں',
       creatingFarm: 'فارم بن رہا ہے…',
       enterDemoBtn: 'ڈیمو فارم دیکھیں',
-      demoNote: 'اوکاڑہ کے ۱۸ جانوروں والا بلال کا ڈیمو فارم کھولتا ہے۔',
+      demoNote: 'اوکاڑہ کے 18 جانوروں والا بلال کا ڈیمو فارم کھولتا ہے۔',
       noAccount: 'سن بارن پر نئے ہیں؟',
       haveAccount: 'پہلے سے فارم اکاؤنٹ موجود ہے؟',
       goSignup: 'مفت شروع کریں',
@@ -840,7 +946,42 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       errors: {
         invalidCredentials: 'ای میل یا پاس ورڈ درست نہیں ہے۔',
         requiredFields: 'آگے بڑھنے سے پہلے فارم کی تمام معلومات درج کریں۔',
+        confirmEmail: 'اکاؤنٹ کی تصدیق کے لیے اپنا ای میل چیک کریں، پھر فارم مکمل کرنے کے لیے سائن ان کریں۔',
         generic: 'رابطے میں مسئلہ آیا۔ براہ کرم دوبارہ کوشش کریں۔',
+      },
+    },
+    pricing: {
+      landingKicker: 'رجسٹر کے مطابق صاف نرخ',
+      landingHeading: 'روپوں میں سادہ پلان، اصل باڑوں کے لیے۔',
+      landingSubtitle: 'پہلے 10 جانوروں کے ساتھ مفت شروع کریں۔ ریوڑ اور سولر بڑھنے پر پلان بدلیں۔',
+      billingHeading: 'فارم پلان اور بلنگ',
+      billingSubtitle: 'اپنے باڑے کے جانوروں اور سولر نظام کے مطابق پلان منتخب کریں۔',
+      testModeNote: 'ٹیسٹ موڈ، کوئی ادائیگی نہیں لی جا رہی',
+      herdUsageLabel: 'رجسٹرڈ جانور',
+      currentPlan: 'موجودہ پلان',
+      switchPlan: 'پلان بدلیں',
+      switching: 'تبدیل ہو رہا ہے…',
+      switchedPrefix: 'نیا پلان فعال ہو گیا:',
+      managePlan: 'پلان دیکھیں',
+      tiers: {
+        free: {
+          name: 'مفت',
+          price: 'Rs 0 / ماہ',
+          features: '10 جانوروں تک · منشی ایپ · الرٹس',
+          landingCta: 'مفت شروع کریں',
+        },
+        farm: {
+          name: 'فارم',
+          price: 'Rs 4,999 / ماہ',
+          features: '100 جانوروں تک · فی جانور منافع · سولر فارم ڈے · دودھ حفاظت گارڈ · رات کا خلاصہ',
+          landingCta: 'فارم پلان شروع کریں',
+        },
+        enterprise: {
+          name: 'انٹرپرائز',
+          price: 'Rs 12,999 / ماہ',
+          features: 'متعدد فارمز · کولیکشن سینٹر رپورٹس',
+          landingCta: 'انٹرپرائز منتخب کریں',
+        },
       },
     },
     app: {
@@ -871,7 +1012,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         perMonth: '/ماہ',
         solarLineTitle: 'قابلِ بچت گرڈ بجلی (سولر دن)',
         openSunTab: 'سولر دن کھولیں',
-        avgLitres: '۷ دن اوسط',
+        avgLitres: '7 دن اوسط',
         feedCost: 'چارہ حصہ',
         noLosingAnimals: 'اس وقت ہر دودھ والا جانور اپنا چارہ نکال رہا ہے۔',
       },
@@ -880,6 +1021,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         empty: 'تمام الرٹس حل ہو چکے ہیں۔ باڑے کا رجسٹر صاف ہے۔',
         markResolved: 'حل شدہ نشان لگائیں',
         resolving: 'محفوظ ہو رہا ہے…',
+        tellMunshi: 'منشی کو بتائیں',
         farmWide: 'پورا فارم',
         kinds: {
           health: 'صحت',
@@ -898,7 +1040,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           animal: 'جانور',
           breed: 'نسل',
           today: 'آج',
-          sevenDay: '۷ دن رجحان',
+          sevenDay: '7 دن رجحان',
           profitDay: 'منافع / دن',
           status: 'حالت',
         },
@@ -915,16 +1057,17 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         empty: 'ابھی کوئی جانور درج نہیں ہے۔ ترتیبات میں پہلا جانور شامل کریں۔',
         viewAll: 'مکمل ریوڑ رجسٹر کھولیں',
         snapshotHeading: 'ریوڑ کا خلاصہ',
+        animalsUnit: 'جانور',
       },
       animalDetail: {
         backToHerd: 'ریوڑ پر واپس',
         profitBreakdown: 'روزانہ منافع کا حساب',
-        avgLitres7: '۷ دن اوسط دودھ',
+        avgLitres7: '7 دن اوسط دودھ',
         milkRevenueDay: 'دودھ آمدن / دن',
         feedCostDay: 'چارہ خرچ / دن',
         netProfitDay: 'خالص منافع / دن',
-        holdZeroNote: 'دودھ روک پر ہے — روک ختم ہونے تک آمدن ۰ روپے شمار ہوگی۔',
-        costPerLitreLabel: 'فارم لاگت فی لیٹر (۷ دن)',
+        holdZeroNote: 'دودھ روک پر ہے — روک ختم ہونے تک آمدن Rs 0 شمار ہوگی۔',
+        costPerLitreLabel: 'فارم لاگت فی لیٹر (7 دن)',
         editStatusHeading: 'جانور کی حالت بدلیں',
         statusLabel: 'حالت',
         holdDateLabel: 'دودھ روک کی آخری تاریخ',
@@ -932,8 +1075,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         saveChanges: 'حالت محفوظ کریں',
         saving: 'محفوظ ہو رہا ہے…',
         saved: 'رجسٹر میں محفوظ ہو گیا۔',
-        timelineHeading: 'گزشتہ ۸ دن کا کھاتہ',
-        noRecords: 'گزشتہ ۸ دنوں میں اس جانور کا کوئی ریکارڈ نہیں ہے۔',
+        timelineHeading: 'گزشتہ 8 دن کا کھاتہ',
+        noRecords: 'گزشتہ 8 دنوں میں اس جانور کا کوئی ریکارڈ نہیں ہے۔',
         notFound: 'یہ جانور اس فارم رجسٹر میں موجود نہیں ہے۔',
       },
       settings: {
@@ -942,7 +1085,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         farmName: 'فارم کا نام',
         district: 'ضلع',
         milkPrice: 'دودھ کی قیمت (روپے / لیٹر)',
-        munshiPin: 'منشی ۴ ہندسوں کا پن',
+        munshiPin: 'منشی 4 ہندسوں کا پن',
         saveFarm: 'ترتیبات محفوظ کریں',
         savingFarm: 'محفوظ ہو رہا ہے…',
         savedFarm: 'فارم ترتیبات محفوظ ہو گئیں۔ منافع اپڈیٹ ہو گیا۔',
@@ -989,6 +1132,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         deleteMachineBtn: 'حذف کریں',
         savedMachine: 'مشینوں کی فہرست اپڈیٹ ہو گئی۔',
         noMachines: 'ابھی کوئی مشین شامل نہیں ہے۔',
+        freeAnimalLimitReached: 'مفت پلان میں زیادہ سے زیادہ 10 جانور شامل ہو سکتے ہیں۔ مزید جانوروں کے لیے فارم پلان منتخب کریں۔',
       },
       sun: {
         heading: 'دھوپ کے نیچے آپ کے فارم کا دن',
@@ -1012,6 +1156,10 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         noLoads: 'سولر دن دیکھنے کے لیے ترتیبات میں چلر، ٹیوب ویل یا ٹوکہ مشین شامل کریں۔',
         beforeLabel: 'پہلے',
         afterLabel: 'بعد میں',
+        peakLabel: 'زیادہ سے زیادہ',
+        lockedTitle: 'سولر فارم ڈے فارم پلان میں شامل ہے',
+        lockedBody: 'پمپ اور چلر کو سولر دھوپ اور لوڈشیڈنگ کے مطابق چلانے کے لیے مفت پلان سے فارم پلان (Rs 4,999 / ماہ) پر جائیں۔',
+        upgradeBtn: 'فارم پلان پر جائیں',
         metrics: {
           gridUnitsDay: 'گرڈ یونٹ / دن',
           rsSavedDay: 'روزانہ بچت',
@@ -1029,6 +1177,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           other: 'دیگر',
         },
       },
+      brief: {
+        timeMarker: '21:00',
+        title: 'آج رات کا خلاصہ',
+        loading: 'آج رات کا خلاصہ تیار ہو رہا ہے…',
+        regenerate: 'دوبارہ بنائیں',
+        regenerating: 'بن رہا ہے…',
+        sendWhatsapp: 'اپنے واٹس ایپ پر بھیجیں',
+        fallbackNote: 'رجسٹر خلاصہ (لائیو سروس دستیاب نہیں)',
+        actionsHeading: 'کل کے تین اہم کام',
+      },
       loading: 'آج کا فارم رجسٹر کھل رہا ہے…',
       noFarmTitle: 'اس اکاؤنٹ سے کوئی فارم منسلک نہیں',
       noFarmBody: 'روزانہ دودھ، چارے اور الرٹس دیکھنے کے لیے اپنا فارم بنائیں۔',
@@ -1045,7 +1203,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
     },
     munshi: {
       pinTitle: 'منشی رجسٹر پن',
-      pinSubtitle: 'اس فارم کا ۴ ہندسوں کا پن درج کریں تاکہ دودھ، چارے اور علاج کا اندراج ہو سکے۔',
+      pinSubtitle: 'اس فارم کا 4 ہندسوں کا پن درج کریں تاکہ دودھ، چارے اور علاج کا اندراج ہو سکے۔',
       farmCodeLabel: 'فارم کوڈ',
       enterPinBtn: 'رجسٹر کھولیں',
       checkingPin: 'کھل رہا ہے…',
@@ -1053,6 +1211,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       switchFarm: 'رجسٹر بند کریں',
       recentHeading: 'حالیہ اندراجات',
       noRecent: 'ابھی کوئی حالیہ اندراج موجود نہیں ہے۔',
+      tasksHeading: 'آج کے کام',
       savedPrefix: 'محفوظ ہوئے:',
       savedSuffix: 'اندراجات',
     },

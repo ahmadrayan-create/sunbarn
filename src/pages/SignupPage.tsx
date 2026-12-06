@@ -76,7 +76,7 @@ export function SignupPage() {
       }
 
       if (!signUpData.session) {
-        setError('Check your email to confirm your account, then sign in to finish creating your farm.');
+        setError(t.auth.errors.confirmEmail);
         setLoading(false);
         return;
       }

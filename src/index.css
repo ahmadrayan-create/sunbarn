@@ -56,6 +56,11 @@
     unicode-bidi: isolate;
   }
 
+  [dir="rtl"] .font-mono-tabular {
+    font-family: var(--font-mono), var(--font-urdu);
+    line-height: 1.6;
+  }
+
   [dir="rtl"] .font-display-num {
     font-family: var(--font-display);
     direction: ltr;

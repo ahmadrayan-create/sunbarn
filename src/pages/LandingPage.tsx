@@ -4,6 +4,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion
 import { Clock } from '../components/Clock';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { BellIcon, DropIcon, PlugIcon, SunIcon, TagIcon } from '../components/Pictograms';
+import { PricingRegister } from '../components/PricingRegister';
 import { SunArc } from '../components/SunArc';
 import { useLanguage } from '../context/LanguageContext';
 import { isBackendConnected, supabase } from '../lib/supabase';
@@ -430,6 +431,18 @@ export function LandingPage() {
                 <p className="text-base mb-2">{ch.c21.briefLine1}</p>
                 <p className="text-base text-butter-sun font-medium">{ch.c21.briefLine2}</p>
               </div>
+            </article>
+
+            {/* Pricing Register after 21:00 chapter */}
+            <article id="pricing" className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}>
+              <p className={`font-mono-tabular text-xs mb-3 ${textSecondary}`}>
+                {t.pricing.landingKicker}
+              </p>
+              <h2 className="text-display-sm font-medium mb-3">{t.pricing.landingHeading}</h2>
+              <p className={`text-base leading-relaxed mb-8 ${textSecondary}`}>
+                {t.pricing.landingSubtitle}
+              </p>
+              <PricingRegister mode="landing" nightMode={isNight} />
             </article>
 
             {/* Final Chapter: SunBarn Closing CTA */}

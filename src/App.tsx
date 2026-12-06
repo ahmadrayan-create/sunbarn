@@ -4,6 +4,7 @@ import { OwnerLayout } from './components/OwnerLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LanguageProvider } from './context/LanguageContext';
 import { AnimalDetailPage } from './pages/AnimalDetailPage';
+import { BillingPage } from './pages/BillingPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MunshiPage } from './pages/MunshiPage';
@@ -34,6 +35,7 @@ export default function App() {
               <Route index element={<OwnerDashboardPage />} />
               <Route path="animals/:id" element={<AnimalDetailPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="billing" element={<BillingPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

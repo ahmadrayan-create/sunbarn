@@ -37,6 +37,16 @@ export function litresToday(records: FarmRecord[], referenceDate = new Date()): 
   }, 0);
 }
 
+export function farmLitresAvg7(records: FarmRecord[], referenceDate = new Date()): number {
+  const last7Keys = new Set(getWindowDateKeys(7, referenceDate));
+  const total = records.reduce((sum, rec) => {
+    if (rec.type !== 'milk') return sum;
+    if (!last7Keys.has(toLocalDateKey(rec.created_at))) return sum;
+    return sum + Number(rec.litres ?? 0);
+  }, 0);
+  return total / 7;
+}
+
 export function animalLitresToday(
   animalId: string,
   records: FarmRecord[],

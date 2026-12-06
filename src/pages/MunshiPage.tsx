@@ -277,6 +277,9 @@ export function MunshiPage() {
 
   // MAIN MUNSHI REGISTER SCREEN (one column, thumb-friendly)
   const animalNameMap = new Map(animals.map((a) => [a.id, a.name]));
+  const briefTasks = Array.isArray(farm.schedule?.brief?.actions)
+    ? farm.schedule.brief.actions.filter((task): task is string => typeof task === 'string' && task.trim().length > 0)
+    : [];
 
   return (
     <div className="min-h-screen bg-milk text-ink px-4 py-5">
@@ -311,6 +314,22 @@ export function MunshiPage() {
           />
         </section>
 
+        {briefTasks.length > 0 && (
+          <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 space-y-3">
+            <h2 className="text-base font-medium text-ink">{t.munshi.tasksHeading}</h2>
+            <ol className="border-t border-hairline divide-y divide-hairline">
+              {briefTasks.map((task, idx) => (
+                <li key={idx} className="py-2.5 flex items-baseline gap-3 text-sm text-ink">
+                  <span className="font-mono-tabular text-xs font-semibold text-barn-blue shrink-0">
+                    {idx + 1}.
+                  </span>
+                  <span>{task}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
         <section className="space-y-3 pt-2 border-t border-hairline">
           <h2 className="text-base font-medium text-ink">{t.munshi.recentHeading}</h2>
           {recent.length === 0 ? (
@@ -320,9 +339,15 @@ export function MunshiPage() {
               {recent.map((rec) => {
                 const animalName = rec.animal_id ? animalNameMap.get(rec.animal_id) : null;
                 const timeStr = new Date(rec.created_at).toLocaleTimeString(
-                  lang === 'ur' ? 'ur-PK' : 'en-GB',
+                  lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB',
                   { hour: '2-digit', minute: '2-digit' },
                 );
+                const sessionLabel =
+                  rec.session === 'morning'
+                    ? t.composer.morning
+                    : rec.session === 'evening'
+                      ? t.composer.evening
+                      : '';
                 return (
                   <div
                     key={rec.id}
@@ -338,12 +363,14 @@ export function MunshiPage() {
                       <span className="text-ink/90">
                         {rec.type === 'milk' &&
                           `${formatLitres(Number(rec.litres ?? 0))}${
-                            rec.session ? ` · ${rec.session}` : ''
+                            sessionLabel ? ` · ${sessionLabel}` : ''
                           }`}
                         {rec.type === 'health' && (rec.symptom ?? '')}
                         {rec.type === 'treatment' &&
                           `${rec.medicine ?? ''}${
-                            rec.withdrawal_days ? ` (${rec.withdrawal_days}d hold)` : ''
+                            rec.withdrawal_days
+                              ? ` (${t.composer.milkHoldDaysPrefix} ${rec.withdrawal_days} ${t.composer.milkHoldDaysSuffix})`
+                              : ''
                           }`}
                         {(rec.type === 'feed' || rec.type === 'expense') &&
                           `${rec.item ?? ''}${

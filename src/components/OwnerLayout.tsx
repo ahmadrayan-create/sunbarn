@@ -58,7 +58,7 @@ export function useOwnerContext(): FarmDataState {
 }
 
 function formatClockDate(date: Date, lang: 'en' | 'ur'): string {
-  const locale = lang === 'ur' ? 'ur-PK' : 'en-GB';
+  const locale = lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB';
   return date.toLocaleDateString(locale, {
     weekday: 'short',
     day: '2-digit',
@@ -98,11 +98,13 @@ export function OwnerLayout() {
     navigate('/login');
   };
 
-  const activeTab: OwnerTab = location.pathname.startsWith('/app/settings')
-    ? 'settings'
-    : location.pathname.startsWith('/app/animals')
-      ? 'herd'
-      : ((searchParams.get('tab') as OwnerTab) || 'today');
+  const activeTab: OwnerTab | 'billing' = location.pathname.startsWith('/app/billing')
+    ? 'billing'
+    : location.pathname.startsWith('/app/settings')
+      ? 'settings'
+      : location.pathname.startsWith('/app/animals')
+        ? 'herd'
+        : ((searchParams.get('tab') as OwnerTab) || 'today');
 
   const today = new Date();
   const totalLitresToday = litresToday(farmState.records, today);
@@ -193,10 +195,21 @@ export function OwnerLayout() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
             <span className="hidden sm:inline font-display font-display-num text-xl text-ink whitespace-nowrap">
               {formatClockDate(today, lang)}
             </span>
+            <Link
+              to="/app/billing"
+              className={`min-h-[44px] inline-flex items-center px-3 py-1.5 border rounded-[2px] font-mono-tabular text-xs font-medium whitespace-nowrap transition-colors ${
+                activeTab === 'billing'
+                  ? 'border-ink bg-ink text-milk'
+                  : 'border-hairline bg-milk-2 text-ink hover:border-ink'
+              }`}
+            >
+              {t.pricing.tiers[farmState.farm.plan].name}
+              {farmState.farm.plan === 'free' ? ` · ${farmState.animals.length}/10` : ''}
+            </Link>
             <LanguageToggle onAfterChange={(next) => void handleLanguageSwitch(next)} />
             <button
               type="button"

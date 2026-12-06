@@ -77,7 +77,11 @@ export function SunDayView() {
   const prefersReducedMotion = useReducedMotion();
   const { farm, loads, records, setFarmLocal } = useOwnerContext();
 
-  const hasSavedSchedule = Boolean(farm?.schedule && Array.isArray(farm.schedule.placements));
+  const hasSavedSchedule = Boolean(
+    farm?.schedule &&
+      Array.isArray(farm.schedule.placements) &&
+      farm.schedule.placements.length > 0,
+  );
 
   const [viewMode, setViewMode] = useState<'baseline' | 'optimized'>(
     hasSavedSchedule ? 'optimized' : 'baseline',
@@ -87,7 +91,11 @@ export function SunDayView() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (farm?.schedule && Array.isArray(farm.schedule.placements)) {
+    if (
+      farm?.schedule &&
+      Array.isArray(farm.schedule.placements) &&
+      farm.schedule.placements.length > 0
+    ) {
       setViewMode('optimized');
     }
   }, [farm?.id, farm?.schedule]);
@@ -106,7 +114,11 @@ export function SunDayView() {
 
   const optimizedPlan = useMemo(() => {
     if (!farm) return null;
-    if (farm.schedule && Array.isArray(farm.schedule.placements)) {
+    if (
+      farm.schedule &&
+      Array.isArray(farm.schedule.placements) &&
+      farm.schedule.placements.length > 0
+    ) {
       return hydrateSavedSchedule(farm.schedule, loads, farm.solar_kw, farm.load_shedding);
     }
     return optimize(loads, farm.solar_kw, farm.load_shedding);
@@ -163,6 +175,34 @@ export function SunDayView() {
     return null;
   }
 
+  if (farm.plan === 'free') {
+    return (
+      <div className="space-y-6">
+        <div>
+          <div className="flex items-center gap-2.5 text-barn-blue mb-1.5">
+            <SunIcon className="w-5 h-5" />
+            <span className="font-mono-tabular text-xs text-muted">
+              {t.pricing.tiers.free.name}
+            </span>
+          </div>
+          <h1 className="text-display-sm font-medium text-ink">{t.app.sun.heading}</h1>
+          <p className="text-sm text-muted mt-1 max-w-2xl">{t.app.sun.subheading}</p>
+        </div>
+
+        <section className="border border-hairline bg-milk-2 rounded-[2px] p-6 sm:p-8 max-w-2xl space-y-4">
+          <h2 className="text-lg font-medium text-ink">{t.app.sun.lockedTitle}</h2>
+          <p className="text-sm text-muted leading-relaxed">{t.app.sun.lockedBody}</p>
+          <Link
+            to="/app/billing"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-ink text-milk rounded-[2px] text-sm font-medium hover:bg-barn-blue transition-colors whitespace-nowrap"
+          >
+            {t.app.sun.upgradeBtn}
+          </Link>
+        </section>
+      </div>
+    );
+  }
+
   const displayedPlan: DayPlan = viewMode === 'optimized' ? optimizedPlan : baselinePlan;
   const precoolBlocks = displayedPlan.blocks.filter((b) => b.isPrecool);
   const machineBlocks = displayedPlan.blocks.filter((b) => !b.isPrecool);
@@ -179,7 +219,7 @@ export function SunDayView() {
     setSaveError(null);
     try {
       const planToSave = freshOptimizedPlan;
-      const payload = serializeSchedule(planToSave);
+      const payload = serializeSchedule(planToSave, farm.schedule);
       const updated = await updateFarm(farm.id, { schedule: payload });
       setFarmLocal(updated);
       setViewMode('optimized');
@@ -195,10 +235,11 @@ export function SunDayView() {
     setSaveFeedback(null);
     setSaveError(null);
     setViewMode('baseline');
-    if (farm.schedule) {
+    if (farm.schedule?.placements && farm.schedule.placements.length > 0) {
       setSaving(true);
       try {
-        const updated = await updateFarm(farm.id, { schedule: null });
+        const nextSchedule = farm.schedule.brief ? { brief: farm.schedule.brief } : null;
+        const updated = await updateFarm(farm.id, { schedule: nextSchedule });
         setFarmLocal(updated);
       } catch (err) {
         setSaveError(err instanceof Error ? err.message : t.auth.errors.generic);
@@ -397,7 +438,7 @@ export function SunDayView() {
                       05:00 – 23:00
                     </span>
                     <span className="font-mono-tabular text-xs text-ink font-medium">
-                      {farm.solar_kw} kW peak
+                      {farm.solar_kw} kW {t.app.sun.peakLabel}
                     </span>
                   </div>
 

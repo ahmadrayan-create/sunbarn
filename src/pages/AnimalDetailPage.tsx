@@ -243,9 +243,15 @@ export function AnimalDetailPage() {
           <div className="border-t border-hairline divide-y divide-hairline">
             {animalRecords.map((rec) => {
               const dt = new Date(rec.created_at).toLocaleString(
-                lang === 'ur' ? 'ur-PK' : 'en-GB',
+                lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB',
                 { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' },
               );
+              const sessionLabel =
+                rec.session === 'morning'
+                  ? t.composer.morning
+                  : rec.session === 'evening'
+                    ? t.composer.evening
+                    : null;
               return (
                 <div
                   key={rec.id}
@@ -253,19 +259,23 @@ export function AnimalDetailPage() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular text-muted">
-                      <span className="uppercase text-ink font-medium">{rec.type}</span>
-                      {rec.session && <span>· {rec.session}</span>}
+                      <span className="text-ink font-medium">{t.composer.types[rec.type]}</span>
+                      {sessionLabel && <span>· {sessionLabel}</span>}
                       <span>· {dt}</span>
                     </div>
                     <p className="text-sm text-ink mt-1">
                       {rec.type === 'milk' && `${formatLitres(Number(rec.litres ?? 0))}`}
-                      {rec.type === 'health' && (rec.symptom || 'Health note')}
+                      {rec.type === 'health' && (rec.symptom || t.composer.types.health)}
                       {rec.type === 'treatment' &&
-                        `${rec.medicine ?? 'Treatment'}${
-                          rec.withdrawal_days ? ` (${rec.withdrawal_days}d hold)` : ''
+                        `${rec.medicine ?? t.composer.types.treatment}${
+                          rec.withdrawal_days
+                            ? ` (${t.composer.milkHoldDaysPrefix} ${rec.withdrawal_days} ${t.composer.milkHoldDaysSuffix})`
+                            : ''
                         }`}
                       {(rec.type === 'feed' || rec.type === 'expense') &&
-                        `${rec.item ?? rec.type}${rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''}`}
+                        `${rec.item ?? t.composer.types[rec.type]}${
+                          rec.amount_pkr ? ` · ${formatPKR(rec.amount_pkr)}` : ''
+                        }`}
                     </p>
                     {(rec.matched_phrase || rec.source_text) && (
                       <p className="text-xs text-muted italic mt-0.5">

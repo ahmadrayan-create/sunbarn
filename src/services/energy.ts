@@ -302,7 +302,7 @@ export function hydrateSavedSchedule(
   outageWindows: LoadSheddingWindow[] | null | undefined,
 ): DayPlan {
   const outages = parseOutages(outageWindows);
-  const placementMap = new Map(saved.placements.map((p) => [p.load_id, p.start]));
+  const placementMap = new Map((saved.placements ?? []).map((p) => [p.load_id, p.start]));
   const fallbackOptimized = optimize(loads, solarKw, outageWindows);
   const fallbackMap = new Map(
     fallbackOptimized.blocks.filter((b) => b.loadId).map((b) => [b.loadId!, b.startHour]),
@@ -368,8 +368,11 @@ export function hydrateSavedSchedule(
   return evaluatePlan(blocks, solarKw, outages);
 }
 
-// Serializes an optimized DayPlan into the farms.schedule JSONB payload.
-export function serializeSchedule(plan: DayPlan): SavedSolarSchedule {
+// Serializes an optimized DayPlan into the farms.schedule JSONB payload while preserving any cached brief.
+export function serializeSchedule(
+  plan: DayPlan,
+  existingSchedule?: SavedSolarSchedule | null,
+): SavedSolarSchedule {
   return {
     version: 1,
     saved_at: new Date().toISOString(),
@@ -379,6 +382,7 @@ export function serializeSchedule(plan: DayPlan): SavedSolarSchedule {
         load_id: b.loadId!,
         start: formatHoursToTime(b.startHour),
       })),
+    ...(existingSchedule?.brief ? { brief: existingSchedule.brief } : {}),
   };
 }
 

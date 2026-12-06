@@ -2,22 +2,25 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MessageComposer } from '../components/MessageComposer';
+import { OwnerBriefCard } from '../components/OwnerBriefCard';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { BellIcon, TagIcon } from '../components/Pictograms';
 import { SparkBar7 } from '../components/SparkBar7';
 import { SunDayView } from '../components/SunDayView';
 import { useLanguage } from '../context/LanguageContext';
-import type { ParsedRecord } from '../services/ai';
+import type { FarmBriefStats, ParsedRecord } from '../services/ai';
 import {
   animalLitresSeries7,
   animalLitresToday,
   dailyLitresAvg7,
+  farmLitresAvg7,
   feedCostPerAnimalPerDay,
   formatLitres,
   formatPKR,
   isOnMilkHold,
   litresToday,
   profitPerDay,
+  sellableRevenueToday,
   weeklyLeak,
 } from '../services/calc';
 import { insertOwnerRecords, resolveAlert } from '../services/db';
@@ -28,12 +31,13 @@ import {
   optimize as optimizeEnergyDay,
 } from '../services/energy';
 import type { Animal, FarmAlert } from '../types/farm';
+import { buildAlertUrduInstruction, buildWhatsAppUrl } from '../utils/whatsapp';
 
 type HerdSort = 'loss' | 'name';
 
 function formatAlertTime(iso: string, lang: 'en' | 'ur'): string {
   const date = new Date(iso);
-  return date.toLocaleString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+  return date.toLocaleString(lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -43,7 +47,7 @@ function formatAlertTime(iso: string, lang: 'en' | 'ur'): string {
 
 function formatHoldDay(dateStr: string, lang: 'en' | 'ur'): string {
   const parsed = new Date(`${dateStr.slice(0, 10)}T12:00:00`);
-  return parsed.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', {
+  return parsed.toLocaleDateString(lang === 'ur' ? 'ur-PK-u-nu-latn' : 'en-GB', {
     weekday: 'short',
     day: '2-digit',
     month: 'short',
@@ -64,6 +68,7 @@ export function OwnerDashboardPage() {
     loads,
     highlightedAnimalIds,
     refresh,
+    setFarmLocal,
     removeAlertLocal,
   } = useOwnerContext();
 
@@ -138,6 +143,32 @@ export function OwnerDashboardPage() {
     return Math.max(0, energyMetrics.rsSavedMonth);
   }, [farm, loads, records]);
 
+  const briefStats: FarmBriefStats = useMemo(() => {
+    if (!farm) {
+      return {
+        litresToday: 0,
+        litresAvg7: 0,
+        sellableRevenueToday: 0,
+        openAlerts: 0,
+        animalsOnHold: [],
+        losingAnimals: [],
+        solarSavingMonth: 0,
+      };
+    }
+    return {
+      litresToday: Number(litresToday(records, today).toFixed(1)),
+      litresAvg7: Number(farmLitresAvg7(records, today).toFixed(1)),
+      sellableRevenueToday: Math.round(sellableRevenueToday(farm, animals, records, today)),
+      openAlerts: alerts.length,
+      animalsOnHold: animals.filter((a) => isOnMilkHold(a, today)).map((a) => a.name),
+      losingAnimals: losingAnimals.slice(0, 5).map((item) => ({
+        name: item.animal.name,
+        rsPerDay: Math.round(Math.abs(item.profit)),
+      })),
+      solarSavingMonth: Math.round(monthlySolarLeak),
+    };
+  }, [farm, records, animals, alerts.length, losingAnimals, monthlySolarLeak]);
+
   if (!farm) return null;
 
   const handleResolveAlert = async (alert: FarmAlert) => {
@@ -203,14 +234,24 @@ export function OwnerDashboardPage() {
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void handleResolveAlert(alert)}
-                  disabled={resolvingId === alert.id}
-                  className="min-h-[44px] px-4 py-2 border border-ink bg-milk rounded-[2px] text-sm font-medium text-ink hover:bg-ink hover:text-milk transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 self-start sm:self-center"
-                >
-                  {resolvingId === alert.id ? t.app.alerts.resolving : t.app.alerts.markResolved}
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+                  <a
+                    href={buildWhatsAppUrl(buildAlertUrduInstruction(alert, animal))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 border border-hairline bg-milk-2 rounded-[2px] text-sm font-medium text-barn-blue hover:border-barn-blue transition-colors duration-200 whitespace-nowrap"
+                  >
+                    {t.app.alerts.tellMunshi}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleResolveAlert(alert)}
+                    disabled={resolvingId === alert.id}
+                    className="min-h-[44px] px-4 py-2 border border-ink bg-milk rounded-[2px] text-sm font-medium text-ink hover:bg-ink hover:text-milk transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {resolvingId === alert.id ? t.app.alerts.resolving : t.app.alerts.markResolved}
+                  </button>
+                </div>
               </motion.div>
             );
           })}
@@ -340,9 +381,17 @@ export function OwnerDashboardPage() {
     return (
       <section className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <TagIcon className="w-5 h-5 text-barn-blue" />
             <h1 className="text-display-sm font-medium">{t.app.herd.heading}</h1>
+            {farm.plan === 'free' && (
+              <Link
+                to="/app/billing"
+                className="font-mono-tabular text-xs text-muted hover:text-ink underline underline-offset-4"
+              >
+                {animals.length} / 10 {t.app.herd.animalsUnit}
+              </Link>
+            )}
           </div>
 
           <div
@@ -386,9 +435,12 @@ export function OwnerDashboardPage() {
     return savedRows.length || parsed.length;
   };
 
-  // Default: TODAY view (Quick Log + Money Leak + breakdown drawer + Top Alerts + Herd Snapshot)
+  // Default: TODAY view (21:00 Owner Brief + Quick Log + Money Leak + Top Alerts + Herd Snapshot)
   return (
     <div className="space-y-12">
+      {/* 21:00 Nightly Owner Brief */}
+      <OwnerBriefCard farm={farm} stats={briefStats} onFarmUpdated={setFarmLocal} />
+
       {/* Owner Quick Log */}
       <section className="border border-hairline bg-milk rounded-[2px] p-5 sm:p-6 space-y-4">
         <div>
@@ -529,7 +581,17 @@ export function OwnerDashboardPage() {
       {/* c) Herd Snapshot (Sorted Losing Money First) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-medium text-ink">{t.app.herd.snapshotHeading}</h2>
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-xl font-medium text-ink">{t.app.herd.snapshotHeading}</h2>
+            {farm.plan === 'free' && (
+              <Link
+                to="/app/billing"
+                className="font-mono-tabular text-xs text-muted hover:text-ink underline underline-offset-4"
+              >
+                {animals.length} / 10 {t.app.herd.animalsUnit}
+              </Link>
+            )}
+          </div>
           <div className="flex items-center gap-4">
             <div
               className="inline-flex border border-hairline rounded-[2px]"

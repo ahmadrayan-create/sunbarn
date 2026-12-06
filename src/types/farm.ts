@@ -17,10 +17,20 @@ export interface SavedSchedulePlacement {
   start: string;
 }
 
+export interface CachedBrief {
+  date: string;
+  language: FarmLanguage;
+  sentences: [string, string];
+  actions: [string, string, string];
+  generated_at: string;
+  is_fallback?: boolean;
+}
+
 export interface SavedSolarSchedule {
-  version: 1;
-  saved_at: string;
-  placements: SavedSchedulePlacement[];
+  version?: 1;
+  saved_at?: string;
+  placements?: SavedSchedulePlacement[];
+  brief?: CachedBrief | null;
 }
 
 export interface Farm {
