@@ -114,6 +114,7 @@ export interface Translations {
       today: string;
       alerts: string;
       herd: string;
+      sun: string;
       settings: string;
     };
     metrics: {
@@ -124,11 +125,18 @@ export interface Translations {
     leak: {
       bannerPrefix: string;
       bannerSuffix: string;
+      electricityJoin: string;
+      electricitySuffix: string;
+      electricityOnlyPrefix: string;
+      electricityOnlySuffix: string;
       noneFound: string;
       viewBreakdown: string;
       hideBreakdown: string;
       perDay: string;
       perWeek: string;
+      perMonth: string;
+      solarLineTitle: string;
+      openSunTab: string;
       avgLitres: string;
       feedCost: string;
       noLosingAnimals: string;
@@ -222,11 +230,75 @@ export interface Translations {
       cancelEdit: string;
       editBtn: string;
       savedAnimal: string;
+      energySection: string;
+      solarKw: string;
+      tariff: string;
+      tariffHelper: string;
+      outagesLabel: string;
+      outageStart: string;
+      outageEnd: string;
+      addOutage: string;
+      removeOutage: string;
+      machinesSection: string;
+      addMachineTitle: string;
+      editMachineTitle: string;
+      machineName: string;
+      machineKind: string;
+      machineKw: string;
+      machineHours: string;
+      machineStart: string;
+      machineFlexible: string;
+      fixedOption: string;
+      flexibleOption: string;
+      saveMachine: string;
+      addMachineBtn: string;
+      deleteMachineBtn: string;
+      savedMachine: string;
+      noMachines: string;
+    };
+    sun: {
+      heading: string;
+      subheading: string;
+      optimizeBtn: string;
+      savePlanBtn: string;
+      savingPlan: string;
+      savedPlanNote: string;
+      resetBtn: string;
+      compareOriginal: string;
+      showOptimized: string;
+      savedPlanActive: string;
+      baselineActive: string;
+      loadSheddingLabel: string;
+      toWord: string;
+      canMove: string;
+      milkAtRisk: string;
+      atRisk: string;
+      protectedTag: string;
+      precoolName: string;
+      noLoads: string;
+      beforeLabel: string;
+      afterLabel: string;
+      metrics: {
+        gridUnitsDay: string;
+        rsSavedDay: string;
+        rsSavedMonth: string;
+        litresProtected: string;
+        costPerLitre: string;
+        unitsSuffix: string;
+      };
+      kinds: {
+        chiller: string;
+        pump: string;
+        cutter: string;
+        milking: string;
+        fans: string;
+        other: string;
+      };
     };
     loading: string;
     noFarmTitle: string;
     noFarmBody: string;
-      retry: string;
+    retry: string;
     quickLog: {
       heading: string;
       subheading: string;
@@ -410,6 +482,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         today: 'Today',
         alerts: 'Alerts',
         herd: 'Herd',
+        sun: 'Sun',
         settings: 'Settings',
       },
       metrics: {
@@ -420,11 +493,18 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       leak: {
         bannerPrefix: 'This week SunBarn found',
         bannerSuffix: 'leaking',
+        electricityJoin: '… and',
+        electricitySuffix: 'of electricity the sun could pay for',
+        electricityOnlyPrefix: 'This week SunBarn found',
+        electricityOnlySuffix: 'of monthly electricity the sun could pay for.',
         noneFound: 'This week no animals are losing money against daily feed cost.',
         viewBreakdown: 'View losing animals',
         hideBreakdown: 'Hide breakdown',
         perDay: '/day',
         perWeek: '/week',
+        perMonth: '/month',
+        solarLineTitle: 'Avoidable grid electricity (Solar Day)',
+        openSunTab: 'Open Solar Day',
         avgLitres: '7d avg',
         feedCost: 'Feed share',
         noLosingAnimals: 'Every milking animal is currently covering feed costs.',
@@ -518,6 +598,70 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         cancelEdit: 'Cancel',
         editBtn: 'Edit',
         savedAnimal: 'Herd register updated.',
+        energySection: 'Solar, tariff & load-shedding',
+        solarKw: 'Solar capacity (kW)',
+        tariff: 'Electricity tariff (PKR / unit)',
+        tariffHelper: 'edit to match your bill',
+        outagesLabel: 'Load-shedding windows',
+        outageStart: 'From',
+        outageEnd: 'To',
+        addOutage: 'Add window',
+        removeOutage: 'Remove',
+        machinesSection: 'Shed machines & loads',
+        addMachineTitle: 'Add machine',
+        editMachineTitle: 'Editing machine',
+        machineName: 'Machine name',
+        machineKind: 'Kind',
+        machineKw: 'Power (kW)',
+        machineHours: 'Run hours',
+        machineStart: 'Default start',
+        machineFlexible: 'Schedule',
+        fixedOption: 'Fixed time',
+        flexibleOption: 'Can move',
+        saveMachine: 'Update machine',
+        addMachineBtn: 'Add machine',
+        deleteMachineBtn: 'Delete',
+        savedMachine: 'Shed machines updated.',
+        noMachines: 'No shed machines added yet.',
+      },
+      sun: {
+        heading: 'Your farm’s day, under the sun',
+        subheading: 'Move flexible machines into midday solar hours and pre-cool milk before load-shedding hits.',
+        optimizeBtn: 'Optimize the day',
+        savePlanBtn: 'Save this plan',
+        savingPlan: 'Saving plan…',
+        savedPlanNote: 'Solar plan saved to farm schedule.',
+        resetBtn: 'Reset',
+        compareOriginal: 'Compare original',
+        showOptimized: 'Show optimized',
+        savedPlanActive: 'Showing saved solar plan',
+        baselineActive: 'Showing original schedule',
+        loadSheddingLabel: 'Load-shedding',
+        toWord: 'to',
+        canMove: 'can move',
+        milkAtRisk: 'milk at risk',
+        atRisk: 'at risk',
+        protectedTag: 'protected',
+        precoolName: 'Chiller pre-cool',
+        noLoads: 'Add your shed chiller, tube-well pump, or chaff cutter in Settings to simulate the solar day.',
+        beforeLabel: 'Before',
+        afterLabel: 'After',
+        metrics: {
+          gridUnitsDay: 'Grid units / day',
+          rsSavedDay: 'Rs saved / day',
+          rsSavedMonth: 'Rs saved / month',
+          litresProtected: 'Litres protected',
+          costPerLitre: 'Energy cost / litre',
+          unitsSuffix: 'kWh',
+        },
+        kinds: {
+          chiller: 'Chiller',
+          pump: 'Pump',
+          cutter: 'Cutter',
+          milking: 'Milking',
+          fans: 'Fans',
+          other: 'Other',
+        },
       },
       loading: 'Opening today’s farm register…',
       noFarmTitle: 'No farm connected to this account',
@@ -704,6 +848,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         today: 'آج',
         alerts: 'الرٹس',
         herd: 'ریوڑ',
+        sun: 'دھوپ',
         settings: 'ترتیبات',
       },
       metrics: {
@@ -714,11 +859,18 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       leak: {
         bannerPrefix: 'اس ہفتے سن بارن نے',
         bannerSuffix: 'کا نقصان پکڑا',
+        electricityJoin: '… اور',
+        electricitySuffix: 'بجلی کے جو سولر ادا کر سکتا ہے',
+        electricityOnlyPrefix: 'اس ہفتے سن بارن نے ماہانہ',
+        electricityOnlySuffix: 'کی بجلی بچت پکڑی جو دھوپ ادا کر سکتی ہے۔',
         noneFound: 'اس ہفتے کوئی جانور روزانہ چارے سے کم کمائی نہیں کر رہا۔',
         viewBreakdown: 'خسارے والے جانور دیکھیں',
         hideBreakdown: 'تفصیل بند کریں',
         perDay: '/دن',
         perWeek: '/ہفتہ',
+        perMonth: '/ماہ',
+        solarLineTitle: 'قابلِ بچت گرڈ بجلی (سولر دن)',
+        openSunTab: 'سولر دن کھولیں',
         avgLitres: '۷ دن اوسط',
         feedCost: 'چارہ حصہ',
         noLosingAnimals: 'اس وقت ہر دودھ والا جانور اپنا چارہ نکال رہا ہے۔',
@@ -812,6 +964,70 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         cancelEdit: 'منسوخ',
         editBtn: 'تبدیل کریں',
         savedAnimal: 'ریوڑ رجسٹر اپڈیٹ ہو گیا۔',
+        energySection: 'سولر، بجلی ریٹ اور لوڈشیڈنگ',
+        solarKw: 'سولر طاقت (kW)',
+        tariff: 'بجلی کا ریٹ (روپے / یونٹ)',
+        tariffHelper: 'اپنے بل کے مطابق تبدیل کریں',
+        outagesLabel: 'لوڈشیڈنگ کے اوقات',
+        outageStart: 'شروع',
+        outageEnd: 'ختم',
+        addOutage: 'وقفہ شامل کریں',
+        removeOutage: 'ہٹائیں',
+        machinesSection: 'باڑے کی مشینیں',
+        addMachineTitle: 'نئی مشین شامل کریں',
+        editMachineTitle: 'مشین میں تبدیلی',
+        machineName: 'مشین کا نام',
+        machineKind: 'قسم',
+        machineKw: 'طاقت (kW)',
+        machineHours: 'گھنٹے',
+        machineStart: 'معمول کا وقت',
+        machineFlexible: 'ترتیب',
+        fixedOption: 'مقرر وقت',
+        flexibleOption: 'وقت بدل سکتا ہے',
+        saveMachine: 'مشین محفوظ کریں',
+        addMachineBtn: 'مشین شامل کریں',
+        deleteMachineBtn: 'حذف کریں',
+        savedMachine: 'مشینوں کی فہرست اپڈیٹ ہو گئی۔',
+        noMachines: 'ابھی کوئی مشین شامل نہیں ہے۔',
+      },
+      sun: {
+        heading: 'دھوپ کے نیچے آپ کے فارم کا دن',
+        subheading: 'چلنے والی مشینوں کو دوپہر کی دھوپ میں منتقل کریں اور لوڈشیڈنگ سے پہلے دودھ ٹھنڈا کریں۔',
+        optimizeBtn: 'دن کو بہتر بنائیں',
+        savePlanBtn: 'یہ پلان محفوظ کریں',
+        savingPlan: 'محفوظ ہو رہا ہے…',
+        savedPlanNote: 'سولر پلان فارم شیڈول میں محفوظ ہو گیا۔',
+        resetBtn: 'اصل پر واپس',
+        compareOriginal: 'پہلے والا دیکھیں',
+        showOptimized: 'بہتر پلان دیکھیں',
+        savedPlanActive: 'محفوظ شدہ سولر پلان دکھایا جا رہا ہے',
+        baselineActive: 'پہلے والا شیڈول دکھایا جا رہا ہے',
+        loadSheddingLabel: 'لوڈشیڈنگ',
+        toWord: 'تا',
+        canMove: 'بدل سکتی ہے',
+        milkAtRisk: 'دودھ خطرے میں',
+        atRisk: 'بجلی بند',
+        protectedTag: 'محفوظ',
+        precoolName: 'چلر پری کول',
+        noLoads: 'سولر دن دیکھنے کے لیے ترتیبات میں چلر، ٹیوب ویل یا ٹوکہ مشین شامل کریں۔',
+        beforeLabel: 'پہلے',
+        afterLabel: 'بعد میں',
+        metrics: {
+          gridUnitsDay: 'گرڈ یونٹ / دن',
+          rsSavedDay: 'روزانہ بچت',
+          rsSavedMonth: 'ماہانہ بچت',
+          litresProtected: 'محفوظ دودھ',
+          costPerLitre: 'بجلی خرچ / لیٹر',
+          unitsSuffix: 'kWh',
+        },
+        kinds: {
+          chiller: 'چلر',
+          pump: 'پمپ',
+          cutter: 'ٹوکہ',
+          milking: 'دوہائی',
+          fans: 'پنکھے',
+          other: 'دیگر',
+        },
       },
       loading: 'آج کا فارم رجسٹر کھل رہا ہے…',
       noFarmTitle: 'اس اکاؤنٹ سے کوئی فارم منسلک نہیں',

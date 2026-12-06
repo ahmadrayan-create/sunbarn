@@ -5,6 +5,7 @@ import { MessageComposer } from '../components/MessageComposer';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { BellIcon, TagIcon } from '../components/Pictograms';
 import { SparkBar7 } from '../components/SparkBar7';
+import { SunDayView } from '../components/SunDayView';
 import { useLanguage } from '../context/LanguageContext';
 import type { ParsedRecord } from '../services/ai';
 import {
@@ -15,10 +16,17 @@ import {
   formatLitres,
   formatPKR,
   isOnMilkHold,
+  litresToday,
   profitPerDay,
   weeklyLeak,
 } from '../services/calc';
 import { insertOwnerRecords, resolveAlert } from '../services/db';
+import {
+  buildBaselinePlan,
+  eveningLitresToday,
+  metrics as computeEnergyMetrics,
+  optimize as optimizeEnergyDay,
+} from '../services/energy';
 import type { Animal, FarmAlert } from '../types/farm';
 
 type HerdSort = 'loss' | 'name';
@@ -53,6 +61,7 @@ export function OwnerDashboardPage() {
     animals,
     records,
     alerts,
+    loads,
     highlightedAnimalIds,
     refresh,
     removeAlertLocal,
@@ -114,6 +123,20 @@ export function OwnerDashboardPage() {
     if (!farm) return 0;
     return weeklyLeak(farm, animals, records, today);
   }, [farm, animals, records]);
+
+  const monthlySolarLeak = useMemo(() => {
+    if (!farm || loads.length === 0) return 0;
+    const before = buildBaselinePlan(loads, farm.solar_kw, farm.load_shedding);
+    const after = optimizeEnergyDay(loads, farm.solar_kw, farm.load_shedding);
+    const energyMetrics = computeEnergyMetrics(
+      before,
+      after,
+      farm.tariff_pkr,
+      eveningLitresToday(records, today),
+      litresToday(records, today),
+    );
+    return Math.max(0, energyMetrics.rsSavedMonth);
+  }, [farm, loads, records]);
 
   if (!farm) return null;
 
@@ -353,6 +376,10 @@ export function OwnerDashboardPage() {
     );
   }
 
+  if (activeSection === 'sun') {
+    return <SunDayView />;
+  }
+
   const handleOwnerQuickLog = async (sourceText: string, parsed: ParsedRecord[]) => {
     const savedRows = await insertOwnerRecords(farm.id, sourceText, parsed);
     await refresh();
@@ -382,6 +409,26 @@ export function OwnerDashboardPage() {
                   {formatPKR(totalWeeklyLeak)}
                 </span>{' '}
                 {t.app.leak.bannerSuffix}
+                {monthlySolarLeak > 0 && (
+                  <>
+                    {' '}
+                    <span className="font-normal text-ink/90">
+                      {t.app.leak.electricityJoin}{' '}
+                      <span className="font-mono-tabular font-semibold text-barn-blue">
+                        {formatPKR(monthlySolarLeak)}
+                      </span>{' '}
+                      {t.app.leak.electricitySuffix}
+                    </span>
+                  </>
+                )}
+              </h1>
+            ) : monthlySolarLeak > 0 ? (
+              <h1 className="text-display-sm font-medium text-ink">
+                {t.app.leak.electricityOnlyPrefix}{' '}
+                <span className="font-mono-tabular font-semibold text-barn-blue">
+                  {formatPKR(monthlySolarLeak)}
+                </span>{' '}
+                {t.app.leak.electricityOnlySuffix}
               </h1>
             ) : (
               <h1 className="text-display-sm font-medium text-grass">
@@ -400,7 +447,7 @@ export function OwnerDashboardPage() {
         </div>
 
         {leakOpen && (
-          <div className="mt-6 pt-5 border-t border-hairline">
+          <div className="mt-6 pt-5 border-t border-hairline space-y-4">
             {losingAnimals.length === 0 ? (
               <p className="text-sm text-muted">{t.app.leak.noLosingAnimals}</p>
             ) : (
@@ -434,6 +481,24 @@ export function OwnerDashboardPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {monthlySolarLeak > 0 && (
+              <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-medium text-ink">{t.app.leak.solarLineTitle}</p>
+                  <Link
+                    to="/app?tab=sun"
+                    className="text-xs font-medium text-barn-blue underline underline-offset-4"
+                  >
+                    {t.app.leak.openSunTab}
+                  </Link>
+                </div>
+                <span className="font-mono-tabular text-sm font-semibold text-barn-blue">
+                  {formatPKR(monthlySolarLeak)}
+                  {t.app.leak.perMonth}
+                </span>
               </div>
             )}
           </div>

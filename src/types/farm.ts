@@ -12,6 +12,17 @@ export interface LoadSheddingWindow {
   end: string;
 }
 
+export interface SavedSchedulePlacement {
+  load_id: string;
+  start: string;
+}
+
+export interface SavedSolarSchedule {
+  version: 1;
+  saved_at: string;
+  placements: SavedSchedulePlacement[];
+}
+
 export interface Farm {
   id: string;
   owner_id: string;
@@ -23,7 +34,7 @@ export interface Farm {
   tariff_pkr: number;
   solar_kw: number;
   load_shedding: LoadSheddingWindow[];
-  schedule: unknown;
+  schedule: SavedSolarSchedule | null;
   plan: FarmPlan;
   language: FarmLanguage;
 }

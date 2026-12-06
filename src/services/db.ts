@@ -152,6 +152,55 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
   return data as Animal;
 }
 
+export type UpsertLoadInput = {
+  id?: string;
+  farm_id: string;
+  name: string;
+  kind: FarmLoad['kind'];
+  kw: number;
+  hours: number;
+  flexible: boolean;
+  default_start: string;
+};
+
+export async function upsertLoad(input: UpsertLoadInput): Promise<FarmLoad> {
+  const client = requireClient();
+  const payload = {
+    farm_id: input.farm_id,
+    name: input.name.trim(),
+    kind: input.kind,
+    kw: Number(input.kw),
+    hours: Number(input.hours),
+    flexible: Boolean(input.flexible),
+    default_start: input.default_start,
+  };
+
+  if (input.id) {
+    const { data, error } = await client
+      .from('loads')
+      .update(payload)
+      .eq('id', input.id)
+      .select('*')
+      .single();
+    if (error) throw new Error(error.message);
+    return data as FarmLoad;
+  }
+
+  const { data, error } = await client
+    .from('loads')
+    .insert(payload)
+    .select('*')
+    .single();
+  if (error) throw new Error(error.message);
+  return data as FarmLoad;
+}
+
+export async function deleteLoad(loadId: string): Promise<void> {
+  const client = requireClient();
+  const { error } = await client.from('loads').delete().eq('id', loadId);
+  if (error) throw new Error(error.message);
+}
+
 export interface MunshiJoinResult {
   farm: Farm;
   animals: Animal[];
@@ -279,6 +328,8 @@ export interface FarmDataState {
   setFarmLocal: (farm: Farm) => void;
   removeAlertLocal: (alertId: string) => void;
   upsertAnimalLocal: (animal: Animal) => void;
+  upsertLoadLocal: (load: FarmLoad) => void;
+  removeLoadLocal: (loadId: string) => void;
 }
 
 function buildArrivalSummary(
@@ -477,6 +528,13 @@ export function useFarmData(): FarmDataState {
           void getAnimals(farmId).then(setAnimals).catch(() => {});
         },
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'loads', filter: `farm_id=eq.${farmId}` },
+        () => {
+          void getLoads(farmId).then(setLoads).catch(() => {});
+        },
+      )
       .subscribe();
 
     return () => {
@@ -510,6 +568,22 @@ export function useFarmData(): FarmDataState {
     });
   }, []);
 
+  const upsertLoadLocal = useCallback((saved: FarmLoad) => {
+    setLoads((prev) => {
+      const idx = prev.findIndex((item) => item.id === saved.id);
+      if (idx === -1) {
+        return [...prev, saved].sort((a, b) => a.default_start.localeCompare(b.default_start));
+      }
+      const next = [...prev];
+      next[idx] = saved;
+      return next;
+    });
+  }, []);
+
+  const removeLoadLocal = useCallback((loadId: string) => {
+    setLoads((prev) => prev.filter((item) => item.id !== loadId));
+  }, []);
+
   return {
     farm,
     animals,
@@ -525,5 +599,7 @@ export function useFarmData(): FarmDataState {
     setFarmLocal,
     removeAlertLocal,
     upsertAnimalLocal,
+    upsertLoadLocal,
+    removeLoadLocal,
   };
 }

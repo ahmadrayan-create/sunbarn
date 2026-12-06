@@ -51,7 +51,7 @@ function CountUpMetric({
   return <>{format(display)}</>;
 }
 
-export type OwnerTab = 'today' | 'alerts' | 'herd' | 'settings';
+export type OwnerTab = 'today' | 'alerts' | 'herd' | 'sun' | 'settings';
 
 export function useOwnerContext(): FarmDataState {
   return useOutletContext<FarmDataState>();
@@ -115,6 +115,7 @@ export function OwnerLayout() {
     { key: 'today', label: t.app.tabs.today, to: '/app' },
     { key: 'alerts', label: t.app.tabs.alerts, to: '/app?tab=alerts', count: openAlertsCount },
     { key: 'herd', label: t.app.tabs.herd, to: '/app?tab=herd', count: farmState.animals.length },
+    { key: 'sun', label: t.app.tabs.sun, to: '/app?tab=sun' },
     { key: 'settings', label: t.app.tabs.settings, to: '/app/settings' },
   ];
 
@@ -304,7 +305,7 @@ export function OwnerLayout() {
 
       {/* Mobile Bottom Tab Bar (<= 15% height, 44px+ targets) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-milk border-t border-hairline grid grid-cols-4"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-milk border-t border-hairline grid grid-cols-5"
         aria-label="Mobile navigation"
       >
         {navItems.map((item) => {
