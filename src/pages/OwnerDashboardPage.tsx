@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AiInsightCard } from '../components/AiInsightCard';
+import { FirstTimeGuide } from '../components/FirstTimeGuide';
 import { MessageComposer } from '../components/MessageComposer';
 import { OwnerBriefCard } from '../components/OwnerBriefCard';
 import { useOwnerContext } from '../components/OwnerLayout';
@@ -320,6 +321,7 @@ export function OwnerDashboardPage() {
 
   return (
     <div className="space-y-10">
+      <FirstTimeGuide />
       {/* 21:00 Nightly Owner Brief */}
       <OwnerBriefCard farm={farm} stats={briefStats} onFarmUpdated={setFarmLocal} />
 

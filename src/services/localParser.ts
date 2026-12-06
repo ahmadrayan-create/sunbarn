@@ -1,34 +1,66 @@
 import type { ParsedRecord } from './ai';
 import type { Animal, MilkSession } from '../types/farm';
 
+function normalizeDigits(str: string): string {
+  const urDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const hiDigits = ['०','१','२','३','४','५','६','७','८','९'];
+  let res = str;
+  for (let i = 0; i < 10; i++) {
+    res = res.replaceAll(urDigits[i], String(i)).replaceAll(hiDigits[i], String(i));
+  }
+  return res;
+}
+
+const URDU_ANIMAL_MAP: Record<string, string> = {
+  'رانی': 'Rani',
+  'بادل': 'Badal',
+  'موتی': 'Moti',
+  'چاندنی': 'Chandni',
+  'لالی': 'Lali',
+  'گوری': 'Gori',
+  'بھولی': 'Bholi',
+  'نوری': 'Noori',
+  'سلطانی': 'Sultani',
+  'ہیرا': 'Heera',
+  'پری': 'Pari',
+  'شمع': 'Shama',
+  'کالی': 'Kali',
+  'رجنی': 'Rajni',
+  'بجلی': 'Bijli',
+  'سوهنی': 'Sohni',
+  'سوھنی': 'Sohni',
+  'مہرو': 'Mehru',
+  'زینت': 'Zeenat',
+};
+
 const HEALTH_RULES: { pattern: RegExp; symptom: string }[] = [
-  { pattern: /\b(?:thann|thun)\b[\s\S]*\bsujan\b|\bsujan\b[\s\S]*\b(?:thann|thun)\b/i, symptom: 'udder swelling (possible mastitis)' },
-  { pattern: /\bbukhar\b|\bfever\b/i, symptom: 'fever' },
-  { pattern: /\bkhana\s*nahi\b|\bnot\s*eating\b|\bcharah?\s*nahi\b/i, symptom: 'not eating' },
-  { pattern: /\bsujan\b|\bswelling\b/i, symptom: 'swelling' },
-  { pattern: /\blangra\b|\blangri\b|\blimping\b/i, symptom: 'limping' },
-  { pattern: /\bdast\b|\bdiarrhoea\b|\bdiarrhea\b/i, symptom: 'diarrhoea' },
-  { pattern: /\bkhansi\b|\bcough\b/i, symptom: 'cough' },
-  { pattern: /\blumpy\b|\bganthein\b/i, symptom: 'lumpy skin suspected' },
+  { pattern: /\b(?:thann|thun)\b[\s\S]*\bsujan\b|\bsujan\b[\s\S]*\b(?:thann|thun)\b|تھن.*سوزش|سوزش.*تھن/i, symptom: 'udder swelling (possible mastitis)' },
+  { pattern: /\bbukhar\b|\bfever\b|بخار/i, symptom: 'fever' },
+  { pattern: /\bkhana\s*nahi\b|\bnot\s*eating\b|\bcharah?\s*nahi\b|کھانا نہیں|چارہ نہیں/i, symptom: 'not eating' },
+  { pattern: /\bsujan\b|\bswelling\b|سوزش/i, symptom: 'swelling' },
+  { pattern: /\blangra\b|\blangri\b|\blimping\b|لنگڑا/i, symptom: 'limping' },
+  { pattern: /\bdast\b|\bdiarrhoea\b|\bdiarrhea\b|دست/i, symptom: 'diarrhoea' },
+  { pattern: /\bkhansi\b|\bcough\b|کھانسی/i, symptom: 'cough' },
+  { pattern: /\blumpy\b|\bganthein\b|لمپی/i, symptom: 'lumpy skin suspected' },
 ];
 
 const FEED_ITEMS: { pattern: RegExp; label: string }[] = [
-  { pattern: /\bwanda\b/i, label: 'Wanda' },
-  { pattern: /\bkhal\b/i, label: 'Khal' },
-  { pattern: /\bbhoosa\b|\bbhusa\b/i, label: 'Bhoosa' },
-  { pattern: /\bchoker\b|\bchokar\b/i, label: 'Choker' },
-  { pattern: /\bchara\b|\bfodder\b/i, label: 'Chara' },
-  { pattern: /\bsilage\b/i, label: 'Silage' },
+  { pattern: /\bwanda\b|ونڈا/i, label: 'Wanda' },
+  { pattern: /\bkhal\b|کھل/i, label: 'Khal' },
+  { pattern: /\bbhoosa\b|\bbhusa\b|بھوسہ/i, label: 'Bhoosa' },
+  { pattern: /\bchoker\b|\bchokar\b|چوکر/i, label: 'Choker' },
+  { pattern: /\bchara\b|\bfodder\b|چارہ/i, label: 'Chara' },
+  { pattern: /\bsilage\b|سیلاج/i, label: 'Silage' },
 ];
 
 const VACCINES: { pattern: RegExp; label: string }[] = [
   { pattern: /\bfmd\b/i, label: 'FMD' },
-  { pattern: /\bgal\s*ghotu\b|\bhs\b/i, label: 'HS' },
-  { pattern: /\blsd\b|\blumpy\b/i, label: 'LSD' },
+  { pattern: /\bgal\s*ghotu\b|\bhs\b|گل گھوٹو/i, label: 'HS' },
+  { pattern: /\blsd\b|\blumpy\b|لمپی/i, label: 'LSD' },
 ];
 
 function splitClauses(text: string): string[] {
-  return text
+  return normalizeDigits(text)
     .split(/(?:[.,;\n،۔]+|\s+\baur\b\s+|\s+اور\s+)/i)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
@@ -42,6 +74,15 @@ function detectSession(clause: string): MilkSession | null {
 
 function findAnimal(clause: string, animals: Animal[]): Animal | null {
   const lower = clause.toLowerCase();
+
+  // Check Urdu script name mapping
+  for (const [urduKey, engName] of Object.entries(URDU_ANIMAL_MAP)) {
+    if (clause.includes(urduKey)) {
+      const found = animals.find((a) => a.name.toLowerCase() === engName.toLowerCase());
+      if (found) return found;
+    }
+  }
+
   // Sort longest name/tag first to avoid partial collisions
   const sorted = [...animals].sort((a, b) => b.name.length - a.name.length);
 
@@ -129,16 +170,16 @@ export function localParse(
 
     const animal = findAnimal(clause, animals);
 
-    // 1. Check withdrawal-only follow-up clause (e.g., "3 din doodh nahi bechna" after an injection)
-    const withdrawalOnlyMatch = clause.match(/(\d+)\s*din\b/i);
-    const hasNoSaleMilkHint = /\b(?:doodh|milk)\b[\s\S]*\b(?:nahi|na|mat|hold|rokn|band)\b/i.test(clause);
+    // 1. Check withdrawal-only follow-up clause
+    const withdrawalOnlyMatch = clause.match(/(\d+)\s*(?:din|days|دن)\b/i);
+    const hasNoSaleMilkHint = /\b(?:doodh|milk|دودھ)\b[\s\S]*\b(?:nahi|na|mat|hold|rokn|band)\b/i.test(clause);
     const prevRecord = records[records.length - 1];
     if (
       withdrawalOnlyMatch &&
       prevRecord &&
       prevRecord.type === 'treatment' &&
       prevRecord.withdrawal_days === null &&
-      (hasNoSaleMilkHint || !/\b(?:injection|teeka|dawai|medicine)\b/i.test(clause)) &&
+      (hasNoSaleMilkHint || !/\b(?:injection|teeka|dawai|medicine|انجکشن|ٹیکہ|دوائی)\b/i.test(clause)) &&
       (!animal || animal.id === prevRecord.animal_id)
     ) {
       prevRecord.withdrawal_days = Number(withdrawalOnlyMatch[1]);
@@ -153,18 +194,18 @@ export function localParse(
       continue;
     }
 
-    // 2. Sale clause: "(\d+) litre ... (gawala|becha|diya|sold)" with optional rate "(\d+) rupay litre"
+    // 2. Sale clause
     const saleMatch = clause.match(
-      /(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l|kilo|kg)\b[\s\S]*\b(?:gawala|becha|bech|sold)\b/i,
+      /(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l|kilo|kg|لیٹر|کلو)\b[\s\S]*\b(?:gawala|becha|bech|sold)\b/i,
     );
     const saleBuyerWithoutMilkVerb = /\b(?:gawala|becha|sold)\b/i.test(clause)
-      ? clause.match(/(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l)\b/i)
+      ? clause.match(/(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l|لیٹر|کلو)\b/i)
       : null;
 
     const matchedSale = saleMatch || saleBuyerWithoutMilkVerb;
     if (matchedSale) {
       const litresVal = Number(matchedSale[1]);
-      const rateMatch = clause.match(/(\d+(?:\.\d+)?)\s*(?:rupay|rs)\s*(?:fi|per|\/)?\s*(?:litre|liter|ltr|l)?/i);
+      const rateMatch = clause.match(/(\d+(?:\.\d+)?)\s*(?:rupay|rs)\s*(?:fi|per|\/)?\s*(?:litre|liter|ltr|l|لیٹر|کلو)?/i);
       const rate = rateMatch ? Number(rateMatch[1]) : null;
       const buyer = /\bgawala\b/i.test(clause) ? 'Gawala' : 'Milk buyer';
       records.push({
@@ -192,9 +233,9 @@ export function localParse(
       continue;
     }
 
-    // 3. Vaccination clause: teeka/vaccine with FMD, HS, gal ghotu, LSD, lumpy
+    // 3. Vaccination clause
     const matchedVaccine = VACCINES.find((v) => v.pattern.test(clause));
-    if (matchedVaccine && /\b(?:teeka|tika|vaccine|vaccination)\b/i.test(clause)) {
+    if (matchedVaccine && /\b(?:teeka|tika|vaccine|vaccination|ٹیکہ)\b/i.test(clause)) {
       records.push({
         type: 'vaccination',
         animal_id: animal?.id ?? null,
@@ -219,14 +260,14 @@ export function localParse(
       continue;
     }
 
-    // 4. Treatment clause: injection / teeka / dawai (+ optional "(\d+) din")
-    if (/\b(?:injection|teeka|tika|dawai|medicine|antibiotic|oxytetracycline|penicillin)\b/i.test(clause)) {
-      const daysMatch = clause.match(/(\d+)\s*din\b|(\d+)\s*days?\b/i);
-      const withdrawalDays = daysMatch ? Number(daysMatch[1] || daysMatch[2]) : null;
+    // 4. Treatment clause
+    if (/\b(?:injection|teeka|tika|dawai|medicine|antibiotic|oxytetracycline|penicillin|انجکشن|ٹیکہ|دوائی)\b/i.test(clause)) {
+      const daysMatch = clause.match(/(\d+)\s*(?:din|days|دن)\b/i);
+      const withdrawalDays = daysMatch ? Number(daysMatch[1]) : null;
       let medicine = 'Injection';
       if (/oxytetracycline/i.test(clause)) medicine = 'Oxytetracycline';
       else if (/penicillin/i.test(clause)) medicine = 'Penicillin';
-      else if (/\bdawai\b|\bmedicine\b/i.test(clause)) medicine = 'Medicine';
+      else if (/\bdawai\b|\bmedicine\b|دوائی/i.test(clause)) medicine = 'Medicine';
 
       records.push({
         type: 'treatment',
@@ -276,7 +317,7 @@ export function localParse(
     // 6. Feed clause
     const matchedFeed = FEED_ITEMS.find((f) => f.pattern.test(clause));
     if (matchedFeed) {
-      const qtyMatch = clause.match(/(\d+(?:\.\d+)?)\s*(bori|bags?|mann|maund|kg)\b/i);
+      const qtyMatch = clause.match(/(\d+(?:\.\d+)?)\s*(?:bori|bags?|mann|maund|kg|بوری|من|کلو)\b/i);
       const qty = qtyMatch ? Number(qtyMatch[1]) : null;
       const unit = qtyMatch ? qtyMatch[2].toLowerCase() : null;
       const { amountPkr, assumption } = parsePrice(clause, qty, unit);
@@ -301,12 +342,12 @@ export function localParse(
       continue;
     }
 
-    // 7. Milk clause: "<number> litre/liter/ltr/L/kilo/kg" OR "<name> ne <number>" with milk/previous milk context
+    // 7. Milk clause
     const explicitMilkUnit = clause.match(
-      /(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l|kilo|kg)\b/i,
+      /(\d+(?:\.\d+)?)\s*(?:litre|liter|ltr|l|kilo|kg|لیٹر|کلو)\b/i,
     );
     const neMilkPattern = clause.match(/\bne\s+(\d+(?:\.\d+)?)\b/i);
-    const hasMilkWord = /\b(?:doodh|milk)\b/i.test(clause);
+    const hasMilkWord = /\b(?:doodh|milk|دودھ)\b/i.test(clause);
 
     if (
       (explicitMilkUnit && (animal || hasMilkWord)) ||

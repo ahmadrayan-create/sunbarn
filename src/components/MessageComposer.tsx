@@ -24,7 +24,9 @@ interface SpeechRecognitionInstance {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onspeechend: (() => void) | null;
   onerror: ((event: { error?: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -42,6 +44,17 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
+function collapseRepeats(str: string): string {
+  const words = str.trim().split(/\s+/);
+  const cleaned: string[] = [];
+  for (const w of words) {
+    if (cleaned.length === 0 || cleaned[cleaned.length - 1].toLowerCase() !== w.toLowerCase()) {
+      cleaned.push(w);
+    }
+  }
+  return cleaned.join(' ');
+}
+
 interface MessageComposerProps {
   animals: Animal[];
   prominentMic?: boolean;
@@ -49,6 +62,8 @@ interface MessageComposerProps {
 }
 
 type ComposerStage = 'compose' | 'confirm' | 'manual';
+
+const VOICE_LANG_KEY = 'sunbarn_voice_lang';
 
 export function MessageComposer({
   animals,
@@ -70,9 +85,19 @@ export function MessageComposer({
 
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<'ur-PK' | 'en-IN'>(() => {
+    try {
+      const saved = window.localStorage.getItem(VOICE_LANG_KEY);
+      return saved === 'ur-PK' ? 'ur-PK' : 'en-IN';
+    } catch {
+      return 'en-IN';
+    }
+  });
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const baseTextRef = useRef<string>('');
+  const safetyTimerRef = useRef<number | null>(null);
+  const silenceTimerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const speechSupported = Boolean(getSpeechRecognitionCtor());
@@ -80,45 +105,102 @@ export function MessageComposer({
   useEffect(() => {
     return () => {
       recognitionRef.current?.stop();
+      if (safetyTimerRef.current) window.clearTimeout(safetyTimerRef.current);
+      if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
     };
   }, []);
 
-  const startRecognition = (langCode: 'ur-PK' | 'en-US') => {
+  const handleVoiceLangToggle = (lang: 'ur-PK' | 'en-IN') => {
+    setVoiceLang(lang);
+    try {
+      window.localStorage.setItem(VOICE_LANG_KEY, lang);
+    } catch {}
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+    }
+  };
+
+  const startRecognition = () => {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) return;
 
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+    }
+
     const rec = new Ctor();
-    rec.lang = langCode;
-    rec.continuous = true;
+    rec.lang = voiceLang;
+    rec.continuous = false;
     rec.interimResults = true;
+    rec.maxAlternatives = 1;
     baseTextRef.current = text.trim();
 
     rec.onresult = (event) => {
-      const pieces: string[] = [];
-      for (let i = 0; i < event.results.length; i += 1) {
-        pieces.push(event.results[i][0].transcript);
+      let finalText = '';
+      let interimText = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        const transcript = res[0].transcript;
+        if (res.isFinal) {
+          finalText += (finalText ? ' ' : '') + transcript;
+        } else {
+          interimText = transcript;
+        }
       }
-      const spoken = pieces.join(' ').trim();
-      setText(baseTextRef.current ? `${baseTextRef.current} ${spoken}` : spoken);
+
+      const base = baseTextRef.current;
+      const combined = (finalText ? finalText : '') + (interimText ? ' ' + interimText : '');
+      const full = base ? `${base} ${combined}` : combined;
+      setText(full.trim());
+    };
+
+    rec.onspeechend = () => {
+      if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = window.setTimeout(() => {
+        try {
+          rec.stop();
+        } catch {}
+      }, 1500);
     };
 
     rec.onerror = (ev) => {
-      if (langCode === 'ur-PK' && ev.error === 'language-not-supported') {
-        rec.stop();
-        startRecognition('en-US');
-        return;
-      }
       setListening(false);
-      setMicError(t.composer.micError);
+      if (safetyTimerRef.current) window.clearTimeout(safetyTimerRef.current);
+      if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+      const err = ev.error;
+      if (err === 'not-allowed') {
+        setMicError('Microphone permission denied.');
+      } else if (err === 'no-speech') {
+        setMicError('No speech detected. Please try again.');
+      } else {
+        setMicError(t.composer.micError);
+      }
     };
 
     rec.onend = () => {
       setListening(false);
+      if (safetyTimerRef.current) window.clearTimeout(safetyTimerRef.current);
+      if (silenceTimerRef.current) window.clearTimeout(silenceTimerRef.current);
+      recognitionRef.current = null;
+
+      // Commit baseText + finalText only, with repeat collapse
+      setText((prev) => collapseRepeats(prev));
     };
 
     recognitionRef.current = rec;
     setMicError(null);
     setListening(true);
+
+    // 12s safety stop
+    safetyTimerRef.current = window.setTimeout(() => {
+      try {
+        rec.stop();
+      } catch {}
+    }, 12000);
+
     try {
       rec.start();
     } catch {
@@ -133,7 +215,7 @@ export function MessageComposer({
       setListening(false);
       return;
     }
-    startRecognition('ur-PK');
+    startRecognition();
   };
 
   const handleSend = async () => {
@@ -242,23 +324,47 @@ export function MessageComposer({
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {speechSupported && (
-                <button
-                  type="button"
-                  onClick={handleToggleMic}
-                  aria-label={listening ? t.composer.micStop : t.composer.micStart}
-                  className={`inline-flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
-                    prominentMic ? 'w-16 h-16 rounded-full' : 'w-11 h-11 rounded-[2px]'
-                  } ${
-                    listening
-                      ? 'bg-alert-red border-alert-red text-milk'
-                      : 'bg-milk-2 border-ink text-ink hover:bg-butter-sun'
-                  }`}
-                >
-                  <MicIcon className={prominentMic ? 'w-7 h-7' : 'w-5 h-5'} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleToggleMic}
+                    aria-label={listening ? t.composer.micStop : t.composer.micStart}
+                    className={`inline-flex items-center justify-center border transition-colors cursor-pointer shrink-0 ${
+                      prominentMic ? 'w-16 h-16 rounded-full' : 'w-11 h-11 rounded-[2px]'
+                    } ${
+                      listening
+                        ? 'bg-alert-red border-alert-red text-milk animate-pulse'
+                        : 'bg-milk-2 border-ink text-ink hover:bg-butter-sun'
+                    }`}
+                  >
+                    <MicIcon className={prominentMic ? 'w-7 h-7' : 'w-5 h-5'} />
+                  </button>
+
+                  <div className="inline-flex border border-hairline rounded-[2px] overflow-hidden text-xs font-mono-tabular">
+                    <button
+                      type="button"
+                      onClick={() => handleVoiceLangToggle('en-IN')}
+                      className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                        voiceLang === 'en-IN' ? 'bg-ink text-milk' : 'bg-milk text-muted hover:text-ink'
+                      }`}
+                    >
+                      Roman
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleVoiceLangToggle('ur-PK')}
+                      className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                        voiceLang === 'ur-PK' ? 'bg-ink text-milk' : 'bg-milk text-muted hover:text-ink'
+                      }`}
+                    >
+                      اردو
+                    </button>
+                  </div>
+                </div>
               )}
+
               {listening && (
                 <span className="font-mono-tabular text-xs text-alert-red font-medium">
                   {t.composer.micListening}
@@ -274,6 +380,25 @@ export function MessageComposer({
             >
               {parsing ? t.composer.reading : t.composer.send}
             </button>
+          </div>
+
+          {/* Example Messages Chips */}
+          <div className="pt-2 border-t border-hairline space-y-2">
+            <p className="font-mono-tabular text-xs text-muted">
+              {t.composer.examplesLabel}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {t.composer.examples.map((example, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setText(example)}
+                  className="text-left px-3 py-1.5 border border-hairline bg-milk hover:border-ink rounded-[2px] font-mono-tabular text-xs text-ink cursor-pointer transition-colors max-w-full truncate"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

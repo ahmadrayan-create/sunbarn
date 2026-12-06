@@ -669,6 +669,8 @@ export interface Translations {
     backToMessageBtn: string;
     sourceGemini: string;
     sourceDevice: string;
+    examplesLabel: string;
+    examples: string[];
     types: {
       milk: string;
       health: string;
@@ -1358,6 +1360,13 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       backToMessageBtn: 'Back to message',
       sourceGemini: 'Read by Gemini',
       sourceDevice: 'Read on this phone',
+      examplesLabel: 'Try an example',
+      examples: [
+        'Aaj subah Rani ne 9 litre doodh diya, Badal ne 6. Rani ko bukhar lag raha hai.',
+        'Rani ko injection lagaya, 3 din doodh nahi bechna.',
+        'Wanda 2 bori aya 4200 ka, chara 10 mann.',
+        'Haji Rafiq ko 180 litre doodh diya 205 rupay litre.',
+      ],
       types: {
         milk: 'Milk',
         health: 'Health',
@@ -2045,6 +2054,13 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       backToMessageBtn: 'تحریر پر واپس',
       sourceGemini: 'Read by Gemini',
       sourceDevice: 'Read on this phone',
+      examplesLabel: 'مثال آزمائیں',
+      examples: [
+        'Aaj subah Rani ne 9 litre doodh diya, Badal ne 6. Rani ko bukhar lag raha hai.',
+        'Rani ko injection lagaya, 3 din doodh nahi bechna.',
+        'Wanda 2 bori aya 4200 ka, chara 10 mann.',
+        'Haji Rafiq ko 180 litre doodh diya 205 rupay litre.',
+      ],
       types: {
         milk: 'دودھ',
         health: 'صحت',

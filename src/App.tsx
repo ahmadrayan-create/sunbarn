@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { MunshiPage } from './pages/MunshiPage';
 import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignupPage } from './pages/SignupPage';
 import { SunPage } from './pages/SunPage';
@@ -66,7 +67,7 @@ export default function App() {
                   <Route path="settings" element={<SettingsPage />} />
                   <Route path="billing" element={<BillingPage />} />
                 </Route>
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </BrowserRouter>
