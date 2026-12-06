@@ -5,12 +5,16 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { LanguageProvider } from './context/LanguageContext';
 import { AnimalDetailPage } from './pages/AnimalDetailPage';
 import { BillingPage } from './pages/BillingPage';
+import { HealthPage } from './pages/HealthPage';
+import { HerdPage } from './pages/HerdPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { MoneyPage } from './pages/MoneyPage';
 import { MunshiPage } from './pages/MunshiPage';
 import { OwnerDashboardPage } from './pages/OwnerDashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignupPage } from './pages/SignupPage';
+import { SunPage } from './pages/SunPage';
 
 export default function App() {
   return (
@@ -33,6 +37,10 @@ export default function App() {
               }
             >
               <Route index element={<OwnerDashboardPage />} />
+              <Route path="herd" element={<HerdPage />} />
+              <Route path="money" element={<MoneyPage />} />
+              <Route path="sun" element={<SunPage />} />
+              <Route path="health" element={<HealthPage />} />
               <Route path="animals/:id" element={<AnimalDetailPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="billing" element={<BillingPage />} />

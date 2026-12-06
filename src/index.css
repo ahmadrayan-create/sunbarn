@@ -148,3 +148,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #1F2A24 !important;
+  }
+  .no-print,
+  .paper-grain-overlay {
+    display: none !important;
+  }
+  .print-statement {
+    display: block !important;
+    border: 1px solid #D6CFC0 !important;
+    padding: 20px !important;
+    background: #ffffff !important;
+  }
+}
+

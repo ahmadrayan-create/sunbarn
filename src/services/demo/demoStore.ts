@@ -314,6 +314,7 @@ export async function upsertAnimal(input: {
   kind: 'cow' | 'buffalo';
   status: 'milking' | 'dry' | 'sick';
   milk_hold_until?: string | null;
+  meta?: Animal['meta'] | null;
 }): Promise<Animal> {
   const state = readState();
   if (input.id) {
@@ -327,6 +328,7 @@ export async function upsertAnimal(input: {
         kind: input.kind,
         status: input.status,
         milk_hold_until: input.milk_hold_until || null,
+        meta: input.meta !== undefined ? input.meta : state.animals[idx].meta,
       };
       writeState(state);
       broadcastEvent({
@@ -349,7 +351,11 @@ export async function upsertAnimal(input: {
     kind: input.kind,
     status: input.status,
     milk_hold_until: input.milk_hold_until || null,
-    meta: { stage: input.status === 'dry' ? 'dry' : 'milking', lactation: 1 },
+    meta:
+      input.meta ?? {
+        stage: input.status === 'dry' ? 'dry' : 'milking',
+        lactation: 1,
+      },
   };
   state.animals.push(created);
   writeState(state);

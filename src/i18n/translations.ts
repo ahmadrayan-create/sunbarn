@@ -162,15 +162,36 @@ export interface Translations {
   app: {
     tabs: {
       today: string;
-      alerts: string;
       herd: string;
+      money: string;
       sun: string;
+      health: string;
       settings: string;
+      alerts: string;
     };
     metrics: {
       litresToday: string;
       sellableRevenue: string;
       openAlerts: string;
+      solarSavedMonth: string;
+    };
+    ai: {
+      sourceGemini: string;
+      sourceDevice: string;
+      adviceBtn: string;
+      reviewBtn: string;
+      buyerAdviceBtn: string;
+      solarExplainBtn: string;
+      sendToMunshi: string;
+      refresh: string;
+      loading: string;
+    };
+    todaySun: {
+      title: string;
+      nextOutagePrefix: string;
+      noOutageLeft: string;
+      openCommandCenter: string;
+      solarNowLabel: string;
     };
     leak: {
       bannerPrefix: string;
@@ -186,7 +207,10 @@ export interface Translations {
       perWeek: string;
       perMonth: string;
       solarLineTitle: string;
+      dieselLineTitle: string;
+      middlemanLineTitle: string;
       openSunTab: string;
+      openMoneyTab: string;
       avgLitres: string;
       feedCost: string;
       noLosingAnimals: string;
@@ -210,6 +234,22 @@ export interface Translations {
       heading: string;
       sortLoss: string;
       sortName: string;
+      searchPlaceholder: string;
+      addAnimalToggle: string;
+      addAnimalHeading: string;
+      lactationLabel: string;
+      lastCalvingLabel: string;
+      addSaveBtn: string;
+      filters: {
+        all: string;
+        milking: string;
+        pregnant: string;
+        inseminated: string;
+        dry: string;
+        sick: string;
+        hold: string;
+        losing: string;
+      };
       cols: {
         tag: string;
         animal: string;
@@ -228,8 +268,15 @@ export interface Translations {
         dry: string;
         sick: string;
       };
+      stages: {
+        milking: string;
+        pregnant: string;
+        inseminated: string;
+        dry: string;
+      };
       holdUntil: string;
       empty: string;
+      emptyFiltered: string;
       viewAll: string;
       snapshotHeading: string;
       animalsUnit: string;
@@ -253,6 +300,25 @@ export interface Translations {
       timelineHeading: string;
       noRecords: string;
       notFound: string;
+      milkChartTitle: string;
+      morningLegend: string;
+      eveningLegend: string;
+      breedingTitle: string;
+      stageLabel: string;
+      lactationLabel: string;
+      lastCalvingLabel: string;
+      heatExpectedLabel: string;
+      pregCheckDueLabel: string;
+      dueDateLabel: string;
+      dryOffDateLabel: string;
+      inDaysPrefix: string;
+      daysAgoSuffix: string;
+      todayWord: string;
+      logHeatBtn: string;
+      logInsemBtn: string;
+      confirmPregBtn: string;
+      logCalvingBtn: string;
+      breedingSaved: string;
     };
     settings: {
       heading: string;
@@ -346,12 +412,28 @@ export interface Translations {
       lockedTitle: string;
       lockedBody: string;
       upgradeBtn: string;
+      weatherLabel: string;
+      weathers: {
+        sunny: string;
+        hazy: string;
+        cloudy: string;
+      };
+      batteryLabel: string;
+      batteryRunsOut: string;
+      batteryLasts: string;
+      batteryPeak: string;
+      editControlsToggle: string;
+      hideControlsToggle: string;
+      sendPlanBtn: string;
       metrics: {
+        solarTodayKwh: string;
         gridUnitsDay: string;
         rsSavedDay: string;
         rsSavedMonth: string;
         litresProtected: string;
         costPerLitre: string;
+        dieselAvoidedMonth: string;
+        genHoursAvoided: string;
         unitsSuffix: string;
       };
       kinds: {
@@ -362,6 +444,90 @@ export interface Translations {
         fans: string;
         other: string;
       };
+    };
+    money: {
+      heading: string;
+      subheading: string;
+      milkSheetTitle: string;
+      milkSheetHint: string;
+      yesterdayLabel: string;
+      totalLabel: string;
+      tapToLog: string;
+      buyersTitle: string;
+      colBuyer: string;
+      colLitresWeek: string;
+      colRate: string;
+      colBilled: string;
+      colPaid: string;
+      colOwed: string;
+      recordSaleBtn: string;
+      recordPaymentBtn: string;
+      editBuyersBtn: string;
+      saveBuyersBtn: string;
+      saleLitresLabel: string;
+      saleRateLabel: string;
+      buyerSelectLabel: string;
+      paymentAmountLabel: string;
+      buyerTermsLabel: string;
+      saleSaved: string;
+      paymentSaved: string;
+      buyersSaved: string;
+      middlemanTitle: string;
+      middlemanLeftPrefix: string;
+      middlemanLeftSuffix: string;
+      middlemanBestNote: string;
+      pnlTitle: string;
+      pnlRevenue: string;
+      pnlFeed: string;
+      pnlExpenses: string;
+      pnlGridEnergy: string;
+      pnlNetProfit: string;
+      pnlCostPerLitre: string;
+      pnlProfitPerAnimalDay: string;
+      creditTitle: string;
+      creditSubtitle: string;
+      creditBase: string;
+      creditFactors: {
+        consistency: string;
+        profitMargin: string;
+        vaccination: string;
+        paymentRegularity: string;
+      };
+      downloadStatementBtn: string;
+      statementTitle: string;
+    };
+    health: {
+      heading: string;
+      subheading: string;
+      vaccinesTitle: string;
+      lastGivenLabel: string;
+      nextDueLabel: string;
+      notLoggedYet: string;
+      markDoneBtn: string;
+      markingDone: string;
+      vaccineMarked: string;
+      statusOverdue: string;
+      statusDueSoon: string;
+      statusOk: string;
+      overdueBy: string;
+      dueIn: string;
+      holdsTitle: string;
+      noHolds: string;
+      clearHoldBtn: string;
+      breedingCalTitle: string;
+      noBreedingEvents: string;
+      calKinds: {
+        heat: string;
+        pregnancy_check: string;
+        dry_off: string;
+        calving: string;
+      };
+      diseaseWatchTitle: string;
+      pickAnimalLabel: string;
+      reportLumpy: string;
+      reportMastitis: string;
+      reportFever: string;
+      diseaseReported: string;
     };
     brief: {
       timeMarker: string;
@@ -622,24 +788,45 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
     },
     app: {
       tabs: {
-        today: 'Today',
-        alerts: 'Alerts',
-        herd: 'Herd',
-        sun: 'Sun',
+        today: '05:00 Today',
+        herd: '06:00 Herd',
+        money: '10:00 Milk & Money',
+        sun: '12:00 Sun',
+        health: '17:00 Health',
         settings: 'Settings',
+        alerts: 'Alerts',
       },
       metrics: {
         litresToday: 'Litres today',
         sellableRevenue: 'Sellable revenue today',
         openAlerts: 'Open alerts',
+        solarSavedMonth: 'Sun saves / month',
+      },
+      ai: {
+        sourceGemini: 'Gemini',
+        sourceDevice: 'On-device',
+        adviceBtn: 'AI advice',
+        reviewBtn: 'AI review',
+        buyerAdviceBtn: 'AI buyer advice',
+        solarExplainBtn: 'Explain this plan',
+        sendToMunshi: 'Send to munshi on WhatsApp',
+        refresh: 'Refresh',
+        loading: 'Thinking…',
+      },
+      todaySun: {
+        title: '12:00 · Today under the sun',
+        nextOutagePrefix: 'Next load-shedding',
+        noOutageLeft: 'No load-shedding windows scheduled',
+        openCommandCenter: 'Open Solar Command Center',
+        solarNowLabel: 'solar now',
       },
       leak: {
         bannerPrefix: 'This week SunBarn found',
         bannerSuffix: 'leaking',
         electricityJoin: '… and',
-        electricitySuffix: 'of electricity the sun could pay for',
+        electricitySuffix: 'a month in avoidable grid + diesel cost',
         electricityOnlyPrefix: 'This week SunBarn found',
-        electricityOnlySuffix: 'of monthly electricity the sun could pay for.',
+        electricityOnlySuffix: 'a month in avoidable grid + diesel cost.',
         noneFound: 'This week no animals are losing money against daily feed cost.',
         viewBreakdown: 'View losing animals',
         hideBreakdown: 'Hide breakdown',
@@ -647,7 +834,10 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         perWeek: '/week',
         perMonth: '/month',
         solarLineTitle: 'Avoidable grid electricity (Solar Day)',
+        dieselLineTitle: 'Avoidable generator diesel',
+        middlemanLineTitle: 'Middleman rate gap (milk buyers)',
         openSunTab: 'Open Solar Day',
+        openMoneyTab: 'Open Milk & Money',
         avgLitres: '7d avg',
         feedCost: 'Feed share',
         noLosingAnimals: 'Every milking animal is currently covering feed costs.',
@@ -672,6 +862,22 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         heading: 'Herd register',
         sortLoss: 'Losing money first',
         sortName: 'By name',
+        searchPlaceholder: 'Search name or tag…',
+        addAnimalToggle: 'Add animal',
+        addAnimalHeading: 'Add new animal to herd',
+        lactationLabel: 'Lactation #',
+        lastCalvingLabel: 'Last calving',
+        addSaveBtn: 'Save animal',
+        filters: {
+          all: 'All',
+          milking: 'Milking',
+          pregnant: 'Pregnant',
+          inseminated: 'Inseminated',
+          dry: 'Dry',
+          sick: 'Sick',
+          hold: 'Milk on hold',
+          losing: 'Losing money',
+        },
         cols: {
           tag: 'Tag',
           animal: 'Animal',
@@ -690,9 +896,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           dry: 'Dry',
           sick: 'Sick',
         },
+        stages: {
+          milking: 'Milking',
+          pregnant: 'Pregnant',
+          inseminated: 'Inseminated',
+          dry: 'Dry',
+        },
         holdUntil: 'Milk on hold until',
         empty:
-          'No animals in this herd register yet. Add your first cow or buffalo in Settings to track daily profit per animal.',
+          'No animals in this herd register yet. Add your first cow or buffalo above to track daily profit per animal.',
+        emptyFiltered: 'No animals match that filter or search.',
         viewAll: 'Open full herd register',
         snapshotHeading: 'Herd snapshot',
         animalsUnit: 'animals',
@@ -713,10 +926,29 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         saveChanges: 'Save status',
         saving: 'Saving…',
         saved: 'Saved to register.',
-        timelineHeading: 'Recent 8-day ledger',
+        timelineHeading: 'Health, breeding & milk ledger',
         noRecords:
-          'No records logged for this animal in the last 8 days. Log a milking or treatment entry from Today or the munshi register.',
+          'No records logged for this animal yet. Log a milking or treatment entry from Today or the munshi register.',
         notFound: 'Animal not found in this farm register.',
+        milkChartTitle: '14-day morning vs evening milk (L)',
+        morningLegend: 'Morning',
+        eveningLegend: 'Evening',
+        breedingTitle: 'Breeding & calving cycle',
+        stageLabel: 'Breeding stage',
+        lactationLabel: 'Lactation',
+        lastCalvingLabel: 'Last calving',
+        heatExpectedLabel: 'Next heat expected',
+        pregCheckDueLabel: 'Pregnancy check due',
+        dueDateLabel: 'Calving due date',
+        dryOffDateLabel: 'Dry-off target',
+        inDaysPrefix: 'in',
+        daysAgoSuffix: 'd ago',
+        todayWord: 'today',
+        logHeatBtn: 'Log heat',
+        logInsemBtn: 'Log insemination',
+        confirmPregBtn: 'Confirm pregnancy',
+        logCalvingBtn: 'Log calving',
+        breedingSaved: 'Breeding record saved.',
       },
       settings: {
         heading: 'Farm & herd settings',
@@ -804,19 +1036,35 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         atRisk: 'at risk',
         protectedTag: 'protected',
         precoolName: 'Chiller pre-cool',
-        noLoads: 'Add your shed chiller, tube-well pump, or chaff cutter in Settings to simulate the solar day.',
+        noLoads: 'Add your shed chiller, tube-well pump, or chaff cutter below to simulate the solar day.',
         beforeLabel: 'Before',
         afterLabel: 'After',
         peakLabel: 'peak',
         lockedTitle: 'Solar Farm Day is part of the Farm plan',
         lockedBody: 'Upgrade from Free (up to 10 animals) to Farm (Rs 4,999/month) to schedule pumps and chillers around solar peak and load-shedding.',
         upgradeBtn: 'Upgrade to Farm',
+        weatherLabel: 'Sky condition',
+        weathers: {
+          sunny: 'Sunny (×1.0)',
+          hazy: 'Hazy / smog (×0.7)',
+          cloudy: 'Cloudy / monsoon (×0.4)',
+        },
+        batteryLabel: 'Battery reserve',
+        batteryRunsOut: 'Runs out at',
+        batteryLasts: 'Covers evening outage',
+        batteryPeak: 'Peak stored',
+        editControlsToggle: 'Edit outages & machines',
+        hideControlsToggle: 'Hide editors',
+        sendPlanBtn: 'Send plan to munshi',
         metrics: {
-          gridUnitsDay: 'Grid units / day',
+          solarTodayKwh: 'Solar energy today',
+          gridUnitsDay: 'Grid units avoided / day',
           rsSavedDay: 'Rs saved / day',
           rsSavedMonth: 'Rs saved / month',
           litresProtected: 'Litres protected',
           costPerLitre: 'Energy cost / litre',
+          dieselAvoidedMonth: 'Diesel avoided / month',
+          genHoursAvoided: 'Generator hours avoided',
           unitsSuffix: 'kWh',
         },
         kinds: {
@@ -827,6 +1075,90 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           fans: 'Fans',
           other: 'Other',
         },
+      },
+      money: {
+        heading: 'Milk & money ledger',
+        subheading: 'Daily parlour sheet, buyer balances, middleman gap, monthly profit, and bank-ready farm credit score.',
+        milkSheetTitle: "Today's milk sheet",
+        milkSheetHint: 'Tap any cell to log or add morning/evening litres. Updates Today immediately.',
+        yesterdayLabel: 'Yesterday',
+        totalLabel: 'Total',
+        tapToLog: 'Tap',
+        buyersTitle: 'Buyers ledger',
+        colBuyer: 'Buyer',
+        colLitresWeek: 'Litres (7d)',
+        colRate: 'Rate',
+        colBilled: 'Billed',
+        colPaid: 'Paid',
+        colOwed: 'Owed',
+        recordSaleBtn: 'Record sale',
+        recordPaymentBtn: 'Record payment',
+        editBuyersBtn: 'Edit buyers',
+        saveBuyersBtn: 'Save buyers',
+        saleLitresLabel: 'Litres sold',
+        saleRateLabel: 'Rate (Rs / L)',
+        buyerSelectLabel: 'Buyer',
+        paymentAmountLabel: 'Amount received (Rs)',
+        buyerTermsLabel: 'Terms',
+        saleSaved: 'Milk sale logged to buyer ledger.',
+        paymentSaved: 'Payment recorded.',
+        buyersSaved: 'Buyer rates updated.',
+        middlemanTitle: 'Middleman rate gap',
+        middlemanLeftPrefix: 'a month left on the table vs',
+        middlemanLeftSuffix: 'rate',
+        middlemanBestNote: 'Already selling to your highest-rate buyer.',
+        pnlTitle: "This month's profit & loss",
+        pnlRevenue: 'Milk revenue',
+        pnlFeed: 'Feed & fodder',
+        pnlExpenses: 'Vet & other expenses',
+        pnlGridEnergy: 'Grid electricity (solar plan)',
+        pnlNetProfit: 'Net profit',
+        pnlCostPerLitre: 'Cost per litre',
+        pnlProfitPerAnimalDay: 'Profit / animal / day',
+        creditTitle: 'Farm Credit Score (living collateral)',
+        creditSubtitle: 'Scored 300–900 from real daily registers, herd margin, vaccination compliance, and buyer settlements.',
+        creditBase: 'Base farm profile',
+        creditFactors: {
+          consistency: 'Record consistency (14 days)',
+          profitMargin: 'Operating profit margin',
+          vaccination: 'Vaccination compliance',
+          paymentRegularity: 'Buyer payment regularity',
+        },
+        downloadStatementBtn: 'Download farm statement',
+        statementTitle: 'SunBarn Verified Farm Statement',
+      },
+      health: {
+        heading: 'Herd health & breeding',
+        subheading: 'Vaccination due dates, antibiotic milk holds, 30-day breeding calendar, and disease watch.',
+        vaccinesTitle: 'Vaccination schedule',
+        lastGivenLabel: 'Last given',
+        nextDueLabel: 'Next due',
+        notLoggedYet: 'Not logged yet',
+        markDoneBtn: 'Mark done today',
+        markingDone: 'Saving…',
+        vaccineMarked: 'Vaccination marked complete today.',
+        statusOverdue: 'Overdue',
+        statusDueSoon: 'Due soon',
+        statusOk: 'OK',
+        overdueBy: 'overdue',
+        dueIn: 'in',
+        holdsTitle: 'Treatments & milk holds',
+        noHolds: 'No animals are currently on antibiotic milk withdrawal hold.',
+        clearHoldBtn: 'Clear hold',
+        breedingCalTitle: 'Next 30 days · Breeding calendar',
+        noBreedingEvents: 'No heat, pregnancy check, dry-off, or calving events due in the next 30 days.',
+        calKinds: {
+          heat: 'Expected heat',
+          pregnancy_check: 'Pregnancy check',
+          dry_off: 'Dry-off due',
+          calving: 'Calving due',
+        },
+        diseaseWatchTitle: 'Quick disease watch',
+        pickAnimalLabel: 'Select animal',
+        reportLumpy: 'Report lumpy skin',
+        reportMastitis: 'Report mastitis',
+        reportFever: 'Report fever',
+        diseaseReported: 'Health event logged and alert raised.',
       },
       brief: {
         timeMarker: '21:00',
@@ -1085,24 +1417,45 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
     },
     app: {
       tabs: {
-        today: 'آج',
-        alerts: 'الرٹس',
-        herd: 'ریوڑ',
-        sun: 'دھوپ',
+        today: '05:00 آج',
+        herd: '06:00 ریوڑ',
+        money: '10:00 دودھ و حساب',
+        sun: '12:00 دھوپ',
+        health: '17:00 صحت',
         settings: 'ترتیبات',
+        alerts: 'الرٹس',
       },
       metrics: {
         litresToday: 'آج کا دودھ',
         sellableRevenue: 'آج کی قابلِ فروخت آمدن',
         openAlerts: 'کھلے الرٹس',
+        solarSavedMonth: 'ماہانہ سولر بچت',
+      },
+      ai: {
+        sourceGemini: 'Gemini',
+        sourceDevice: 'On-device',
+        adviceBtn: 'AI مشورہ',
+        reviewBtn: 'AI جائزہ',
+        buyerAdviceBtn: 'خریدار مشورہ',
+        solarExplainBtn: 'پلان کی وضاحت',
+        sendToMunshi: 'منشی کو واٹس ایپ بھیجیں',
+        refresh: 'تازہ کریں',
+        loading: 'تیار ہو رہا ہے…',
+      },
+      todaySun: {
+        title: '12:00 · دھوپ کے نیچے آج کا دن',
+        nextOutagePrefix: 'اگلی لوڈشیڈنگ',
+        noOutageLeft: 'آج کوئی لوڈشیڈنگ درج نہیں',
+        openCommandCenter: 'سولر کمانڈ سینٹر کھولیں',
+        solarNowLabel: 'اس وقت سولر',
       },
       leak: {
         bannerPrefix: 'اس ہفتے سن بارن نے',
         bannerSuffix: 'کا نقصان پکڑا',
-        electricityJoin: '… اور',
-        electricitySuffix: 'بجلی کے جو سولر ادا کر سکتا ہے',
+        electricityJoin: '… اور ماہانہ',
+        electricitySuffix: 'گرڈ بجلی و ڈیزل کے جو بچ سکتے ہیں',
         electricityOnlyPrefix: 'اس ہفتے سن بارن نے ماہانہ',
-        electricityOnlySuffix: 'کی بجلی بچت پکڑی جو دھوپ ادا کر سکتی ہے۔',
+        electricityOnlySuffix: 'کی بجلی اور ڈیزل بچت پکڑی جو دھوپ ادا کر سکتی ہے۔',
         noneFound: 'اس ہفتے کوئی جانور روزانہ چارے سے کم کمائی نہیں کر رہا۔',
         viewBreakdown: 'خسارے والے جانور دیکھیں',
         hideBreakdown: 'تفصیل بند کریں',
@@ -1110,7 +1463,10 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         perWeek: '/ہفتہ',
         perMonth: '/ماہ',
         solarLineTitle: 'قابلِ بچت گرڈ بجلی (سولر دن)',
+        dieselLineTitle: 'قابلِ بچت جنریٹر ڈیزل',
+        middlemanLineTitle: 'مڈل مین ریٹ کا فرق',
         openSunTab: 'سولر دن کھولیں',
+        openMoneyTab: 'دودھ و حساب کھولیں',
         avgLitres: '7 دن اوسط',
         feedCost: 'چارہ حصہ',
         noLosingAnimals: 'اس وقت ہر دودھ والا جانور اپنا چارہ نکال رہا ہے۔',
@@ -1135,6 +1491,22 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         heading: 'ریوڑ رجسٹر',
         sortLoss: 'خسارے والے پہلے',
         sortName: 'نام کے مطابق',
+        searchPlaceholder: 'نام یا ٹیگ تلاش کریں…',
+        addAnimalToggle: 'جانور شامل کریں',
+        addAnimalHeading: 'ریوڑ میں نیا جانور شامل کریں',
+        lactationLabel: 'بیانت',
+        lastCalvingLabel: 'آخری بیاہٹ',
+        addSaveBtn: 'جانور محفوظ کریں',
+        filters: {
+          all: 'سب',
+          milking: 'دودھ والی',
+          pregnant: 'حاملہ',
+          inseminated: 'ٹیکہ لگی',
+          dry: 'خشک',
+          sick: 'بیمار',
+          hold: 'دودھ روک',
+          losing: 'خسارے میں',
+        },
         cols: {
           tag: 'ٹیگ',
           animal: 'جانور',
@@ -1153,9 +1525,16 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           dry: 'خشک',
           sick: 'بیمار',
         },
+        stages: {
+          milking: 'دودھ والی',
+          pregnant: 'حاملہ',
+          inseminated: 'ٹیکہ لگی',
+          dry: 'خشک',
+        },
         holdUntil: 'دودھ روک تا',
         empty:
-          'ابھی اس ریوڑ میں کوئی جانور درج نہیں ہے۔ فی جانور منافع دیکھنے کے لیے ترتیبات میں پہلا جانور شامل کریں۔',
+          'ابھی اس ریوڑ میں کوئی جانور درج نہیں ہے۔ فی جانور منافع دیکھنے کے لیے اوپر پہلا جانور شامل کریں۔',
+        emptyFiltered: 'اس فلٹر کے مطابق کوئی جانور نہیں ملا۔',
         viewAll: 'مکمل ریوڑ رجسٹر کھولیں',
         snapshotHeading: 'ریوڑ کا خلاصہ',
         animalsUnit: 'جانور',
@@ -1176,10 +1555,29 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         saveChanges: 'حالت محفوظ کریں',
         saving: 'محفوظ ہو رہا ہے…',
         saved: 'رجسٹر میں محفوظ ہو گیا۔',
-        timelineHeading: 'گزشتہ 8 دن کا کھاتہ',
+        timelineHeading: 'صحت، نسل اور دودھ کا کھاتہ',
         noRecords:
-          'گزشتہ 8 دنوں میں اس جانور کا کوئی ریکارڈ نہیں ملا۔ آج کے صفحے یا منشی رجسٹر سے دودھ یا علاج درج کریں۔',
+          'اس جانور کا ابھی کوئی ریکارڈ نہیں ملا۔ آج کے صفحے یا منشی رجسٹر سے دودھ یا علاج درج کریں۔',
         notFound: 'یہ جانور اس فارم رجسٹر میں موجود نہیں ہے۔',
+        milkChartTitle: '14 دن صبح بمقابلہ شام دودھ (لیٹر)',
+        morningLegend: 'صبح',
+        eveningLegend: 'شام',
+        breedingTitle: 'نسل اور بیاہٹ کا چکر',
+        stageLabel: 'مرحلہ',
+        lactationLabel: 'بیانت',
+        lastCalvingLabel: 'آخری بیاہٹ',
+        heatExpectedLabel: 'اگلی متوقع ہیٹ',
+        pregCheckDueLabel: 'حمل کا معائنہ',
+        dueDateLabel: 'بیاہٹ کی متوقع تاریخ',
+        dryOffDateLabel: 'خشک کرنے کی تاریخ',
+        inDaysPrefix: 'بعد',
+        daysAgoSuffix: 'دن پہلے',
+        todayWord: 'آج',
+        logHeatBtn: 'ہیٹ درج کریں',
+        logInsemBtn: 'ٹیکہ درج کریں',
+        confirmPregBtn: 'حمل کی تصدیق',
+        logCalvingBtn: 'بیاہٹ درج کریں',
+        breedingSaved: 'نسل کا ریکارڈ محفوظ ہو گیا۔',
       },
       settings: {
         heading: 'فارم اور ریوڑ کی ترتیبات',
@@ -1267,19 +1665,35 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         atRisk: 'بجلی بند',
         protectedTag: 'محفوظ',
         precoolName: 'چلر پری کول',
-        noLoads: 'سولر دن دیکھنے کے لیے ترتیبات میں چلر، ٹیوب ویل یا ٹوکہ مشین شامل کریں۔',
+        noLoads: 'سولر دن دیکھنے کے لیے نیچے چلر، ٹیوب ویل یا ٹوکہ مشین شامل کریں۔',
         beforeLabel: 'پہلے',
         afterLabel: 'بعد میں',
         peakLabel: 'زیادہ سے زیادہ',
         lockedTitle: 'سولر فارم ڈے فارم پلان میں شامل ہے',
         lockedBody: 'پمپ اور چلر کو سولر دھوپ اور لوڈشیڈنگ کے مطابق چلانے کے لیے مفت پلان سے فارم پلان (Rs 4,999 / ماہ) پر جائیں۔',
         upgradeBtn: 'فارم پلان پر جائیں',
+        weatherLabel: 'موسم کی حالت',
+        weathers: {
+          sunny: 'تیز دھوپ (×1.0)',
+          hazy: 'دھند / سموگ (×0.7)',
+          cloudy: 'بادل / برسات (×0.4)',
+        },
+        batteryLabel: 'بیٹری بیک اپ',
+        batteryRunsOut: 'ختم ہونے کا وقت:',
+        batteryLasts: 'لوڈشیڈنگ مکمل سنبھالتی ہے',
+        batteryPeak: 'زیادہ سے زیادہ چارج',
+        editControlsToggle: 'لوڈشیڈنگ و مشینیں بدلیں',
+        hideControlsToggle: 'ترمیم بند کریں',
+        sendPlanBtn: 'منشی کو شیڈول بھیجیں',
         metrics: {
-          gridUnitsDay: 'گرڈ یونٹ / دن',
+          solarTodayKwh: 'آج کی سولر بجلی',
+          gridUnitsDay: 'گرڈ بچت / دن',
           rsSavedDay: 'روزانہ بچت',
           rsSavedMonth: 'ماہانہ بچت',
           litresProtected: 'محفوظ دودھ',
           costPerLitre: 'بجلی خرچ / لیٹر',
+          dieselAvoidedMonth: 'ماہانہ ڈیزل بچت',
+          genHoursAvoided: 'جنریٹر گھنٹے بچت',
           unitsSuffix: 'kWh',
         },
         kinds: {
@@ -1290,6 +1704,90 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           fans: 'پنکھے',
           other: 'دیگر',
         },
+      },
+      money: {
+        heading: 'دودھ اور پیسے کا کھاتہ',
+        subheading: 'روزانہ دوہائی شیٹ، گاہک بقایا، مڈل مین فرق، ماہانہ منافع اور فارم کریڈٹ سکور۔',
+        milkSheetTitle: 'آج کی دوہائی شیٹ',
+        milkSheetHint: 'لیٹر درج کرنے کے لیے کسی بھی خانے پر دبائیں۔ آج کا کل دودھ فوراً اپڈیٹ ہوگا۔',
+        yesterdayLabel: 'کل',
+        totalLabel: 'کل',
+        tapToLog: 'درج کریں',
+        buyersTitle: 'دودھ خریدار کھاتہ',
+        colBuyer: 'خریدار',
+        colLitresWeek: 'لیٹر (7 دن)',
+        colRate: 'ریٹ',
+        colBilled: 'کل بل',
+        colPaid: 'وصول',
+        colOwed: 'بقایا',
+        recordSaleBtn: 'فروخت درج کریں',
+        recordPaymentBtn: 'وصولی درج کریں',
+        editBuyersBtn: 'خریدار بدلیں',
+        saveBuyersBtn: 'خریدار محفوظ کریں',
+        saleLitresLabel: 'فروخت لیٹر',
+        saleRateLabel: 'ریٹ (روپے / لیٹر)',
+        buyerSelectLabel: 'خریدار',
+        paymentAmountLabel: 'موصول رقم (روپے)',
+        buyerTermsLabel: 'شرائط',
+        saleSaved: 'دودھ کی فروخت کھاتے میں درج ہو گئی۔',
+        paymentSaved: 'وصولی محفوظ ہو گئی۔',
+        buyersSaved: 'خریداروں کے ریٹ اپڈیٹ ہو گئے۔',
+        middlemanTitle: 'مڈل مین ریٹ کا فرق',
+        middlemanLeftPrefix: 'ماہانہ کم مل رہے ہیں بمقابلہ',
+        middlemanLeftSuffix: 'کا ریٹ',
+        middlemanBestNote: 'آپ پہلے ہی سب سے بہتر ریٹ پر دودھ بیچ رہے ہیں۔',
+        pnlTitle: 'اس ماہ کا نفع و نقصان',
+        pnlRevenue: 'دودھ کی آمدن',
+        pnlFeed: 'ونڈا و چارہ',
+        pnlExpenses: 'ڈاکٹر و دیگر اخراجات',
+        pnlGridEnergy: 'گرڈ بجلی (سولر پلان)',
+        pnlNetProfit: 'خالص منافع',
+        pnlCostPerLitre: 'فی لیٹر لاگت',
+        pnlProfitPerAnimalDay: 'منافع / جانور / دن',
+        creditTitle: 'فارم کریڈٹ سکور (زندہ ضمانت)',
+        creditSubtitle: 'روزانہ اندراجات، منافع، ٹیکہ کاری اور گاہکوں سے وصولی کی بنیاد پر 300–900 سکور۔',
+        creditBase: 'بنیادی فارم ریکارڈ',
+        creditFactors: {
+          consistency: 'روزانہ ریکارڈ کی پابندی (14 دن)',
+          profitMargin: 'فارم منافع کا تناسب',
+          vaccination: 'ٹیکہ کاری کی بروقت تکمیل',
+          paymentRegularity: 'خریداروں سے بروقت وصولی',
+        },
+        downloadStatementBtn: 'فارم اسٹیٹمنٹ ڈاؤن لوڈ کریں',
+        statementTitle: 'سن بارن تصدیق شدہ فارم اسٹیٹمنٹ',
+      },
+      health: {
+        heading: 'ریوڑ کی صحت اور نسل',
+        subheading: 'ٹیکہ کاری شیڈول، دودھ روک والے جانور، 30 دن کا نسل کیلنڈر اور بیماری کی اطلاع۔',
+        vaccinesTitle: 'ٹیکہ کاری شیڈول',
+        lastGivenLabel: 'آخری بار لگا',
+        nextDueLabel: 'اگلا وقت',
+        notLoggedYet: 'ابھی درج نہیں',
+        markDoneBtn: 'آج مکمل نشان لگائیں',
+        markingDone: 'محفوظ ہو رہا ہے…',
+        vaccineMarked: 'آج کا ٹیکہ ریکارڈ ہو گیا۔',
+        statusOverdue: 'مدت گزر گئی',
+        statusDueSoon: 'جلد وقت ہے',
+        statusOk: 'ٹھیک ہے',
+        overdueBy: 'تاخیر',
+        dueIn: 'باقی',
+        holdsTitle: 'علاج اور دودھ روک',
+        noHolds: 'اس وقت کسی جانور کا دودھ اینٹی بائیوٹک روک پر نہیں ہے۔',
+        clearHoldBtn: 'روک ختم کریں',
+        breedingCalTitle: 'اگلے 30 دن · نسل کیلنڈر',
+        noBreedingEvents: 'اگلے 30 دنوں میں کوئی ہیٹ، حمل چیک یا بیاہٹ متوقع نہیں۔',
+        calKinds: {
+          heat: 'متوقع ہیٹ',
+          pregnancy_check: 'حمل کا معائنہ',
+          dry_off: 'خشک کرنے کا وقت',
+          calving: 'بیاہٹ متوقع',
+        },
+        diseaseWatchTitle: 'فوری بیماری رپورٹ',
+        pickAnimalLabel: 'جانور منتخب کریں',
+        reportLumpy: 'لمپی اسکن رپورٹ کریں',
+        reportMastitis: 'تھن کی سوزش رپورٹ کریں',
+        reportFever: 'بخار رپورٹ کریں',
+        diseaseReported: 'بیماری درج ہو گئی اور الرٹ بن گیا۔',
       },
       brief: {
         timeMarker: '21:00',

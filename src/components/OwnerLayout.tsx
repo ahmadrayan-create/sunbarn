@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { DataStatusPill } from './DataStatusPill';
 import { LanguageToggle } from './LanguageToggle';
@@ -11,6 +11,14 @@ import { supabase } from '../lib/supabase';
 import { formatLitres, formatPKR, litresToday, sellableRevenueToday } from '../services/calc';
 import { clearDemoSession, withTimeout } from '../services/dataSource';
 import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
+import {
+  buildBaselinePlan,
+  eveningLitresToday,
+  hydrateSavedSchedule,
+  metrics as computeEnergyMetrics,
+  optimize as optimizeEnergyDay,
+} from '../services/energy';
+import { computeVaccinationStatus, synthesizeOverdueVaccineAlerts } from '../services/farmOs';
 
 function CountUpMetric({
   value,
@@ -55,7 +63,7 @@ function CountUpMetric({
   return <>{format(display)}</>;
 }
 
-export type OwnerTab = 'today' | 'alerts' | 'herd' | 'sun' | 'settings';
+export type OwnerSection = 'today' | 'herd' | 'money' | 'sun' | 'health' | 'settings';
 
 export function useOwnerContext(): FarmDataState {
   return useOutletContext<FarmDataState>();
@@ -70,11 +78,16 @@ function formatClockDate(date: Date, lang: 'en' | 'ur'): string {
   });
 }
 
+function splitNavLabel(label: string): { time: string | null; title: string } {
+  const match = label.match(/^(\d{2}:\d{2})\s+(.+)$/);
+  if (!match) return { time: null, title: label };
+  return { time: match[1], title: match[2] };
+}
+
 export function OwnerLayout() {
   const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   const farmState = useFarmData();
   const [qrOpen, setQrOpen] = useState(false);
   const qrBaselineArrivalIdRef = useRef<string | null>(null);
@@ -116,26 +129,72 @@ export function OwnerLayout() {
     navigate('/login');
   };
 
-  const activeTab: OwnerTab | 'billing' = location.pathname.startsWith('/app/billing')
+  const activeSection: OwnerSection | 'billing' = location.pathname.startsWith('/app/billing')
     ? 'billing'
     : location.pathname.startsWith('/app/settings')
       ? 'settings'
-      : location.pathname.startsWith('/app/animals')
+      : location.pathname.startsWith('/app/herd') || location.pathname.startsWith('/app/animals')
         ? 'herd'
-        : ((searchParams.get('tab') as OwnerTab) || 'today');
+        : location.pathname.startsWith('/app/money')
+          ? 'money'
+          : location.pathname.startsWith('/app/sun')
+            ? 'sun'
+            : location.pathname.startsWith('/app/health')
+              ? 'health'
+              : 'today';
 
   const today = new Date();
   const totalLitresToday = litresToday(farmState.records, today);
   const revenueToday = farmState.farm
     ? sellableRevenueToday(farmState.farm, farmState.animals, farmState.records, today)
     : 0;
-  const openAlertsCount = farmState.alerts.length;
 
-  const navItems: { key: OwnerTab; label: string; to: string; count?: number }[] = [
+  const overdueVaccineCount = useMemo(() => {
+    if (!farmState.farm) return 0;
+    const vacs = computeVaccinationStatus(farmState.records, today);
+    return synthesizeOverdueVaccineAlerts(farmState.farm.id, vacs).length;
+  }, [farmState.farm, farmState.records]);
+
+  const openAlertsCount = farmState.alerts.length + overdueVaccineCount;
+
+  const solarSavedMonth = useMemo(() => {
+    if (!farmState.farm || farmState.loads.length === 0) return 0;
+    const before = buildBaselinePlan(
+      farmState.loads,
+      farmState.farm.solar_kw,
+      farmState.farm.load_shedding,
+    );
+    const hasSaved = Boolean(
+      farmState.farm.schedule?.placements && farmState.farm.schedule.placements.length > 0,
+    );
+    const after = hasSaved
+      ? hydrateSavedSchedule(
+          farmState.farm.schedule!,
+          farmState.loads,
+          farmState.farm.solar_kw,
+          farmState.farm.load_shedding,
+        )
+      : optimizeEnergyDay(
+          farmState.loads,
+          farmState.farm.solar_kw,
+          farmState.farm.load_shedding,
+        );
+    const m = computeEnergyMetrics(
+      before,
+      after,
+      farmState.farm.tariff_pkr,
+      eveningLitresToday(farmState.records, today),
+      totalLitresToday,
+    );
+    return Math.max(0, Math.round(m.rsSavedMonth));
+  }, [farmState.farm, farmState.loads, farmState.records, totalLitresToday]);
+
+  const navItems: { key: OwnerSection; label: string; to: string; count?: number }[] = [
     { key: 'today', label: t.app.tabs.today, to: '/app' },
-    { key: 'alerts', label: t.app.tabs.alerts, to: '/app?tab=alerts', count: openAlertsCount },
-    { key: 'herd', label: t.app.tabs.herd, to: '/app?tab=herd', count: farmState.animals.length },
-    { key: 'sun', label: t.app.tabs.sun, to: '/app?tab=sun' },
+    { key: 'herd', label: t.app.tabs.herd, to: '/app/herd', count: farmState.animals.length },
+    { key: 'money', label: t.app.tabs.money, to: '/app/money' },
+    { key: 'sun', label: t.app.tabs.sun, to: '/app/sun' },
+    { key: 'health', label: t.app.tabs.health, to: '/app/health', count: openAlertsCount },
     { key: 'settings', label: t.app.tabs.settings, to: '/app/settings' },
   ];
 
@@ -206,7 +265,7 @@ export function OwnerLayout() {
   return (
     <div className="min-h-screen bg-milk text-ink pb-20 md:pb-12">
       {/* Top Bar: Brand / Farm — Date — Actions */}
-      <header className="border-b border-hairline bg-milk">
+      <header className="border-b border-hairline bg-milk no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-baseline gap-3 min-w-0">
             <Link
@@ -238,7 +297,7 @@ export function OwnerLayout() {
             <Link
               to="/app/billing"
               className={`min-h-[44px] inline-flex items-center px-3 py-1.5 border rounded-[2px] font-mono-tabular text-xs font-medium whitespace-nowrap transition-colors ${
-                activeTab === 'billing'
+                activeSection === 'billing'
                   ? 'border-ink bg-ink text-milk'
                   : 'border-hairline bg-milk-2 text-ink hover:border-ink'
               }`}
@@ -257,39 +316,45 @@ export function OwnerLayout() {
           </div>
         </div>
 
-        {/* 3 Big Mono Headline Figures + Mobile Date */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-hairline grid grid-cols-3 gap-2.5 sm:gap-8">
+        {/* 4 Big Mono Headline Figures */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 border-t border-hairline grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           <div className="min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.litresToday}</p>
-            <p className="font-mono-tabular text-lg sm:text-3xl font-semibold text-ink truncate">
+            <p className="font-mono-tabular text-lg sm:text-2xl font-semibold text-ink truncate">
               <CountUpMetric value={totalLitresToday} format={formatLitres} />
             </p>
           </div>
-          <div className="border-s border-hairline ps-2.5 sm:ps-8 min-w-0">
+          <div className="border-s border-hairline ps-3 sm:ps-6 min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.sellableRevenue}</p>
-            <p className="font-mono-tabular text-lg sm:text-3xl font-semibold text-grass truncate">
+            <p className="font-mono-tabular text-lg sm:text-2xl font-semibold text-grass truncate">
               <CountUpMetric value={revenueToday} format={formatPKR} />
             </p>
           </div>
-          <div className="border-s border-hairline ps-2.5 sm:ps-8 min-w-0">
+          <div className="lg:border-s lg:border-hairline lg:ps-6 min-w-0">
             <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.openAlerts}</p>
             <p
-              className={`font-mono-tabular text-lg sm:text-3xl font-semibold ${
+              className={`font-mono-tabular text-lg sm:text-2xl font-semibold ${
                 openAlertsCount > 0 ? 'text-alert-red' : 'text-ink'
               }`}
             >
               <CountUpMetric value={openAlertsCount} format={(n) => String(Math.round(n))} />
             </p>
           </div>
+          <div className="border-s border-hairline ps-3 sm:ps-6 min-w-0">
+            <p className="text-xs text-muted mb-1 truncate">{t.app.metrics.solarSavedMonth}</p>
+            <p className="font-mono-tabular text-lg sm:text-2xl font-semibold text-barn-blue truncate">
+              <CountUpMetric value={solarSavedMonth} format={formatPKR} />
+            </p>
+          </div>
         </div>
 
-        {/* Desktop Slim Section Switcher */}
+        {/* Desktop Clock-Labeled OS Navigation */}
         <nav
-          className="hidden md:flex max-w-6xl mx-auto px-4 sm:px-8 border-t border-hairline items-center gap-8"
+          className="hidden md:flex max-w-6xl mx-auto px-4 sm:px-8 border-t border-hairline items-center gap-6 lg:gap-8 overflow-x-auto"
           aria-label="Owner workspace sections"
         >
           {navItems.map((item) => {
-            const isActive = activeTab === item.key;
+            const isActive = activeSection === item.key;
             return (
               <Link
                 key={item.key}
@@ -322,7 +387,7 @@ export function OwnerLayout() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
               role="status"
-              className="border border-butter-sun bg-dawn rounded-[2px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+              className="no-print border border-butter-sun bg-dawn rounded-[2px] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 text-sm text-ink">
                 <BellIcon className="w-4 h-4 text-barn-blue shrink-0" />
@@ -352,24 +417,30 @@ export function OwnerLayout() {
         <Outlet context={farmState} />
       </main>
 
-      {/* Mobile Bottom Tab Bar (<= 15% height, 44px+ targets) */}
+      {/* Mobile Bottom Tab Bar (6 clock-labeled tabs, 44px+ targets) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-milk border-t border-hairline grid grid-cols-5"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 bg-milk border-t border-hairline grid grid-cols-6"
         aria-label="Mobile navigation"
       >
         {navItems.map((item) => {
-          const isActive = activeTab === item.key;
+          const isActive = activeSection === item.key;
+          const parts = splitNavLabel(item.label);
           return (
             <Link
               key={item.key}
               to={item.to}
-              className={`min-h-[52px] flex flex-col items-center justify-center px-2 py-1.5 text-xs font-medium whitespace-nowrap ${
+              className={`min-h-[54px] flex flex-col items-center justify-center px-1 py-1.5 text-[11px] leading-tight text-center font-medium ${
                 isActive ? 'bg-milk-2 text-ink font-semibold' : 'text-muted'
               }`}
             >
-              <span>{item.label}</span>
-              {typeof item.count === 'number' && item.key === 'alerts' && item.count > 0 && (
-                <span className="font-mono-tabular text-[11px] text-alert-red">
+              {parts.time && (
+                <span className="font-mono-tabular text-[10px] opacity-75">
+                  {parts.time}
+                </span>
+              )}
+              <span className="truncate max-w-full">{parts.title}</span>
+              {item.key === 'health' && typeof item.count === 'number' && item.count > 0 && (
+                <span className="font-mono-tabular text-[10px] text-alert-red">
                   {item.count}
                 </span>
               )}

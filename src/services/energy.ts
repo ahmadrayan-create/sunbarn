@@ -1,11 +1,20 @@
 import { toLocalDateKey } from './calc';
 import type {
+  FarmEnergyConfig,
   FarmLoad,
   FarmRecord,
   LoadKind,
   LoadSheddingWindow,
   SavedSolarSchedule,
 } from '../types/farm';
+
+export type WeatherCondition = 'sunny' | 'hazy' | 'cloudy';
+
+export const WEATHER_FACTOR: Record<WeatherCondition, number> = {
+  sunny: 1.0,
+  hazy: 0.7,
+  cloudy: 0.4,
+};
 
 export interface OutageSpan {
   startHour: number;
@@ -48,6 +57,33 @@ export interface OptimizationMetrics {
   costPerLitreAfter: number;
 }
 
+export interface BatteryTracePoint {
+  hour: number;
+  socKwh: number;
+  solarKw: number;
+  loadKw: number;
+  inOutage: boolean;
+}
+
+export interface BatterySimulation {
+  points: BatteryTracePoint[];
+  capacityKwh: number;
+  peakStoredKwh: number;
+  outageKwhCovered: number;
+  outageHoursCovered: number;
+  runsOutAt: string | null;
+  endSocKwh: number;
+}
+
+export interface DieselSavings {
+  generatorHoursBefore: number;
+  generatorHoursAfter: number;
+  generatorHoursAvoided: number;
+  dieselLitresDayAvoided: number;
+  dieselRsDayAvoided: number;
+  dieselRsMonthAvoided: number;
+}
+
 // Converts an "HH:MM" clock string into decimal hours (0..24).
 export function parseTimeToHours(time: string): number {
   const [hStr, mStr] = (time || '06:00').split(':');
@@ -66,10 +102,20 @@ export function formatHoursToTime(hours: number): string {
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 }
 
-// Computes instantaneous solar PV output in kW at a given hour (06:00 to 18:00, peaking at 12:00).
-export function solarKwAt(hour: number, solarKw: number): number {
+// Computes instantaneous solar PV output in kW at a given hour (06:00 to 18:00, peaking at 12:00), scaled by weather factor.
+export function solarKwAt(hour: number, solarKw: number, weatherFactor = 1.0): number {
   if (solarKw <= 0 || hour < 6 || hour > 18) return 0;
-  return solarKw * Math.max(0, Math.sin((Math.PI * (hour - 6)) / 12));
+  return solarKw * weatherFactor * Math.max(0, Math.sin((Math.PI * (hour - 6)) / 12));
+}
+
+// Integrates total daily solar energy generated (kWh) from 06:00 to 18:00 under the given weather factor.
+export function dailySolarKwh(solarKw: number, weatherFactor = 1.0): number {
+  const step = 0.25;
+  let total = 0;
+  for (let h = 6; h < 18; h += step) {
+    total += solarKwAt(h + step / 2, solarKw, weatherFactor) * step;
+  }
+  return total;
 }
 
 // Parses farm load-shedding windows into numeric hour spans sorted by start time.
@@ -104,6 +150,7 @@ export function evaluatePlan(
   blocks: ScheduledBlock[],
   solarKw: number,
   outages: OutageSpan[],
+  weatherFactor = 1.0,
 ): DayPlan {
   const step = 0.25;
   let gridKwh = 0;
@@ -117,7 +164,7 @@ export function evaluatePlan(
     }, 0);
 
     if (loadAtSlot <= 0) continue;
-    const solarHere = solarKwAt(sample, solarKw);
+    const solarHere = solarKwAt(sample, solarKw, weatherFactor);
     solarUsedKwh += Math.min(loadAtSlot, solarHere) * step;
 
     if (!inOutage) {
@@ -137,6 +184,7 @@ export function buildBaselinePlan(
   loads: FarmLoad[],
   solarKw: number,
   outageWindows: LoadSheddingWindow[] | null | undefined,
+  weatherFactor = 1.0,
 ): DayPlan {
   const outages = parseOutages(outageWindows);
   const blocks: ScheduledBlock[] = loads.map((load) => {
@@ -160,7 +208,7 @@ export function buildBaselinePlan(
     };
   });
 
-  return evaluatePlan(blocks, solarKw, outages);
+  return evaluatePlan(blocks, solarKw, outages, weatherFactor);
 }
 
 // Places flexible loads in 15-minute steps to maximise solar coverage, avoid outages, and add chiller pre-cools.
@@ -168,6 +216,7 @@ export function optimize(
   loads: FarmLoad[],
   solarKw: number,
   outageWindows: LoadSheddingWindow[] | null | undefined,
+  weatherFactor = 1.0,
 ): DayPlan {
   const outages = parseOutages(outageWindows);
   const fixedLoads = loads.filter((l) => !l.flexible);
@@ -217,7 +266,7 @@ export function optimize(
         const existingKw = placedBlocks.reduce((sum, blk) => {
           return sample >= blk.startHour && sample < blk.endHour ? sum + blk.kw : sum;
         }, 0);
-        const solarHere = solarKwAt(sample, solarKw);
+        const solarHere = solarKwAt(sample, solarKw, weatherFactor);
         const beforeGrid = Math.max(0, existingKw - solarHere);
         const afterGrid = Math.max(0, existingKw + kw - solarHere);
         marginalGridKwh += (afterGrid - beforeGrid) * 0.25;
@@ -291,7 +340,7 @@ export function optimize(
     }
   }
 
-  return evaluatePlan(orderedBlocks, solarKw, outages);
+  return evaluatePlan(orderedBlocks, solarKw, outages, weatherFactor);
 }
 
 // Rebuilds a DayPlan from a persisted farms.schedule payload using live loads, solar kW, and outages.
@@ -300,10 +349,11 @@ export function hydrateSavedSchedule(
   loads: FarmLoad[],
   solarKw: number,
   outageWindows: LoadSheddingWindow[] | null | undefined,
+  weatherFactor = 1.0,
 ): DayPlan {
   const outages = parseOutages(outageWindows);
   const placementMap = new Map((saved.placements ?? []).map((p) => [p.load_id, p.start]));
-  const fallbackOptimized = optimize(loads, solarKw, outageWindows);
+  const fallbackOptimized = optimize(loads, solarKw, outageWindows, weatherFactor);
   const fallbackMap = new Map(
     fallbackOptimized.blocks.filter((b) => b.loadId).map((b) => [b.loadId!, b.startHour]),
   );
@@ -365,7 +415,127 @@ export function hydrateSavedSchedule(
     }
   }
 
-  return evaluatePlan(blocks, solarKw, outages);
+  return evaluatePlan(blocks, solarKw, outages, weatherFactor);
+}
+
+// Simulates battery charge from midday solar surplus and discharge during grid outages.
+export function simulateBattery(
+  plan: DayPlan,
+  solarKw: number,
+  outages: OutageSpan[],
+  batteryKwh: number,
+  weatherFactor = 1.0,
+): BatterySimulation {
+  const capacity = Math.max(0, Number(batteryKwh || 0));
+  const step = 0.25;
+  let soc = 0;
+  let peakStoredKwh = 0;
+  let outageKwhCovered = 0;
+  let outageHoursCovered = 0;
+  let runsOutAt: string | null = null;
+  const points: BatteryTracePoint[] = [];
+
+  for (let h = 0; h <= 24; h += step) {
+    const sample = Math.min(23.99, h + step / 2);
+    const inOutage = outages.some((o) => sample >= o.startHour && sample < o.endHour);
+    const solarHere = solarKwAt(sample, solarKw, weatherFactor);
+    const loadAtSlot = plan.blocks.reduce((sum, blk) => {
+      return sample >= blk.startHour && sample < blk.endHour ? sum + blk.kw : sum;
+    }, 0);
+
+    points.push({
+      hour: h,
+      socKwh: Number(soc.toFixed(2)),
+      solarKw: solarHere,
+      loadKw: loadAtSlot,
+      inOutage,
+    });
+
+    if (h >= 24 || capacity <= 0) continue;
+
+    const surplusKwh = Math.max(0, solarHere - loadAtSlot) * step;
+    if (surplusKwh > 0 && !inOutage) {
+      soc = Math.min(capacity, soc + surplusKwh);
+      if (soc > peakStoredKwh) peakStoredKwh = soc;
+    }
+
+    const deficitKwh = Math.max(0, loadAtSlot - solarHere) * step;
+    if (inOutage && deficitKwh > 0) {
+      if (soc > 0) {
+        const discharged = Math.min(soc, deficitKwh);
+        soc = Math.max(0, soc - discharged);
+        outageKwhCovered += discharged;
+        outageHoursCovered += step * (discharged / deficitKwh);
+        if (soc <= 0.01 && runsOutAt === null && discharged < deficitKwh) {
+          runsOutAt = formatHoursToTime(h + step * (discharged / deficitKwh));
+        }
+      } else if (runsOutAt === null) {
+        runsOutAt = formatHoursToTime(h);
+      }
+    }
+  }
+
+  return {
+    points,
+    capacityKwh: capacity,
+    peakStoredKwh,
+    outageKwhCovered,
+    outageHoursCovered,
+    runsOutAt,
+    endSocKwh: soc,
+  };
+}
+
+// Computes generator hours and diesel rupees avoided per day/month comparing baseline vs optimized + battery/precool.
+export function computeDieselSavings(
+  before: DayPlan,
+  after: DayPlan,
+  outages: OutageSpan[],
+  batterySimAfter: BatterySimulation,
+  energyConfig?: FarmEnergyConfig | null,
+): DieselSavings {
+  const step = 0.25;
+  let beforeGenHours = 0;
+  let afterRawOutageHours = 0;
+
+  for (let h = 0; h < 24; h += step) {
+    const sample = h + step / 2;
+    const inOutage = outages.some((o) => sample >= o.startHour && sample < o.endHour);
+    if (!inOutage) continue;
+
+    const beforeLoad = before.blocks.reduce((sum, blk) => {
+      return sample >= blk.startHour && sample < blk.endHour ? sum + blk.kw : sum;
+    }, 0);
+    if (beforeLoad > 0) {
+      beforeGenHours += step;
+    }
+
+    // In the optimized plan, pre-cooled chillers do not require generator power during the outage.
+    const afterUnprotectedLoad = after.blocks.reduce((sum, blk) => {
+      if (blk.protectedMilk || blk.isPrecool) return sum;
+      return sample >= blk.startHour && sample < blk.endHour ? sum + blk.kw : sum;
+    }, 0);
+    if (afterUnprotectedLoad > 0) {
+      afterRawOutageHours += step;
+    }
+  }
+
+  const afterGenHours = Math.max(0, afterRawOutageHours - batterySimAfter.outageHoursCovered);
+  const generatorHoursAvoided = Math.max(0, beforeGenHours - afterGenHours);
+  const litresPerHour = Math.max(0, Number(energyConfig?.generator_litres_per_hour ?? 3));
+  const dieselRate = Math.max(0, Number(energyConfig?.diesel_rs_per_litre ?? 280));
+  const dieselLitresDayAvoided = generatorHoursAvoided * litresPerHour;
+  const dieselRsDayAvoided = dieselLitresDayAvoided * dieselRate;
+  const dieselRsMonthAvoided = dieselRsDayAvoided * 30;
+
+  return {
+    generatorHoursBefore: beforeGenHours,
+    generatorHoursAfter: afterGenHours,
+    generatorHoursAvoided,
+    dieselLitresDayAvoided,
+    dieselRsDayAvoided,
+    dieselRsMonthAvoided,
+  };
 }
 
 // Serializes an optimized DayPlan into the farms.schedule JSONB payload while preserving brief, buyers, and energy config.

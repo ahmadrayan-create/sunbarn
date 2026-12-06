@@ -122,9 +122,16 @@ export function OwnerBriefCard({ farm, stats, onFarmUpdated }: OwnerBriefCardPro
           </h2>
         </div>
 
-        <span className="font-mono-tabular text-xs text-milk-2">
-          {farm.name} · {dateLabel}
-        </span>
+        <div className="flex items-center gap-2.5">
+          {brief && (
+            <span className="font-mono-tabular text-[11px] px-1.5 py-0.5 border border-muted text-butter-sun rounded-[2px]">
+              {brief.is_fallback ? t.app.ai.sourceDevice : t.app.ai.sourceGemini}
+            </span>
+          )}
+          <span className="font-mono-tabular text-xs text-milk-2">
+            {farm.name} · {dateLabel}
+          </span>
+        </div>
       </div>
 
       {loading && !brief ? (

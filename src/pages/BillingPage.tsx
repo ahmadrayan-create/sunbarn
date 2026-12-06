@@ -86,7 +86,7 @@ export function BillingPage() {
           {t.app.tabs.today}
         </Link>
         <Link
-          to="/app?tab=sun"
+          to="/app/sun"
           className="inline-flex items-center min-h-[44px] text-sm font-medium text-barn-blue underline underline-offset-4"
         >
           {t.app.tabs.sun}

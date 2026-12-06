@@ -321,7 +321,7 @@ async function executeLiveOutboxOp(op: OutboxOp): Promise<void> {
       return;
     }
     case 'upsertAnimal': {
-      const payload = {
+      const basePayload = {
         farm_id: op.input.farm_id,
         tag: op.input.tag.trim(),
         name: op.input.name.trim(),
@@ -330,12 +330,31 @@ async function executeLiveOutboxOp(op: OutboxOp): Promise<void> {
         status: op.input.status,
         milk_hold_until: op.input.milk_hold_until || null,
       };
+      const payload =
+        op.input.meta !== undefined ? { ...basePayload, meta: op.input.meta } : basePayload;
       if (op.input.id && !op.input.id.startsWith('offline-')) {
         const { error } = await client.from('animals').update(payload).eq('id', op.input.id);
-        if (error) throw new Error(error.message);
+        if (error) {
+          if (error.message.toLowerCase().includes('meta') && op.input.meta !== undefined) {
+            const { error: retryErr } = await client
+              .from('animals')
+              .update(basePayload)
+              .eq('id', op.input.id);
+            if (retryErr) throw new Error(retryErr.message);
+            return;
+          }
+          throw new Error(error.message);
+        }
       } else {
         const { error } = await client.from('animals').insert(payload);
-        if (error) throw new Error(error.message);
+        if (error) {
+          if (error.message.toLowerCase().includes('meta') && op.input.meta !== undefined) {
+            const { error: retryErr } = await client.from('animals').insert(basePayload);
+            if (retryErr) throw new Error(retryErr.message);
+            return;
+          }
+          throw new Error(error.message);
+        }
       }
       return;
     }
@@ -769,6 +788,7 @@ export type UpsertAnimalInput = {
   kind: 'cow' | 'buffalo';
   status: 'milking' | 'dry' | 'sick';
   milk_hold_until?: string | null;
+  meta?: Animal['meta'] | null;
 };
 
 export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
@@ -777,6 +797,9 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
   }
 
   const queueOffline = (): Animal => {
+    const cache = readFarmCache(input.farm_id);
+    const list = cache?.animals ? [...cache.animals] : [];
+    const existing = input.id ? list.find((a) => a.id === input.id) : undefined;
     const optimistic: Animal = {
       id: input.id || `offline-animal-${Date.now()}`,
       farm_id: input.farm_id,
@@ -786,9 +809,8 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
       kind: input.kind,
       status: input.status,
       milk_hold_until: input.milk_hold_until || null,
+      meta: input.meta !== undefined ? input.meta : existing?.meta ?? null,
     };
-    const cache = readFarmCache(input.farm_id);
-    const list = cache?.animals ? [...cache.animals] : [];
     const idx = list.findIndex((a) => a.id === optimistic.id);
     if (idx === -1) list.push(optimistic);
     else list[idx] = optimistic;
@@ -808,7 +830,7 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
 
   try {
     const client = requireLiveClient();
-    const payload = {
+    const basePayload = {
       farm_id: input.farm_id,
       tag: input.tag.trim(),
       name: input.name.trim(),
@@ -817,6 +839,8 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
       status: input.status,
       milk_hold_until: input.milk_hold_until || null,
     };
+    const payload =
+      input.meta !== undefined ? { ...basePayload, meta: input.meta } : basePayload;
 
     if (input.id) {
       const { data, error } = await client
@@ -825,7 +849,19 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
         .eq('id', input.id)
         .select('*')
         .single();
-      if (error) throw new Error(error.message);
+      if (error) {
+        if (error.message.toLowerCase().includes('meta') && input.meta !== undefined) {
+          const { data: retryData, error: retryErr } = await client
+            .from('animals')
+            .update(basePayload)
+            .eq('id', input.id)
+            .select('*')
+            .single();
+          if (retryErr) throw new Error(retryErr.message);
+          return { ...(retryData as Animal), meta: input.meta };
+        }
+        throw new Error(error.message);
+      }
       return data as Animal;
     }
 
@@ -834,7 +870,18 @@ export async function upsertAnimal(input: UpsertAnimalInput): Promise<Animal> {
       .insert(payload)
       .select('*')
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (error.message.toLowerCase().includes('meta') && input.meta !== undefined) {
+        const { data: retryData, error: retryErr } = await client
+          .from('animals')
+          .insert(basePayload)
+          .select('*')
+          .single();
+        if (retryErr) throw new Error(retryErr.message);
+        return { ...(retryData as Animal), meta: input.meta };
+      }
+      throw new Error(error.message);
+    }
     return data as Animal;
   } catch (err) {
     if (isNetworkFailure(err)) {
@@ -1196,6 +1243,7 @@ export interface FarmDataState {
   upsertAnimalLocal: (animal: Animal) => void;
   upsertLoadLocal: (load: FarmLoad) => void;
   removeLoadLocal: (loadId: string) => void;
+  appendRecordsLocal: (newRecords: FarmRecord[]) => void;
 }
 
 function buildArrivalSummary(
@@ -1336,7 +1384,7 @@ export function useFarmData(): FarmDataState {
 
       const [animalRows, recordRows, alertRows, loadRows] = await Promise.all([
         getAnimals(currentFarm.id),
-        getRecentRecords(currentFarm.id, 8),
+        getRecentRecords(currentFarm.id, 400),
         getOpenAlerts(currentFarm.id),
         getLoads(currentFarm.id),
       ]);
@@ -1386,7 +1434,7 @@ export function useFarmData(): FarmDataState {
         void Promise.all([
           demoStore.getMyFarm(),
           demoStore.getAnimals(farmId),
-          demoStore.getRecentRecords(farmId, 8),
+          demoStore.getRecentRecords(farmId, 400),
           demoStore.getOpenAlerts(farmId),
           demoStore.getLoads(farmId),
         ]).then(([f, a, r, al, l]) => {
@@ -1442,7 +1490,7 @@ export function useFarmData(): FarmDataState {
             pendingRecordsRef.current.push(payload.new as FarmRecord);
             scheduleArrivalFlush();
           }
-          void getRecentRecords(farmId, 8).then(setRecords).catch(() => {});
+          void getRecentRecords(farmId, 400).then(setRecords).catch(() => {});
           void getAnimals(farmId).then(setAnimals).catch(() => {});
         },
       )
@@ -1521,6 +1569,16 @@ export function useFarmData(): FarmDataState {
     setLoads((prev) => prev.filter((item) => item.id !== loadId));
   }, []);
 
+  const appendRecordsLocal = useCallback((newRecords: FarmRecord[]) => {
+    if (newRecords.length === 0) return;
+    setRecords((prev) => {
+      const seen = new Set(newRecords.map((r) => r.id));
+      const merged = [...newRecords, ...prev.filter((r) => !seen.has(r.id))];
+      merged.sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return merged;
+    });
+  }, []);
+
   return {
     farm,
     animals,
@@ -1538,5 +1596,6 @@ export function useFarmData(): FarmDataState {
     upsertAnimalLocal,
     upsertLoadLocal,
     removeLoadLocal,
+    appendRecordsLocal,
   };
 }
