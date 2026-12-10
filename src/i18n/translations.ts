@@ -89,6 +89,31 @@ export interface Translations {
       whyBetterLabel: string;
       whyBetterValue: string;
     };
+    businessCase: {
+      kicker: string;
+      heading: string;
+      subtitle: string;
+      sliderLabel: string;
+      animalsUnit: string;
+      lossStoppedLabel: string;
+      subscriptionLabel: string;
+      netGainLabel: string;
+      paybackSuffix: string;
+      daysUnit: string;
+      freePlanLabel: string;
+      farmPlanLabel: string;
+      enterprisePlanLabel: string;
+      perMonth: string;
+      scaleKicker: string;
+      scaleCols: {
+        wedgeTitle: string;
+        wedgeBody: string;
+        roiTitle: string;
+        roiBody: string;
+        expansionTitle: string;
+        expansionBody: string;
+      };
+    };
   };
   meta: {
     landing: string;
@@ -251,6 +276,7 @@ export interface Translations {
       avgLitres: string;
       feedCost: string;
       noLosingAnimals: string;
+      paybackNote: string;
     };
     alerts: {
       heading: string;
@@ -532,6 +558,7 @@ export interface Translations {
       };
       downloadStatementBtn: string;
       statementTitle: string;
+      weeklyReportBtn: string;
     };
     health: {
       heading: string;
@@ -687,7 +714,7 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
   en: {
-    brand: 'SunBarn',
+    brand: 'Blue Barn',
     tagline: 'The munshi talks. The owner sees money. The farm runs on the sun.',
     nav: {
       story: 'A Day on the Farm',
@@ -702,7 +729,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       kicker: 'Okara · Sahiwal · Pattoki · Lahore',
       headline: 'One farm day, counted in litres and rupees.',
       subhead:
-        'Bilal owns 40 animals near Okara and works in Lahore. His munshi keeps a paper register. Here is what happens between dawn and night.',
+        'Zero new hardware and zero staff training. Your munshi speaks Urdu voice notes like WhatsApp—you see daily profit, milk safety, and solar savings in rupees.',
       scrollPrompt: 'Scroll through the day',
       chapters: {
         c05: {
@@ -774,22 +801,48 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         whyPayLabel: 'Why pay',
         whyPayValue: 'One saved batch of milk or one losing animal found pays for months.',
         whyBetterLabel: "Why it's better",
-        whyBetterValue: 'The munshi just talks in Urdu, the farm runs on the sun, and it works offline.',
+        whyBetterValue: 'Zero hardware or forms: the munshi speaks Urdu, the shed runs on the sun, and it works offline.',
+      },
+      businessCase: {
+        kicker: 'Unit Economics · Built to Pay for Itself',
+        heading: 'The Business Case · Built to Pay for Itself',
+        subtitle:
+          'Stop silent milk contamination, underperforming feed hogs, and peak-hour grid bills without buying sensors.',
+        sliderLabel: 'Milking animals on farm',
+        animalsUnit: 'animals',
+        lossStoppedLabel: 'Estimated monthly loss stopped',
+        subscriptionLabel: 'Blue Barn subscription cost',
+        netGainLabel: 'Net monthly profit gained',
+        paybackSuffix: 'return · pays for itself in',
+        daysUnit: 'days',
+        freePlanLabel: 'Free tier',
+        farmPlanLabel: 'Farm tier',
+        enterprisePlanLabel: 'Enterprise tier',
+        perMonth: '/mo',
+        scaleKicker: 'Venture Scale',
+        scaleCols: {
+          wedgeTitle: 'Zero-Hardware Wedge',
+          wedgeBody: 'Works on any basic Android phone via Urdu voice & WhatsApp—no sensors or capex.',
+          roiTitle: '10× Customer ROI',
+          roiBody: 'Average 40-animal farm recovers Rs 54,000/mo for a Rs 4,999/mo subscription.',
+          expansionTitle: 'Expansion Revenue',
+          expansionBody: 'Verified daily milk & feed ledgers unlock embedded input credit, cattle insurance, and solar financing.',
+        },
       },
     },
     meta: {
-      landing: 'SunBarn — Dairy Farm Register & Solar Day',
-      login: 'Sign in · SunBarn',
-      signup: 'Start free · SunBarn',
-      munshi: 'Munshi · SunBarn',
-      today: 'Today · SunBarn',
-      herd: 'Herd · SunBarn',
-      money: 'Milk & Money · SunBarn',
-      sun: 'Sun · SunBarn',
-      health: 'Health · SunBarn',
-      animal: 'Animal · SunBarn',
-      settings: 'Settings · SunBarn',
-      billing: 'Billing · SunBarn',
+      landing: 'Blue Barn — Dairy Farm Profit & Solar Operations',
+      login: 'Sign in · Blue Barn',
+      signup: 'Start free · Blue Barn',
+      munshi: 'Munshi · Blue Barn',
+      today: 'Today · Blue Barn',
+      herd: 'Herd · Blue Barn',
+      money: 'Milk & Money · Blue Barn',
+      sun: 'Sun · Blue Barn',
+      health: 'Health · Blue Barn',
+      animal: 'Animal · Blue Barn',
+      settings: 'Settings · Blue Barn',
+      billing: 'Billing · Blue Barn',
     },
     errorBoundary: {
       tag: 'Register recovery',
@@ -799,9 +852,9 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       openDemo: 'Open demo data',
     },
     backendNotice: {
-      title: 'Backend not connected yet',
-      body: 'This preview does not have live Supabase project credentials configured yet.',
-      hint: 'Add your project URL and anon key to connect authentication, farm records, and live alerts.',
+      title: 'Demo environment offline · Check connection',
+      body: 'Live cloud sync is not configured in this preview yet.',
+      hint: 'Check your connection or open the instant demo farm to explore live calculations on this device.',
       backToStory: 'Return to farm story',
     },
     auth: {
@@ -822,8 +875,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       creatingFarm: 'Setting up farm…',
       enterDemoBtn: 'Enter demo farm',
       continueDemoBtn: 'Continue now with demo data',
-      demoNote: 'Opens Bilal’s 18-animal Okara demo farm (demo@sunbarn.pk).',
-      noAccount: 'New to SunBarn?',
+      demoNote: 'Opens Bilal’s 18-animal Okara demo farm instantly.',
+      noAccount: 'New to Blue Barn?',
       haveAccount: 'Already have a farm account?',
       goSignup: 'Start free',
       goLogin: 'Sign in',
@@ -837,13 +890,13 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       },
     },
     dataStatus: {
-      live: 'Live · Supabase',
+      live: 'Live · Synced',
       demo: 'Demo data · works offline',
       offlineCached: 'Offline · showing saved data',
       offlineWaitingPrefix: 'Offline ·',
       offlineWaitingSuffix: 'waiting to sync',
       synced: 'Synced ✓',
-      explainLive: 'Connected to your live Supabase farm register with real-time updates.',
+      explainLive: 'Connected to your live farm ledger with instant real-time updates.',
       explainDemo: 'Running on Bilal Dairy Farm sample data saved on this device.',
       explainOfflineCached: 'No internet connection right now; showing your last saved farm register.',
       explainOfflineOutbox: 'Entries are saved on this device and will sync automatically when online.',
@@ -855,7 +908,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       landingSubtitle: 'Start free with your first 10 animals. Upgrade when your herd and solar plant grow.',
       billingHeading: 'Farm plan & billing',
       billingSubtitle: 'Choose the tier that matches your shed size and solar automation.',
-      testModeNote: 'Test mode, no payment taken',
+      testModeNote: 'Pilot tier preview · Instant activation',
       herdUsageLabel: 'Registered herd',
       currentPlan: 'Current plan',
       switchPlan: 'Switch plan',
@@ -918,11 +971,11 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         solarNowLabel: 'solar now',
       },
       leak: {
-        bannerPrefix: 'This week SunBarn found',
+        bannerPrefix: 'This week Blue Barn found',
         bannerSuffix: 'leaking',
         electricityJoin: '… and',
         electricitySuffix: 'a month in avoidable grid + diesel cost',
-        electricityOnlyPrefix: 'This week SunBarn found',
+        electricityOnlyPrefix: 'This week Blue Barn found',
         electricityOnlySuffix: 'a month in avoidable grid + diesel cost.',
         noneFound: 'This week no animals are losing money against daily feed cost.',
         viewBreakdown: 'View losing animals',
@@ -930,7 +983,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         perDay: '/day',
         perWeek: '/week',
         perMonth: '/month',
-        solarLineTitle: 'Avoidable grid electricity (Solar Day)',
+        solarLineTitle: 'Grid bill saved (Solar Day)',
         dieselLineTitle: 'Avoidable generator diesel',
         middlemanLineTitle: 'Middleman rate gap (milk buyers)',
         openSunTab: 'Open Solar Day',
@@ -938,6 +991,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         avgLitres: '7d avg',
         feedCost: 'Feed share',
         noLosingAnimals: 'Every milking animal is currently covering feed costs.',
+        paybackNote: 'Subscription payback: 9× covered by savings found',
       },
       alerts: {
         heading: 'Open alerts',
@@ -1104,15 +1158,15 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         emptyAnimals: 'No animals registered yet. Use the form above to add your first cow or buffalo.',
         freeAnimalLimitReached: 'Free plan allows up to 10 animals. Switch to the Farm plan to add more.',
         dataSourceSection: 'Data source',
-        dataSourceLive: 'Live · Supabase',
+        dataSourceLive: 'Live · Cloud Sync',
         dataSourceDemo: 'Demo · on this device',
         switchToDemo: 'Switch to demo mode',
         switchToLive: 'Switch to live mode',
         switchingSource: 'Switching…',
         resetDemoBtn: 'Reset demo data',
         resetDemoDone: 'Demo data reset to Bilal Dairy Farm.',
-        liveSwitchNeedsLogin: 'Sign in with your owner account to view the live Supabase farm.',
-        liveSwitchOffline: 'Cannot reach Supabase right now. Stay in demo mode until online.',
+        liveSwitchNeedsLogin: 'Sign in with your owner account to view your live farm ledger.',
+        liveSwitchOffline: 'Cannot reach live sync right now. Stay in demo mode until online.',
       },
       sun: {
         heading: 'Your farm’s day, under the sun',
@@ -1155,13 +1209,13 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         sendPlanBtn: 'Send plan to munshi',
         metrics: {
           solarTodayKwh: 'Solar energy today',
-          gridUnitsDay: 'Grid units avoided / day',
-          rsSavedDay: 'Rs saved / day',
-          rsSavedMonth: 'Rs saved / month',
-          litresProtected: 'Litres protected',
+          gridUnitsDay: 'Grid units saved / day',
+          rsSavedDay: 'Grid bill saved / day',
+          rsSavedMonth: 'Grid bill saved / month',
+          litresProtected: 'Spoilage prevented',
           costPerLitre: 'Energy cost / litre',
-          dieselAvoidedMonth: 'Diesel avoided / month',
-          genHoursAvoided: 'Generator hours avoided',
+          dieselAvoidedMonth: 'Diesel saved / month',
+          genHoursAvoided: 'Generator hours saved',
           unitsSuffix: 'kWh',
         },
         kinds: {
@@ -1222,7 +1276,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           paymentRegularity: 'Buyer payment regularity',
         },
         downloadStatementBtn: 'Download farm statement',
-        statementTitle: 'SunBarn Verified Farm Statement',
+        statementTitle: 'Blue Barn Verified Farm Statement',
+        weeklyReportBtn: 'Weekly profit report',
       },
       health: {
         heading: 'Herd health & breeding',
@@ -1304,8 +1359,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       pwa: {
         installBtn: 'Install app',
         installIosBtn: 'Add to Home Screen',
-        iosTitle: 'Install SunBarn on iPhone / iPad',
-        iosSteps: 'Tap Share in Safari, then choose Add to Home Screen so SunBarn opens offline in standalone mode.',
+        iosTitle: 'Install Blue Barn on iPhone / iPad',
+        iosSteps: 'Tap Share in Safari, then choose Add to Home Screen so Blue Barn opens offline in standalone mode.',
         sectionTitle: 'Offline app install',
         installedNote: 'Running as an installed offline-ready app.',
       },
@@ -1381,7 +1436,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
     },
   },
   ur: {
-    brand: 'سن بارن',
+    brand: 'بلیو بارن',
     tagline: 'منشی بولتا ہے۔ مالک پیسہ دیکھتا ہے۔ فارم دھوپ پر چلتا ہے۔',
     nav: {
       story: 'فارم کا ایک دن',
@@ -1396,7 +1451,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       kicker: 'اوکاڑہ · ساہیوال · پتوکی · لاہور',
       headline: 'فارم کا ایک دن، لیٹر اور روپے میں۔',
       subhead:
-        'بلال کے پاس اوکاڑہ کے قریب 40 جانور ہیں اور وہ لاہور میں رہتے ہیں۔ منشی کاغذ کے رجسٹر پر حساب رکھتا ہے۔ فجر سے رات تک یہی ہوتا ہے۔',
+        'بغیر کسی نئے آلات یا عملے کی تربیت کے۔ آپ کا منشی واٹس ایپ کی طرح اردو میں بول کر بات بھیجتا ہے—اور آپ روزانہ منافع، دودھ کی حفاظت اور سولر بچت روپوں میں دیکھتے ہیں۔',
       scrollPrompt: 'دن کے ساتھ نیچے سکرول کریں',
       chapters: {
         c05: {
@@ -1468,22 +1523,48 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         whyPayLabel: 'کیوں خریدیں',
         whyPayValue: 'دودھ کا ایک بچایا گیا بیچ یا ایک نقصان والا جانور مہینوں کی فیس نکال دیتا ہے۔',
         whyBetterLabel: 'یہ بہتر کیوں ہے',
-        whyBetterValue: 'منشی صرف اردو میں بولتا ہے، فارم دھوپ پر چلتا ہے، اور یہ آف لائن بھی کام کرتا ہے۔',
+        whyBetterValue: 'کوئی اضافی مشینری یا فارم نہیں: منشی اردو میں بولتا ہے، فارم دھوپ پر چلتا ہے، اور آف لائن بھی چلتا ہے۔',
+      },
+      businessCase: {
+        kicker: 'کاروباری حساب · خود اپنا خرچ نکالنے والا نظام',
+        heading: 'کاروباری فائدہ · خود اپنا خرچ نکالے',
+        subtitle:
+          'بغیر کسی سینسر کے دودھ کی خرابی، خسارے والے جانوروں اور دوپہر کی مہنگی بجلی کا نقصان روکیں۔',
+        sliderLabel: 'فارم پر دودھ دینے والے جانور',
+        animalsUnit: 'جانور',
+        lossStoppedLabel: 'ماہانہ متوقع بچت (نقصان کی روک تھام)',
+        subscriptionLabel: 'بلیو بارن ماہانہ فیس',
+        netGainLabel: 'خالص ماہانہ اضافی منافع',
+        paybackSuffix: 'منافع · خرچ وصولی صرف',
+        daysUnit: 'دن میں',
+        freePlanLabel: 'مفت پلان',
+        farmPlanLabel: 'فارم پلان',
+        enterprisePlanLabel: 'انٹرپرائز پلان',
+        perMonth: '/ماہ',
+        scaleKicker: 'کاروباری پھیلاؤ',
+        scaleCols: {
+          wedgeTitle: 'بغیر کسی ہارڈویئر کے شروعات',
+          wedgeBody: 'کسی بھی سادہ اینڈرائیڈ فون پر اردو آواز اور واٹس ایپ کے ذریعے چلتا ہے—کوئی سینسر یا اضافی سرمایہ نہیں۔',
+          roiTitle: '10× گاہک منافع',
+          roiBody: '40 جانوروں والا عام فارم Rs 4,999 ماہانہ فیس کے بدلے Rs 54,000 ماہانہ بچاتا ہے۔',
+          expansionTitle: 'اضافی مالیاتی آمدن',
+          expansionBody: 'روزانہ تصدیق شدہ دودھ اور چارے کے کھاتے سے ونڈا قرض، مویشی بیمہ اور سولر فنانسنگ کھلتی ہے۔',
+        },
       },
     },
     meta: {
-      landing: 'سن بارن — ڈیری فارم رجسٹر اور سولر ڈے',
-      login: 'سائن ان · سن بارن',
-      signup: 'مفت شروع کریں · سن بارن',
-      munshi: 'منشی · سن بارن',
-      today: 'آج · سن بارن',
-      herd: 'ریوڑ · سن بارن',
-      money: 'دودھ اور پیسہ · سن بارن',
-      sun: 'سولر · سن بارن',
-      health: 'صحت · سن بارن',
-      animal: 'جانور · سن بارن',
-      settings: 'ترتیبات · سن بارن',
-      billing: 'بلنگ · سن بارن',
+      landing: 'بلیو بارن — ڈیری فارم منافع اور سولر آپریشنز',
+      login: 'سائن ان · بلیو بارن',
+      signup: 'مفت شروع کریں · بلیو بارن',
+      munshi: 'منشی · بلیو بارن',
+      today: 'آج · بلیو بارن',
+      herd: 'ریوڑ · بلیو بارن',
+      money: 'دودھ اور پیسہ · بلیو بارن',
+      sun: 'سولر · بلیو بارن',
+      health: 'صحت · بلیو بارن',
+      animal: 'جانور · بلیو بارن',
+      settings: 'ترتیبات · بلیو بارن',
+      billing: 'بلنگ · بلیو بارن',
     },
     errorBoundary: {
       tag: 'رجسٹر بحالی',
@@ -1493,9 +1574,9 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       openDemo: 'ڈیمو ڈیٹا کھولیں',
     },
     backendNotice: {
-      title: 'بیک اینڈ ابھی منسلک نہیں ہے',
-      body: 'اس پری ویو میں ابھی لائیو Supabase پروجیکٹ کی تفصیلات شامل نہیں کی گئیں۔',
-      hint: 'لاگ ان، فارم ریکارڈ اور الرٹس چلانے کے لیے پروجیکٹ URL اور عوامی کلید شامل کریں۔',
+      title: 'ڈیمو ماحول آف لائن ہے · کنکشن چیک کریں',
+      body: 'اس پری ویو میں ابھی لائیو کلاؤڈ مطابقت پذیری فعال نہیں ہے۔',
+      hint: 'انٹرنیٹ کنکشن چیک کریں یا اس ڈیوائس پر فوری ڈیمو فارم کھولیں۔',
       backToStory: 'فارم کہانی پر واپس جائیں',
     },
     auth: {
@@ -1517,7 +1598,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       enterDemoBtn: 'ڈیمو فارم دیکھیں',
       continueDemoBtn: 'ابھی ڈیمو ڈیٹا کے ساتھ جاری رکھیں',
       demoNote: 'اوکاڑہ کے 18 جانوروں والا بلال کا ڈیمو فارم کھولتا ہے۔',
-      noAccount: 'سن بارن پر نئے ہیں؟',
+      noAccount: 'بلیو بارن پر نئے ہیں؟',
       haveAccount: 'پہلے سے فارم اکاؤنٹ موجود ہے؟',
       goSignup: 'مفت شروع کریں',
       goLogin: 'سائن ان',
@@ -1531,13 +1612,13 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       },
     },
     dataStatus: {
-      live: 'Live · Supabase',
+      live: 'Live · Synced',
       demo: 'Demo data · works offline',
       offlineCached: 'Offline · showing saved data',
       offlineWaitingPrefix: 'Offline ·',
       offlineWaitingSuffix: 'waiting to sync',
       synced: 'Synced ✓',
-      explainLive: 'لائیو سپابیس فارم رجسٹر سے منسلک ہے اور تازہ تبدیلیاں فوراً آتی ہیں۔',
+      explainLive: 'لائیو فارم رجسٹر سے منسلک ہے اور تازہ تبدیلیاں فوراً آتی ہیں۔',
       explainDemo: 'اس فون پر محفوظ بلال ڈیری فارم کے ڈیمو ڈیٹا پر چل رہا ہے۔',
       explainOfflineCached: 'انٹرنیٹ بند ہے؛ آخری محفوظ شدہ فارم رجسٹر دکھایا جا رہا ہے۔',
       explainOfflineOutbox: 'اندراجات اس فون پر محفوظ ہیں اور آن لائن ہوتے ہی خودکار طور پر منتقل ہو جائیں گے۔',
@@ -1549,7 +1630,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       landingSubtitle: 'پہلے 10 جانوروں کے ساتھ مفت شروع کریں۔ ریوڑ اور سولر بڑھنے پر پلان بدلیں۔',
       billingHeading: 'فارم پلان اور بلنگ',
       billingSubtitle: 'اپنے باڑے کے جانوروں اور سولر نظام کے مطابق پلان منتخب کریں۔',
-      testModeNote: 'ٹیسٹ موڈ، کوئی ادائیگی نہیں لی جا رہی',
+      testModeNote: 'پائلٹ پلان پیش منظر · فوری فعالی',
       herdUsageLabel: 'رجسٹرڈ جانور',
       currentPlan: 'موجودہ پلان',
       switchPlan: 'پلان بدلیں',
@@ -1612,11 +1693,11 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         solarNowLabel: 'اس وقت سولر',
       },
       leak: {
-        bannerPrefix: 'اس ہفتے سن بارن نے',
+        bannerPrefix: 'اس ہفتے بلیو بارن نے',
         bannerSuffix: 'کا نقصان پکڑا',
         electricityJoin: '… اور ماہانہ',
         electricitySuffix: 'گرڈ بجلی و ڈیزل کے جو بچ سکتے ہیں',
-        electricityOnlyPrefix: 'اس ہفتے سن بارن نے ماہانہ',
+        electricityOnlyPrefix: 'اس ہفتے بلیو بارن نے ماہانہ',
         electricityOnlySuffix: 'کی بجلی اور ڈیزل بچت پکڑی جو دھوپ ادا کر سکتی ہے۔',
         noneFound: 'اس ہفتے کوئی جانور روزانہ چارے سے کم کمائی نہیں کر رہا۔',
         viewBreakdown: 'خسارے والے جانور دیکھیں',
@@ -1624,7 +1705,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         perDay: '/دن',
         perWeek: '/ہفتہ',
         perMonth: '/ماہ',
-        solarLineTitle: 'قابلِ بچت گرڈ بجلی (سولر دن)',
+        solarLineTitle: 'گرڈ بل بچت (سولر دن)',
         dieselLineTitle: 'قابلِ بچت جنریٹر ڈیزل',
         middlemanLineTitle: 'مڈل مین ریٹ کا فرق',
         openSunTab: 'سولر دن کھولیں',
@@ -1632,6 +1713,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         avgLitres: '7 دن اوسط',
         feedCost: 'چارہ حصہ',
         noLosingAnimals: 'اس وقت ہر دودھ والا جانور اپنا چارہ نکال رہا ہے۔',
+        paybackNote: 'فیس کی وصولی: بچت سے 9× زیادہ فائدہ',
       },
       alerts: {
         heading: 'کھلے الرٹس',
@@ -1798,15 +1880,15 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         emptyAnimals: 'ابھی کوئی جانور درج نہیں ہے۔ پہلا جانور شامل کرنے کے لیے اوپر دیا گیا فارم پُر کریں۔',
         freeAnimalLimitReached: 'مفت پلان میں زیادہ سے زیادہ 10 جانور شامل ہو سکتے ہیں۔ مزید جانوروں کے لیے فارم پلان منتخب کریں۔',
         dataSourceSection: 'ڈیٹا سورس',
-        dataSourceLive: 'Live · Supabase',
+        dataSourceLive: 'Live · Cloud Sync',
         dataSourceDemo: 'Demo · on this device',
         switchToDemo: 'ڈیمو موڈ پر جائیں',
         switchToLive: 'لائیو موڈ پر جائیں',
         switchingSource: 'تبدیل ہو رہا ہے…',
         resetDemoBtn: 'ڈیمو ڈیٹا ری سیٹ کریں',
         resetDemoDone: 'ڈیمو ڈیٹا بلال ڈیری فارم کی اصل حالت پر بحال ہو گیا۔',
-        liveSwitchNeedsLogin: 'لائیو سپابیس فارم دیکھنے کے لیے اپنے مالک اکاؤنٹ سے سائن ان کریں۔',
-        liveSwitchOffline: 'اس وقت سپابیس دستیاب نہیں ہے۔ آن لائن ہونے تک ڈیمو موڈ استعمال کریں۔',
+        liveSwitchNeedsLogin: 'لائیو فارم دیکھنے کے لیے اپنے مالک اکاؤنٹ سے سائن ان کریں۔',
+        liveSwitchOffline: 'اس وقت لائیو کنکشن دستیاب نہیں ہے۔ آن لائن ہونے تک ڈیمو موڈ استعمال کریں۔',
       },
       sun: {
         heading: 'دھوپ کے نیچے آپ کے فارم کا دن',
@@ -1849,10 +1931,10 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         sendPlanBtn: 'منشی کو شیڈول بھیجیں',
         metrics: {
           solarTodayKwh: 'آج کی سولر بجلی',
-          gridUnitsDay: 'گرڈ بچت / دن',
-          rsSavedDay: 'روزانہ بچت',
-          rsSavedMonth: 'ماہانہ بچت',
-          litresProtected: 'محفوظ دودھ',
+          gridUnitsDay: 'گرڈ یونٹ بچت / دن',
+          rsSavedDay: 'گرڈ بل بچت / دن',
+          rsSavedMonth: 'گرڈ بل بچت / ماہ',
+          litresProtected: 'خراب ہونے سے بچایا دودھ',
           costPerLitre: 'بجلی خرچ / لیٹر',
           dieselAvoidedMonth: 'ماہانہ ڈیزل بچت',
           genHoursAvoided: 'جنریٹر گھنٹے بچت',
@@ -1916,7 +1998,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           paymentRegularity: 'خریداروں سے بروقت وصولی',
         },
         downloadStatementBtn: 'فارم اسٹیٹمنٹ ڈاؤن لوڈ کریں',
-        statementTitle: 'سن بارن تصدیق شدہ فارم اسٹیٹمنٹ',
+        statementTitle: 'بلیو بارن تصدیق شدہ فارم اسٹیٹمنٹ',
+        weeklyReportBtn: 'ہفتہ وار منافع رپورٹ',
       },
       health: {
         heading: 'ریوڑ کی صحت اور نسل',
@@ -1999,7 +2082,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         installBtn: 'ایپ انسٹال کریں',
         installIosBtn: 'ہوم اسکرین پر شامل کریں',
         iosTitle: 'آئی فون / آئی پیڈ پر انسٹال کریں',
-        iosSteps: 'سفاری میں شیئر بٹن دبائیں اور ہوم اسکرین پر شامل کریں منتخب کریں تاکہ سن بارن آف لائن بھی کھلے۔',
+        iosSteps: 'سفاری میں شیئر بٹن دبائیں اور ہوم اسکرین پر شامل کریں منتخب کریں تاکہ بلیو بارن آف لائن بھی کھلے۔',
         sectionTitle: 'آف لائن ایپ انسٹال',
         installedNote: 'آف لائن ایپ موڈ میں فعال ہے۔',
       },

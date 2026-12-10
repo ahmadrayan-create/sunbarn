@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AiInsightCard } from '../components/AiInsightCard';
+import { FarmMilkTrend30 } from '../components/FarmMilkTrend30';
 import { FirstTimeGuide } from '../components/FirstTimeGuide';
 import { MessageComposer } from '../components/MessageComposer';
 import { OwnerBriefCard } from '../components/OwnerBriefCard';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { BellIcon, SunIcon } from '../components/Pictograms';
 import { SparkBar7 } from '../components/SparkBar7';
+import { WeeklyReportModal } from '../components/WeeklyReportModal';
 import { useLanguage } from '../context/LanguageContext';
 import {
   getFarmInsight,
@@ -89,6 +91,7 @@ export function OwnerDashboardPage() {
   } = useOwnerContext();
 
   const [leakOpen, setLeakOpen] = useState(false);
+  const [weeklyReportOpen, setWeeklyReportOpen] = useState(false);
   const [herdSort, setHerdSort] = useState<HerdSort>('loss');
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [alertError, setAlertError] = useState<string | null>(null);
@@ -322,6 +325,21 @@ export function OwnerDashboardPage() {
   return (
     <div className="space-y-10">
       <FirstTimeGuide />
+
+      {/* Top Farm Header Ribbon with Weekly Report Action */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-hairline">
+        <div className="font-mono-tabular text-xs text-muted">
+          <span>{farm.name} · {farm.district} · {animals.length} {t.app.herd.animalsUnit}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setWeeklyReportOpen(true)}
+          className="inline-flex items-center px-3.5 py-1.5 border border-ink bg-milk text-ink rounded-[2px] font-mono-tabular text-xs font-semibold hover:bg-butter-sun hover:border-ink transition-colors cursor-pointer"
+        >
+          <span>{t.app.money.weeklyReportBtn}</span>
+        </button>
+      </div>
+
       {/* 21:00 Nightly Owner Brief */}
       <OwnerBriefCard farm={farm} stats={briefStats} onFarmUpdated={setFarmLocal} />
 
@@ -375,6 +393,9 @@ export function OwnerDashboardPage() {
                 </Link>
               </p>
             )}
+            <p className="font-mono-tabular text-xs text-barn-blue font-medium">
+              {t.app.leak.paybackNote}
+            </p>
           </div>
 
           <button
@@ -560,6 +581,9 @@ export function OwnerDashboardPage() {
         </div>
         <MessageComposer animals={animals} onSaveRecords={handleOwnerQuickLog} />
       </section>
+
+      {/* 30-Day Milk Trend (Morning & Evening stacked + 7-day average) */}
+      <FarmMilkTrend30 records={records} />
 
       {/* Unresolved Alerts (including Overdue Vaccinations) */}
       <section className="space-y-4">
@@ -825,6 +849,17 @@ export function OwnerDashboardPage() {
           </table>
         </div>
       </section>
+
+      {/* AI Weekly Farm Economics & Production Report */}
+      <WeeklyReportModal
+        open={weeklyReportOpen}
+        onClose={() => setWeeklyReportOpen(false)}
+        farm={farm}
+        animals={animals}
+        records={records}
+        alerts={alerts}
+        loads={loads}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { ConfirmationCard } from './ConfirmationCard';
 import { ManualEntryForm } from './ManualEntryForm';
 import { CheckIcon, MicIcon } from './Pictograms';
 import { useLanguage } from '../context/LanguageContext';
-import { parseFarmMessage, type AiSource, type ParsedRecord } from '../services/ai';
+import { parseFarmMessage, readSlip, type AiSource, type ParsedRecord } from '../services/ai';
 import type { Animal } from '../types/farm';
 
 interface SpeechRecognitionAlternativeLike {
@@ -83,6 +83,11 @@ export function MessageComposer({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
 
+  const [slipThumbnail, setSlipThumbnail] = useState<string | null>(null);
+  const [slipText, setSlipText] = useState<string | null>(null);
+  const [slipIsDemo, setSlipIsDemo] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const [voiceLang, setVoiceLang] = useState<'ur-PK' | 'en-IN'>(() => {
@@ -101,6 +106,32 @@ export function MessageComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const speechSupported = Boolean(getSpeechRecognitionCtor());
+
+  const handleSlipFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setParsing(true);
+    setErrorMsg(null);
+    try {
+      const result = await readSlip(file, animals);
+      setSlipThumbnail(result.thumbnail_url || null);
+      setSlipText(result.slip_text || '');
+      setSlipIsDemo(Boolean(result.isDemoSample));
+      setParsedRecords(result.records);
+      setUnmatchedPhrases(result.unmatched_phrases);
+      setParseSource('gemini');
+      setText(result.slip_text || '');
+      setStage('confirm');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Couldn't read this photo. Type it or try a clearer photo.";
+      setManualNotice(msg);
+      setErrorMsg(msg);
+      setStage('manual');
+    } finally {
+      setParsing(false);
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -258,6 +289,9 @@ export function MessageComposer({
       const count = await onSaveRecords(text.trim(), parsedRecords);
       setSavedCount(count);
       setText('');
+      setSlipThumbnail(null);
+      setSlipText(null);
+      setSlipIsDemo(false);
       setParsedRecords([]);
       setUnmatchedPhrases([]);
       setStage('compose');
@@ -275,6 +309,9 @@ export function MessageComposer({
       const count = await onSaveRecords(text.trim() || summaryText, [record]);
       setSavedCount(count);
       setText('');
+      setSlipThumbnail(null);
+      setSlipText(null);
+      setSlipIsDemo(false);
       setStage('compose');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t.auth.errors.generic);
@@ -365,6 +402,38 @@ export function MessageComposer({
                 </div>
               )}
 
+              {/* Photo of slip button */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => void handleSlipFile(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={parsing}
+                className="min-h-[44px] px-3.5 py-2 border border-ink bg-milk-2 text-ink hover:bg-butter-sun rounded-[2px] font-mono-tabular text-xs font-medium cursor-pointer transition-colors flex items-center gap-2 shrink-0 disabled:opacity-50"
+                title="Photo of slip"
+              >
+                <svg
+                  className="w-4 h-4 text-barn-blue"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                >
+                  <path
+                    strokeLinecap="square"
+                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                  />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>Photo of slip</span>
+              </button>
+
               {listening && (
                 <span className="font-mono-tabular text-xs text-alert-red font-medium">
                   {t.composer.micListening}
@@ -404,18 +473,48 @@ export function MessageComposer({
       )}
 
       {stage === 'confirm' && (
-        <ConfirmationCard
-          sourceText={text}
-          records={parsedRecords}
-          unmatchedPhrases={unmatchedPhrases}
-          source={parseSource}
-          animals={animals}
-          saving={saving}
-          error={errorMsg}
-          onChangeRecords={setParsedRecords}
-          onConfirm={() => void handleConfirm()}
-          onEditMessage={handleEditMessage}
-        />
+        <div className="space-y-4">
+          {slipThumbnail && (
+            <div className="border border-hairline bg-milk-2 p-4 rounded-[2px] space-y-3">
+              <div className="flex items-center justify-between text-xs font-mono-tabular text-barn-blue">
+                <span className="font-medium">
+                  Read from photo by Gemini · check before saving
+                </span>
+                {slipIsDemo && (
+                  <span className="px-2 py-0.5 bg-butter-sun text-ink rounded-[2px] font-medium text-[11px]">
+                    Demo sample
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                <img
+                  src={slipThumbnail}
+                  alt="Slip thumbnail"
+                  className="w-20 h-20 object-cover border border-hairline rounded-[2px] shrink-0 bg-milk"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono-tabular text-xs text-muted mb-1">Slip text:</p>
+                  <p className="font-mono-tabular text-xs text-ink whitespace-pre-wrap bg-milk border border-hairline p-2 rounded-[2px]">
+                    {slipText}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <ConfirmationCard
+            sourceText={text}
+            records={parsedRecords}
+            unmatchedPhrases={unmatchedPhrases}
+            source={parseSource}
+            animals={animals}
+            saving={saving}
+            error={errorMsg}
+            onChangeRecords={setParsedRecords}
+            onConfirm={() => void handleConfirm()}
+            onEditMessage={handleEditMessage}
+          />
+        </div>
       )}
 
       {stage === 'manual' && (

@@ -50,13 +50,20 @@ export type FarmInsightTask =
   | 'alert_advice'
   | 'solar_explain'
   | 'animal_review'
-  | 'buyer_advice';
+  | 'buyer_advice'
+  | 'weekly_report';
 
 export interface FarmInsightResult {
   title: string;
   points: string[];
   urdu_message: string;
   source: AiSource;
+}
+
+export interface ReadSlipResult extends ParseMessageResult {
+  slip_text: string;
+  thumbnail_url?: string;
+  isDemoSample?: boolean;
 }
 
 const VALID_TYPES: RecordType[] = [
@@ -448,6 +455,63 @@ function buildFallbackInsight(
     urdu_message: `${animalName} کی خوراک اور آج کے دودھ کا وزن چیک کر کے درج کریں۔`,
     source: 'device',
   };
+
+  if (task === 'weekly_report') {
+    const thisW = (data.thisWeek as Record<string, number>) || {};
+    const lastW = (data.lastWeek as Record<string, number>) || {};
+    const losing = (data.losingAnimals as { name: string; rsPerDay: number }[]) || [];
+    const alertsCount = Number(data.openAlertsCount || 0);
+    const overdueVax = Number(data.overdueVaccinesCount || 0);
+    const calvings = Number(data.upcomingCalvingsCount || 0);
+    const solarSaved = Number(data.solarRsSavedMonth || 0);
+    const gawalaOwed = Number(data.gawalaOwed || 0);
+    const midGap = Number(data.middlemanGapMonth || 0);
+
+    const diffLitres = Math.round((thisW.litres || 0) - (lastW.litres || 0));
+    const litresTrend =
+      diffLitres >= 0
+        ? `+${diffLitres.toLocaleString('en-PK')} L vs last week`
+        : `${diffLitres.toLocaleString('en-PK')} L vs last week`;
+
+    if (language === 'ur') {
+      const topLoss = losing[0]
+        ? `${losing[0].name} (Rs ${Math.round(losing[0].rsPerDay)}/دن خسارہ)`
+        : 'کوئی جانور خسارے میں نہیں';
+      return {
+        title: 'ہفتہ وار فارم کارکردگی رپورٹ',
+        points: [
+          `اس ہفتے کل پیداوار ${Math.round(thisW.litres || 0).toLocaleString('en-PK')} لیٹر رہی (${litresTrend})، کل فروخت شدہ آمدن Rs ${Math.round(thisW.revenue || 0).toLocaleString('en-PK')}۔`,
+          `چارہ اور اخراجات Rs ${Math.round((thisW.feedCost || 0) + (thisW.expenses || 0)).toLocaleString('en-PK')} رہے، خالص منافع Rs ${Math.round(thisW.profit || 0).toLocaleString('en-PK')} بنتا ہے۔`,
+          `دودھ کی فی لیٹر لاگت Rs ${(thisW.costPerLitre || 0).toFixed(1)} رہی۔`,
+          `خسارے والے جانور: ${topLoss}۔`,
+          `صحت و ویکسینیشن: ${alertsCount} کھلے الرٹس، ${overdueVax} زیرِ التوا ٹیکے، اور آئندہ 30 دنوں میں ${calvings} بیاہٹ متوقع ہے۔`,
+          `سولر بچت: چھت کے سولر نے ماہانہ تقریباً Rs ${Math.round(solarSaved).toLocaleString('en-PK')} بجلی کا بل بچایا۔`,
+          `خریدار بقایا: گوالے کا واجب الادا بیلنس Rs ${Math.round(gawalaOwed).toLocaleString('en-PK')}، کولیکشن سینٹر سے موازنہ پر Rs ${Math.round(midGap).toLocaleString('en-PK')}/ماہ کا فرق۔`,
+        ],
+        urdu_message: `اس ہفتے کل ${Math.round(thisW.litres || 0)} لیٹر دودھ ہوا اور منافع Rs ${Math.round(thisW.profit || 0)} رہا۔ منشی صاحب، چارہ وقت پر دیں اور کھلے الرٹس حل کریں۔`,
+        source: 'device',
+      };
+    }
+
+    const topLossEn = losing[0]
+      ? `${losing[0].name} (losing Rs ${Math.round(losing[0].rsPerDay)}/day)`
+      : 'All milking animals covering daily feed cost';
+
+    return {
+      title: 'Weekly Farm Operating Report',
+      points: [
+        `Production logged ${Math.round(thisW.litres || 0).toLocaleString('en-PK')} L (${litresTrend}), generating Rs ${Math.round(thisW.revenue || 0).toLocaleString('en-PK')} in sellable milk.`,
+        `Feed & operating expenses totaled Rs ${Math.round((thisW.feedCost || 0) + (thisW.expenses || 0)).toLocaleString('en-PK')}, delivering net profit of Rs ${Math.round(thisW.profit || 0).toLocaleString('en-PK')}.`,
+        `Average cost of production stood at Rs ${(thisW.costPerLitre || 0).toFixed(1)} / litre.`,
+        `Ration check: ${topLossEn}.`,
+        `Herd health: ${alertsCount} open alerts, ${overdueVax} overdue vaccine batches, and ${calvings} upcoming calvings next 30 days.`,
+        `Solar energy: Farm plant captured an estimated Rs ${Math.round(solarSaved).toLocaleString('en-PK')}/month in avoided grid electricity.`,
+        `Buyer ledger: Gawala balance outstanding is Rs ${Math.round(gawalaOwed).toLocaleString('en-PK')} · middleman rate gap is Rs ${Math.round(midGap).toLocaleString('en-PK')}/month.`,
+      ],
+      urdu_message: `اس ہفتے کل ${Math.round(thisW.litres || 0)} لیٹر دودھ ہوا اور منافع Rs ${Math.round(thisW.profit || 0)} رہا۔ گوالے سے حساب کریں اور الرٹس چیک کریں۔`,
+      source: 'device',
+    };
+  }
 }
 
 export async function getFarmInsight(
@@ -503,3 +567,157 @@ export async function getFarmInsight(
     return buildFallbackInsight(task, data, language);
   }
 }
+
+export async function resizeImageToJpegBase64(
+  file: File,
+  maxDim = 1280,
+  quality = 0.7,
+): Promise<{ base64: string; dataUrl: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas rendering unavailable'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1] || dataUrl;
+        resolve({ base64, dataUrl });
+      };
+      img.onerror = () => reject(new Error('Failed to parse image for reading'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function readSlip(
+  file: File,
+  animals: Animal[],
+): Promise<ReadSlipResult> {
+  const resized = await resizeImageToJpegBase64(file, 1280, 0.7);
+
+  if (
+    getDataMode() === 'demo' ||
+    !supabase ||
+    !isBackendConnected() ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false)
+  ) {
+    // In demo mode, show a sample slip result (Wanda 2 bags Rs 8,400; Khal 1 bag Rs 4,400) labelled "Demo sample"
+    return {
+      language: 'ur',
+      records: [
+        {
+          type: 'feed',
+          animal_id: null,
+          animal_name: null,
+          litres: null,
+          session: null,
+          symptom: null,
+          medicine: null,
+          withdrawal_days: null,
+          item: 'Wanda',
+          quantity: 2,
+          unit: 'bori',
+          amount_pkr: 8400,
+          assumption: 'Rs 4,200/bag',
+          matched_phrase: 'Wanda 2 bags Rs 8,400',
+        },
+        {
+          type: 'feed',
+          animal_id: null,
+          animal_name: null,
+          litres: null,
+          session: null,
+          symptom: null,
+          medicine: null,
+          withdrawal_days: null,
+          item: 'Khal',
+          quantity: 1,
+          unit: 'bori',
+          amount_pkr: 4400,
+          assumption: 'Rs 4,400/bag',
+          matched_phrase: 'Khal 1 bag Rs 4,400',
+        },
+      ],
+      unmatched_phrases: [],
+      slip_text: 'Wanda 2 bags Rs 8,400\nKhal 1 bag Rs 4,400',
+      source: 'gemini',
+      isDemoSample: true,
+      thumbnail_url: resized.dataUrl,
+    };
+  }
+
+  try {
+    const { data, error } = await withTimeout(
+      supabase.functions.invoke('read-slip', {
+        body: {
+          image_base64: resized.base64,
+          mime_type: 'image/jpeg',
+          animals: animals.map((a) => ({
+            id: a.id,
+            name: a.name,
+            tag: a.tag,
+            kind: a.kind,
+          })),
+        },
+      }),
+      20000,
+      'Slip reader timed out',
+    );
+
+    if (error || !data || typeof data !== 'object') {
+      throw new Error("Couldn't read this photo. Type it or try a clearer photo.");
+    }
+
+    const payload = data as Record<string, unknown>;
+    const rawRecords = Array.isArray(payload.records)
+      ? (payload.records as Record<string, unknown>[])
+      : [];
+    const unmatched = Array.isArray(payload.unmatched_phrases)
+      ? payload.unmatched_phrases.filter(
+          (x): x is string => typeof x === 'string' && x.trim().length > 0,
+        )
+      : [];
+    const slipText = typeof payload.slip_text === 'string' ? payload.slip_text : '';
+
+    if (rawRecords.length === 0 && !slipText) {
+      throw new Error("Couldn't read this photo. Type it or try a clearer photo.");
+    }
+
+    return {
+      language: typeof payload.language === 'string' ? payload.language : 'ur',
+      records: rawRecords.map((item) => normalizeRecord(item, animals)),
+      unmatched_phrases: unmatched,
+      slip_text: slipText,
+      source: 'gemini',
+      thumbnail_url: resized.dataUrl,
+      isDemoSample: false,
+    };
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("Couldn't read this photo")) {
+      throw err;
+    }
+    throw new Error("Couldn't read this photo. Type it or try a clearer photo.");
+  }
+}
+

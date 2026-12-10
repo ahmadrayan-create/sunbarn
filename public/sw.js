@@ -120,7 +120,7 @@ async function handleNavigate(request) {
       (await cache.match('/')) ||
       (await caches.match('/index.html'));
     if (fallback) return fallback;
-    return new Response('Offline — SunBarn app shell unavailable.', {
+    return new Response('Offline — Blue Barn app shell unavailable.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
     });

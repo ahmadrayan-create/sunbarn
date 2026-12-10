@@ -379,7 +379,7 @@ export function OwnerLayout() {
                 to={item.to}
                 className={`py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'border-ink text-ink'
+                    ? 'border-azure-barn text-ink'
                     : 'border-transparent text-muted hover:text-ink'
                 }`}
               >

@@ -3,7 +3,7 @@ import { getWindowDateKeys, toLocalDateKey } from '../calc';
 import { createDemoSeed, type DemoDatabaseState } from './demoSeed';
 import type { Animal, Farm, FarmAlert, FarmLoad, FarmRecord } from '../../types/farm';
 
-const STORAGE_KEY = 'sunbarn.demo.v1';
+const STORAGE_KEY = 'sunbarn.demo.v2';
 const CHANNEL_NAME = 'sunbarn-demo';
 
 export interface DemoBroadcastEvent {
@@ -246,7 +246,7 @@ export async function getAnimals(farmId: string): Promise<Animal[]> {
   return [...state.animals].sort((a, b) => a.tag.localeCompare(b.tag));
 }
 
-export async function getRecentRecords(farmId: string, days = 8): Promise<FarmRecord[]> {
+export async function getRecentRecords(farmId: string, days = 31): Promise<FarmRecord[]> {
   const state = readState();
   if (state.farm.id !== farmId) return [];
   const cutoff = new Date();

@@ -1117,8 +1117,8 @@ export function SunDayView() {
             </div>
           </section>
 
-          {/* Before -> After Cost Breakdown */}
-          <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 sm:p-6">
+          {/* Before -> After Cost Breakdown + 30-Day Savings Estimate */}
+          <section className="border border-hairline bg-milk-2 rounded-[2px] p-5 sm:p-6 space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               <div>
                 <p className="text-xs text-muted mb-1">{t.app.sun.metrics.gridUnitsDay}</p>
@@ -1162,6 +1162,29 @@ export function SunDayView() {
                     : '0.0'}{' '}
                   h / day
                 </p>
+              </div>
+            </div>
+
+            {/* Rs saved over 30 days (estimate) */}
+            <div className="border border-grass/30 bg-grass/5 rounded-[2px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-wider font-mono-tabular text-grass font-semibold">
+                  {lang === 'ur' ? '30 دنوں کی تخمینی بچت' : 'Rs saved over 30 days (estimate)'}
+                </p>
+                <p className="font-display text-2xl sm:text-3xl font-medium text-grass mt-0.5">
+                  {formatPKR(viewMode === 'optimized' ? summaryMetrics.rsSavedMonth : 0)}
+                </p>
+                <p className="text-xs font-mono-tabular text-muted mt-1">
+                  {lang === 'ur'
+                    ? `سولر شفٹنگ اور جنریٹر کی بچت (${(farm.solar_kw * weatherFactor).toFixed(1)} kW پیک اور Rs ${farm.tariff_pkr}/kWh ٹیرف پر)`
+                    : `Solar load-shifting + diesel avoidance (${(farm.solar_kw * weatherFactor).toFixed(1)} kW peak · Rs ${farm.tariff_pkr}/kWh tariff)`}
+                </p>
+              </div>
+              <div className="text-right font-mono-tabular text-xs text-muted">
+                <span className="block font-semibold text-ink text-sm">
+                  ~{formatPKR(viewMode === 'optimized' ? summaryMetrics.rsSavedDay : 0)} / day
+                </span>
+                <span>{farm.solar_kw} kW solar installed</span>
               </div>
             </div>
           </section>

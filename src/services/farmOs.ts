@@ -30,12 +30,13 @@ export interface MilkDayPoint {
   total: number;
 }
 
-export function animalMilkSeries14(
+export function animalMilkSeries(
   animalId: string,
   records: FarmRecord[],
+  days: number = 14,
   referenceDate = new Date(),
 ): MilkDayPoint[] {
-  const keys = getWindowDateKeys(14, referenceDate);
+  const keys = getWindowDateKeys(days, referenceDate);
   const map = new Map<string, { morning: number; evening: number }>();
   for (const key of keys) {
     map.set(key, { morning: 0, evening: 0 });
@@ -67,6 +68,14 @@ export function animalMilkSeries14(
       total: Number((bucket.morning + bucket.evening).toFixed(1)),
     };
   });
+}
+
+export function animalMilkSeries14(
+  animalId: string,
+  records: FarmRecord[],
+  referenceDate = new Date(),
+): MilkDayPoint[] {
+  return animalMilkSeries(animalId, records, 14, referenceDate);
 }
 
 export interface AnimalBreedingSummary {

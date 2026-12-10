@@ -2,29 +2,22 @@ import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-export function SunBarnMark({ className = 'w-6 h-6', ...props }: IconProps) {
+export function BlueBarnMark({ className = 'w-6 h-6 shrink-0', ...props }: IconProps) {
   return (
     <svg
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      fill="none"
-      aria-hidden="true"
+      viewBox="0 0 100 100"
       className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
       {...props}
     >
-      <rect width="24" height="24" rx="2" fill="#F7F4EC" />
-      <path d="M7 14 A5 5 0 0 1 17 14 Z" fill="#E8C25A" />
-      <path
-        d="M3 15 L12 7 L21 15 M5.5 13 L5.5 20 L18.5 20 L18.5 13"
-        stroke="#1F2A24"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
+      <path d="M50 4L18 22L6 44V96H34V66H66V96H94V44L82 22L50 4Z" fill="#28A8F5" />
     </svg>
   );
 }
+
+export const SunBarnMark = BlueBarnMark;
 
 export function SunIcon({ className = 'w-5 h-5', ...props }: IconProps) {
   return (

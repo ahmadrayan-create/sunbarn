@@ -1,17 +1,14 @@
-# ☀ SunBarn: the dairy farm that runs on the sun
+# Blue Barn — Dairy Farm Profit & Solar Operations
 
-**The munshi talks. The owner sees money. The farm runs on the sun.**
+**Zero new hardware. Your munshi speaks Urdu voice notes; you see daily profit, milk safety, and solar savings in rupees.**
 
-SunBarn is a subscription platform for owners of 20 to 150 animal dairy farms in Pakistan. The farm manager (munshi) just speaks or types what happened in Urdu or Roman Urdu. AI turns it into records, the database raises alerts and blocks unsafe milk automatically, the owner sees profit per animal and money leaks live, and a Solar Command Center schedules the farm's machines around rooftop solar and load-shedding. It keeps working with no internet.
-
-**Live app:** https://sunbarn.vercel.app  ·  **Backup demo (works offline):** https://sunbarn.vercel.app/app?demo=1
-Built from scratch at **Air Webathon '26**, Air University Islamabad, 6 December 2026.
+Blue Barn is a subscription platform for owners of 20 to 150 animal dairy farms in Pakistan. The farm manager (munshi) speaks or types what happened in Urdu or Roman Urdu. Smart parsing turns it into structured ledger entries, automatic triggers block unsafe milk and flag sick animals, the owner sees profit per animal and monthly savings live, and Solar Farm Day schedules pumps and chillers around rooftop solar and load-shedding—even offline.
 
 | Try it | Credentials |
 |---|---|
-| Owner dashboard | Click **Enter demo farm**, or log in with `demo@sunbarn.pk` / `sunbarn-demo-2026` |
-| Munshi app (phone) | `https://sunbarn.vercel.app/m/OKARA1`, PIN `1234` |
-| Presenter mode | Press **P** in the owner app: a big QR for judges to scan |
+| Owner dashboard | Click **Enter demo farm**, or sign in with `demo@sunbarn.pk` / `sunbarn-demo-2026` |
+| Munshi app (phone) | `/m/OKARA1`, PIN `1234` |
+| Presenter mode | Press **P** in the owner app for a full-screen QR view |
 
 ---
 

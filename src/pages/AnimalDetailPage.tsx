@@ -19,6 +19,7 @@ import {
 import { insertOwnerRecords, upsertAnimal } from '../services/db';
 import {
   addDaysToDateKey,
+  animalMilkSeries,
   animalMilkSeries14,
   computeAnimalBreedingSummary,
 } from '../services/farmOs';
@@ -47,6 +48,7 @@ export function AnimalDetailPage() {
   const animal = animals.find((a) => a.id === id);
 
   const [status, setStatus] = useState<AnimalStatus>(animal?.status ?? 'milking');
+  const [chartDays, setChartDays] = useState<7 | 14 | 30>(14);
   const [holdUntil, setHoldUntil] = useState<string>(
     animal?.milk_hold_until ? animal.milk_hold_until.slice(0, 10) : '',
   );
@@ -75,9 +77,9 @@ export function AnimalDetailPage() {
   const today = new Date();
   const todayKey = toLocalDateKey(today);
 
-  const milk14 = useMemo(
-    () => (animal ? animalMilkSeries14(animal.id, records, today) : []),
-    [animal, records],
+  const milkSeries = useMemo(
+    () => (animal ? animalMilkSeries(animal.id, records, chartDays, today) : []),
+    [animal, records, chartDays],
   );
 
   const breeding = useMemo(
@@ -109,7 +111,7 @@ export function AnimalDetailPage() {
 
   const maxBarLitres = Math.max(
     10,
-    ...milk14.map((d) => Math.max(d.morning, d.evening)),
+    ...milkSeries.map((d) => Math.max(d.morning, d.evening)),
   );
 
   const formatCountdown = (days: number | null) => {
@@ -236,7 +238,7 @@ export function AnimalDetailPage() {
         {
           animal,
           animal_name: animal.name,
-          litres14: milk14,
+          litres14: milkSeries,
           profitPerDay: Math.round(netProfit),
           health: healthRecs.slice(0, 6),
           breeding,
@@ -316,10 +318,29 @@ export function AnimalDetailPage() {
         />
       )}
 
-      {/* 14-Day Morning vs Evening Milk Chart (Pure SVG) */}
+      {/* Morning vs Evening Milk Chart with 7 / 14 / 30 Days Switcher (Pure SVG) */}
       <section className="border border-hairline bg-milk rounded-[2px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-medium">{t.app.animalDetail.milkChartTitle}</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-lg font-medium">{t.app.animalDetail.milkChartTitle}</h2>
+            {/* 7 / 14 / 30 day range switcher */}
+            <div className="inline-flex border border-hairline bg-milk-2 p-0.5 rounded-[2px] font-mono-tabular text-xs">
+              {([7, 14, 30] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setChartDays(d)}
+                  className={`px-2.5 py-1 rounded-[2px] font-medium transition-colors cursor-pointer ${
+                    chartDays === d
+                      ? 'bg-ink text-milk shadow-xs'
+                      : 'text-ink hover:text-barn-blue'
+                  }`}
+                >
+                  {d}d
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex items-center gap-4 text-xs font-mono-tabular text-muted">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 bg-barn-blue inline-block rounded-[1px]" />
@@ -334,13 +355,21 @@ export function AnimalDetailPage() {
 
         <div className="overflow-x-auto">
           <svg
-            viewBox="0 0 700 170"
-            className="w-full min-w-[520px] h-44 block"
+            viewBox="0 0 760 170"
+            className="w-full min-w-[560px] h-44 block"
             role="img"
-            aria-label={t.app.animalDetail.milkChartTitle}
+            aria-label={`${chartDays}-day milk yield chart for ${animal.name}`}
           >
-            <line x1="28" y1="136" x2="690" y2="136" stroke="#D6CFC0" strokeWidth="1" />
-            <line x1="28" y1="76" x2="690" y2="76" stroke="#D6CFC0" strokeDasharray="3 3" strokeWidth="1" />
+            <line x1="28" y1="136" x2="750" y2="136" stroke="#D6CFC0" strokeWidth="1" />
+            <line
+              x1="28"
+              y1="76"
+              x2="750"
+              y2="76"
+              stroke="#D6CFC0"
+              strokeDasharray="3 3"
+              strokeWidth="1"
+            />
             <text x="4" y="139" fontSize="10" fill="#6C6F68" fontFamily="IBM Plex Mono, monospace">
               0
             </text>
@@ -351,12 +380,16 @@ export function AnimalDetailPage() {
               {Math.round(maxBarLitres)}
             </text>
 
-            {milk14.map((pt, idx) => {
-              const groupX = 36 + idx * 46;
-              const barW = 14;
+            {milkSeries.map((pt, idx) => {
+              const totalW = 710;
+              const slotW = totalW / chartDays;
+              const groupX = 36 + idx * slotW;
+              const barW = Math.max(3.5, Math.min(14, slotW * 0.38));
               const chartH = 118;
               const mH = (pt.morning / maxBarLitres) * chartH;
               const eH = (pt.evening / maxBarLitres) * chartH;
+              const shouldShowLabel =
+                chartDays === 7 ? true : chartDays === 14 ? idx % 2 === 0 : idx % 5 === 0;
 
               return (
                 <g key={pt.dateKey}>
@@ -370,7 +403,7 @@ export function AnimalDetailPage() {
                     <title>{`${pt.label} AM: ${pt.morning} L`}</title>
                   </rect>
                   <rect
-                    x={groupX + barW + 3}
+                    x={groupX + barW + 2}
                     y={136 - eH}
                     width={barW}
                     height={Math.max(1, eH)}
@@ -378,12 +411,12 @@ export function AnimalDetailPage() {
                   >
                     <title>{`${pt.label} PM: ${pt.evening} L`}</title>
                   </rect>
-                  {idx % 2 === 0 && (
+                  {shouldShowLabel && (
                     <text
                       x={groupX + barW}
                       y="156"
                       textAnchor="middle"
-                      fontSize="9.5"
+                      fontSize="9"
                       fill="#6C6F68"
                       fontFamily="IBM Plex Mono, monospace"
                     >

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AiInsightCard } from '../components/AiInsightCard';
 import { useOwnerContext } from '../components/OwnerLayout';
 import { DropIcon } from '../components/Pictograms';
+import { WeeklyReportModal } from '../components/WeeklyReportModal';
 import { useLanguage } from '../context/LanguageContext';
 import { getFarmInsight, type FarmInsightResult } from '../services/ai';
 import { formatLitres, formatPKR, toLocalDateKey } from '../services/calc';
@@ -25,7 +26,7 @@ import type { FarmBuyer, MilkSession } from '../types/farm';
 
 export function MoneyPage() {
   const { lang, t } = useLanguage();
-  const { farm, animals, records, loads, setFarmLocal, appendRecordsLocal } = useOwnerContext();
+  const { farm, animals, records, alerts, loads, setFarmLocal, appendRecordsLocal } = useOwnerContext();
 
   const today = new Date();
   const todayKey = toLocalDateKey(today);
@@ -57,6 +58,7 @@ export function MoneyPage() {
   // AI buyer advice
   const [buyerAi, setBuyerAi] = useState<FarmInsightResult | null>(null);
   const [buyerAiLoading, setBuyerAiLoading] = useState(false);
+  const [weeklyReportOpen, setWeeklyReportOpen] = useState(false);
 
   // Milk totals per animal for today & yesterday
   const milkSheetRows = useMemo(() => {
@@ -115,6 +117,43 @@ export function MoneyPage() {
     void eveningLitresToday;
     return Math.round(plan.gridKwh * farm.tariff_pkr * 30);
   }, [farm, loads]);
+
+  // Calendar month vs 30-day baseline calculation
+  const currentMonthPnL = useMemo(() => {
+    if (!farm) return null;
+    const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const dayCount = Math.max(1, today.getDate());
+    const firstKey = toLocalDateKey(firstOfMonth);
+    let monthLitres = 0;
+    let monthRevenue = 0;
+    let monthFeed = 0;
+    let monthExpenses = 0;
+
+    for (const rec of records) {
+      const k = toLocalDateKey(rec.created_at);
+      if (k < firstKey || k > todayKey) continue;
+      if (rec.type === 'milk') monthLitres += Number(rec.litres ?? 0);
+      else if (rec.type === 'sale') monthRevenue += Number(rec.amount_pkr ?? 0);
+      else if (rec.type === 'feed') monthFeed += Number(rec.amount_pkr ?? 0);
+      else if (rec.type === 'expense') monthExpenses += Number(rec.amount_pkr ?? 0);
+    }
+    const scaledRev =
+      monthRevenue > 0 ? monthRevenue : monthLitres * Number(farm.milk_price_pkr || 0);
+    const scaledEnergy = Math.round((monthlyGridEnergyRs / 30) * dayCount);
+    const net = scaledRev - monthFeed - monthExpenses - scaledEnergy;
+    const costPerL =
+      monthLitres > 0 ? (monthFeed + monthExpenses + scaledEnergy) / monthLitres : 0;
+    return {
+      dayCount,
+      litres: monthLitres,
+      revenue: scaledRev,
+      feed: monthFeed,
+      expenses: monthExpenses,
+      energy: scaledEnergy,
+      netProfit: net,
+      costPerLitre: costPerL,
+    };
+  }, [farm, records, today, todayKey, monthlyGridEnergyRs]);
 
   const pnl = useMemo(() => {
     if (!farm) return null;
@@ -362,15 +401,24 @@ export function MoneyPage() {
 
   return (
     <div className="space-y-12">
-      <div className="no-print">
-        <div className="flex items-center gap-2.5 text-barn-blue mb-1.5">
-          <DropIcon className="w-5 h-5" />
-          <span className="font-mono-tabular text-xs text-muted">
-            {farm.milk_price_pkr} PKR/L
-          </span>
+      <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5 text-barn-blue mb-1.5">
+            <DropIcon className="w-5 h-5" />
+            <span className="font-mono-tabular text-xs text-muted">
+              {farm.milk_price_pkr} PKR/L
+            </span>
+          </div>
+          <h1 className="text-display-sm font-medium">{t.app.money.heading}</h1>
+          <p className="text-sm text-muted mt-1 max-w-2xl">{t.app.money.subheading}</p>
         </div>
-        <h1 className="text-display-sm font-medium">{t.app.money.heading}</h1>
-        <p className="text-sm text-muted mt-1 max-w-2xl">{t.app.money.subheading}</p>
+        <button
+          type="button"
+          onClick={() => setWeeklyReportOpen(true)}
+          className="inline-flex items-center px-4 py-2 border border-ink bg-milk text-ink rounded-[2px] font-mono-tabular text-xs font-semibold hover:bg-butter-sun hover:border-ink transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+        >
+          <span>{t.app.money.weeklyReportBtn}</span>
+        </button>
       </div>
 
       {/* a) Today's Milk Sheet */}
@@ -834,41 +882,110 @@ export function MoneyPage() {
         </div>
       </section>
 
-      {/* d) This Month's P&L + e) Credit Score (0-900) */}
+      {/* d) This Month vs Last 30 Days Comparison + e) Credit Score (0-900) */}
       <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-8">
         <section className="lg:col-span-6 border border-hairline bg-milk rounded-[2px] p-6 space-y-4">
-          <h2 className="text-lg font-medium">{t.app.money.pnlTitle}</h2>
-          <div className="divide-y divide-hairline font-mono-tabular text-sm">
-            <div className="py-3 flex items-center justify-between">
-              <span className="text-muted">{t.app.money.pnlRevenue}</span>
-              <span className="text-grass font-medium">{formatPKR(pnl.milkRevenue)}</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3">
+            <div>
+              <h2 className="text-lg font-medium">
+                {lang === 'ur' ? 'اس مہینے بمقابلہ پچھلے 30 دن' : 'This Month vs Last 30 Days'}
+              </h2>
+              <p className="text-xs text-muted">
+                {lang === 'ur'
+                  ? `یکم سے آج تک (${currentMonthPnL?.dayCount ?? 1} دن) بمقابلہ پچھلے 30 دن`
+                  : `Month-to-date (${currentMonthPnL?.dayCount ?? 1}d) vs 30-day baseline`}
+              </p>
             </div>
-            <div className="py-3 flex items-center justify-between">
-              <span className="text-muted">{t.app.money.pnlFeed}</span>
-              <span>−{formatPKR(pnl.feedCost)}</span>
-            </div>
-            <div className="py-3 flex items-center justify-between">
-              <span className="text-muted">{t.app.money.pnlExpenses}</span>
-              <span>−{formatPKR(pnl.otherExpenses)}</span>
-            </div>
-            <div className="py-3 flex items-center justify-between">
-              <span className="text-muted">{t.app.money.pnlGridEnergy}</span>
-              <span>−{formatPKR(pnl.gridEnergyCost)}</span>
-            </div>
-            <div className="py-3.5 flex items-center justify-between text-base font-semibold">
-              <span>{t.app.money.pnlNetProfit}</span>
-              <span className={pnl.netProfit < 0 ? 'text-alert-red' : 'text-grass'}>
-                {formatPKR(pnl.netProfit)}
-              </span>
-            </div>
-            <div className="py-2.5 flex items-center justify-between text-xs text-muted">
-              <span>{t.app.money.pnlCostPerLitre}</span>
-              <span>{formatPKR(pnl.costPerLitre)}/L</span>
-            </div>
-            <div className="py-2.5 flex items-center justify-between text-xs text-muted">
-              <span>{t.app.money.pnlProfitPerAnimalDay}</span>
-              <span>{formatPKR(pnl.profitPerAnimalPerDay)}</span>
-            </div>
+            <span className="font-mono-tabular text-xs text-muted bg-milk-2 px-2 py-0.5 rounded-[2px] border border-hairline">
+              30d total: {formatLitres(pnl.totalLitres30)}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse font-mono-tabular text-sm">
+              <thead>
+                <tr className="border-b border-hairline text-xs text-muted">
+                  <th className="py-2 pe-2 font-normal">Metric</th>
+                  <th className="py-2 px-2 font-normal text-end">
+                    This Month ({currentMonthPnL?.dayCount ?? 1}d)
+                  </th>
+                  <th className="py-2 ps-2 font-normal text-end">Last 30 Days</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                <tr className="hover:bg-milk-2/40">
+                  <td className="py-2.5 pe-2 text-muted text-xs sm:text-sm">Milk Yield</td>
+                  <td className="py-2.5 px-2 text-end font-medium">
+                    {formatLitres(currentMonthPnL?.litres ?? 0)}
+                  </td>
+                  <td className="py-2.5 ps-2 text-end font-medium">
+                    {formatLitres(pnl.totalLitres30)}
+                  </td>
+                </tr>
+                <tr className="hover:bg-milk-2/40">
+                  <td className="py-2.5 pe-2 text-muted text-xs sm:text-sm">{t.app.money.pnlRevenue}</td>
+                  <td className="py-2.5 px-2 text-end text-grass font-medium">
+                    {formatPKR(currentMonthPnL?.revenue ?? 0)}
+                  </td>
+                  <td className="py-2.5 ps-2 text-end text-grass font-medium">
+                    {formatPKR(pnl.milkRevenue)}
+                  </td>
+                </tr>
+                <tr className="hover:bg-milk-2/40">
+                  <td className="py-2.5 pe-2 text-muted text-xs sm:text-sm">{t.app.money.pnlFeed}</td>
+                  <td className="py-2.5 px-2 text-end">
+                    −{formatPKR(currentMonthPnL?.feed ?? 0)}
+                  </td>
+                  <td className="py-2.5 ps-2 text-end">
+                    −{formatPKR(pnl.feedCost)}
+                  </td>
+                </tr>
+                <tr className="hover:bg-milk-2/40">
+                  <td className="py-2.5 pe-2 text-muted text-xs sm:text-sm">{t.app.money.pnlExpenses}</td>
+                  <td className="py-2.5 px-2 text-end">
+                    −{formatPKR(currentMonthPnL?.expenses ?? 0)}
+                  </td>
+                  <td className="py-2.5 ps-2 text-end">
+                    −{formatPKR(pnl.otherExpenses)}
+                  </td>
+                </tr>
+                <tr className="hover:bg-milk-2/40">
+                  <td className="py-2.5 pe-2 text-muted text-xs sm:text-sm">{t.app.money.pnlGridEnergy}</td>
+                  <td className="py-2.5 px-2 text-end">
+                    −{formatPKR(currentMonthPnL?.energy ?? 0)}
+                  </td>
+                  <td className="py-2.5 ps-2 text-end">
+                    −{formatPKR(pnl.gridEnergyCost)}
+                  </td>
+                </tr>
+                <tr className="border-t-2 border-hairline font-semibold">
+                  <td className="py-3 pe-2">{t.app.money.pnlNetProfit}</td>
+                  <td
+                    className={`py-3 px-2 text-end ${
+                      (currentMonthPnL?.netProfit ?? 0) < 0 ? 'text-alert-red' : 'text-grass'
+                    }`}
+                  >
+                    {formatPKR(currentMonthPnL?.netProfit ?? 0)}
+                  </td>
+                  <td
+                    className={`py-3 ps-2 text-end ${
+                      pnl.netProfit < 0 ? 'text-alert-red' : 'text-grass'
+                    }`}
+                  >
+                    {formatPKR(pnl.netProfit)}
+                  </td>
+                </tr>
+                <tr className="text-xs text-muted">
+                  <td className="py-2 pe-2">{t.app.money.pnlCostPerLitre}</td>
+                  <td className="py-2 px-2 text-end">
+                    {formatPKR(currentMonthPnL?.costPerLitre ?? 0)}/L
+                  </td>
+                  <td className="py-2 ps-2 text-end">
+                    {formatPKR(pnl.costPerLitre)}/L
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
@@ -962,6 +1079,17 @@ export function MoneyPage() {
           </div>
         </div>
       </section>
+
+      {/* AI Weekly Farm Economics & Production Report */}
+      <WeeklyReportModal
+        open={weeklyReportOpen}
+        onClose={() => setWeeklyReportOpen(false)}
+        farm={farm}
+        animals={animals}
+        records={records}
+        alerts={alerts}
+        loads={loads}
+      />
     </div>
   );
 }

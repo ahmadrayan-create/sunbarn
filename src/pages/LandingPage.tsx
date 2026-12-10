@@ -5,6 +5,7 @@ import { Clock } from '../components/Clock';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { BellIcon, DropIcon, PlugIcon, SunBarnMark, SunIcon, TagIcon } from '../components/Pictograms';
 import { PricingRegister } from '../components/PricingRegister';
+import { RoiCalculator } from '../components/RoiCalculator';
 import { SunArc } from '../components/SunArc';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
@@ -161,7 +162,11 @@ export function LandingPage() {
                 key={time}
                 href={`#chapter-${time.replace(':', '')}`}
                 className={`font-mono-tabular whitespace-nowrap shrink-0 transition-opacity duration-200 hover:opacity-100 ${
-                  activeChapter === idx ? 'underline underline-offset-4 opacity-100' : 'opacity-65'
+                  activeChapter === idx
+                    ? `underline decoration-2 underline-offset-4 opacity-100 font-semibold ${
+                        isNight ? 'decoration-azure-barn text-milk' : 'decoration-azure-barn text-barn-blue'
+                      }`
+                    : 'opacity-65'
                 }`}
               >
                 {time}
@@ -266,8 +271,12 @@ export function LandingPage() {
                   <a
                     key={time}
                     href={`#chapter-${time.replace(':', '')}`}
-                    className={`flex items-center justify-between py-1 text-xs font-mono-tabular transition-opacity ${
-                      activeChapter === idx ? 'opacity-100 font-semibold' : 'opacity-50 hover:opacity-80'
+                    className={`flex items-center justify-between py-1 ps-2.5 border-s-2 text-xs font-mono-tabular transition-all ${
+                      activeChapter === idx
+                        ? `opacity-100 font-semibold border-azure-barn ${
+                            isNight ? 'text-milk' : 'text-barn-blue'
+                          }`
+                        : 'border-transparent opacity-50 hover:opacity-80'
                     }`}
                   >
                     <span>{time}</span>
@@ -301,29 +310,91 @@ export function LandingPage() {
               <h2 className="text-display-sm font-medium mb-4">{ch.c05.title}</h2>
               <p className={`text-base leading-relaxed mb-6 ${textSecondary}`}>{ch.c05.body}</p>
 
-              {/* Torn Register Line + 6 Missed Calls */}
-              <div className={`border ${surfaceBox} rounded-[2px] p-6 shadow-sm register-ruled-paper my-4 space-y-4`}>
-                <div className="flex items-center justify-between gap-4 pb-3 border-b border-hairline">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-alert-red" />
-                    <span className="font-mono-tabular text-xs uppercase tracking-wider text-muted font-medium">
-                      {ch.c05.registerHeader}
-                    </span>
+              {/* Munshi Paper Register Demonstration Card */}
+              <div
+                className={`border ${
+                  isNight ? 'border-muted bg-ink/70' : 'border-hairline bg-milk'
+                } rounded-[2px] p-5 sm:p-6 shadow-sm my-6 transition-colors`}
+              >
+                {/* Ledger Top Ribbon */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-hairline">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 bg-alert-red shrink-0" aria-hidden="true" />
+                    <div>
+                      <p className="font-mono-tabular text-xs uppercase tracking-wider text-muted font-medium">
+                        {ch.c05.registerHeader}
+                      </p>
+                      <p className="font-mono-tabular text-[11px] text-muted/80">
+                        Okara Parlour · Handwritten Log
+                      </p>
+                    </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-dawn border border-hairline rounded-[2px] text-alert-red font-mono-tabular text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-alert-red/10 border border-alert-red/30 rounded-[2px] text-alert-red font-mono-tabular text-xs font-semibold">
                     <BellIcon className="w-3.5 h-3.5 shrink-0" />
-                    {ch.c05.missedCalls}
+                    {ch.c05.missedCalls} · Owner in Lahore
                   </span>
                 </div>
-                <div className="font-mono-tabular text-sm text-ink space-y-2">
-                  <div className="flex items-center justify-between h-[40px] px-3 bg-milk/80 border border-hairline rounded-[2px]">
-                    <span className="font-medium">{ch.c05.registerLine1}</span>
-                    <span className="text-xs text-muted bg-milk-2 px-2 py-0.5 rounded-[2px]">05:14</span>
+
+                {/* Ledger Entries Table */}
+                <div className="mt-4 divide-y divide-hairline border-t border-b border-hairline bg-milk-2/30">
+                  <div className="py-2.5 px-3 grid grid-cols-12 items-center gap-2 font-mono-tabular text-[11px] uppercase tracking-wider text-muted">
+                    <span className="col-span-6 sm:col-span-5">Animal & Breed</span>
+                    <span className="col-span-3 text-right">Yield</span>
+                    <span className="col-span-3 sm:col-span-2 text-right">Time</span>
+                    <span className="hidden sm:block sm:col-span-2 text-right">Status</span>
                   </div>
-                  <div className="flex items-center justify-between h-[40px] px-3 bg-milk/80 border border-hairline rounded-[2px]">
-                    <span className="font-medium">{ch.c05.registerLine2}</span>
-                    <span className="text-xs text-muted bg-milk-2 px-2 py-0.5 rounded-[2px]">05:28</span>
+
+                  {/* Row 1 */}
+                  <div className="py-3 px-3 grid grid-cols-12 items-center gap-2 font-mono-tabular text-sm">
+                    <div className="col-span-6 sm:col-span-5 flex items-center gap-2 min-w-0">
+                      <span className="inline-block px-1.5 py-0.5 bg-milk border border-hairline rounded-[2px] text-xs font-semibold text-muted shrink-0">
+                        #01
+                      </span>
+                      <span className="font-medium text-ink truncate">
+                        {ch.c05.registerLine1.split('—')[0]?.trim() || 'Noori (Nili-Ravi)'}
+                      </span>
+                    </div>
+                    <div className="col-span-3 text-right font-semibold text-ink">
+                      {ch.c05.registerLine1.split('—')[1]?.trim() || '11.5 L'}
+                    </div>
+                    <div className="col-span-3 sm:col-span-2 text-right text-xs text-muted">
+                      05:14
+                    </div>
+                    <div className="hidden sm:block sm:col-span-2 text-right text-[11px] text-muted italic">
+                      Trapped on paper
+                    </div>
                   </div>
+
+                  {/* Row 2 */}
+                  <div className="py-3 px-3 grid grid-cols-12 items-center gap-2 font-mono-tabular text-sm">
+                    <div className="col-span-6 sm:col-span-5 flex items-center gap-2 min-w-0">
+                      <span className="inline-block px-1.5 py-0.5 bg-milk border border-hairline rounded-[2px] text-xs font-semibold text-muted shrink-0">
+                        #07
+                      </span>
+                      <span className="font-medium text-ink truncate">
+                        {ch.c05.registerLine2.split('—')[0]?.trim() || 'Chandni (Sahiwal)'}
+                      </span>
+                    </div>
+                    <div className="col-span-3 text-right font-semibold text-ink">
+                      {ch.c05.registerLine2.split('—')[1]?.trim() || '9.0 L'}
+                    </div>
+                    <div className="col-span-3 sm:col-span-2 text-right text-xs text-muted">
+                      05:28
+                    </div>
+                    <div className="hidden sm:block sm:col-span-2 text-right text-[11px] text-muted italic">
+                      Trapped on paper
+                    </div>
+                  </div>
+                </div>
+
+                {/* The Farm Reality Footnote */}
+                <div className="mt-3.5 pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono-tabular text-muted">
+                  <span className="flex items-center gap-1.5 text-alert-red font-medium">
+                    <span>⚠</span> 38 animals still unmilked · Penicillin hold status unknown
+                  </span>
+                  <span className="text-[11px] text-muted">
+                    Paper never syncs to Lahore
+                  </span>
                 </div>
               </div>
             </article>
@@ -509,7 +580,12 @@ export function LandingPage() {
               </dl>
             </article>
 
-            {/* Pricing Register after 21:00 chapter */}
+            {/* The Business Case & Venture Scale Ledger right before Pricing */}
+            <article id="business-case" className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}>
+              <RoiCalculator nightMode={isNight} />
+            </article>
+
+            {/* Pricing Register */}
             <article id="pricing" className={`pt-4 pb-14 border-b ${ruleBorder} scroll-mt-24`}>
               <p className={`font-mono-tabular text-xs mb-3 ${textSecondary}`}>
                 {t.pricing.landingKicker}

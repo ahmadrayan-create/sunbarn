@@ -537,7 +537,7 @@ export async function getAnimals(farmId: string): Promise<Animal[]> {
   }
 }
 
-export async function getRecentRecords(farmId: string, days = 8): Promise<FarmRecord[]> {
+export async function getRecentRecords(farmId: string, days = 31): Promise<FarmRecord[]> {
   if (getDataMode() === 'demo') {
     return demoStore.getRecentRecords(farmId, days);
   }
