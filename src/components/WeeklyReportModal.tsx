@@ -184,7 +184,7 @@ export function WeeklyReportModal({
   const shareText = report
     ? `${report.title}\n\n` +
       report.points.map((p, i) => `${i + 1}. ${p}`).join('\n\n') +
-      `\n\n— Blue Barn`
+      `\n\n— SunBarn Farm OS`
     : '';
 
   const munshiText = report ? report.urdu_message : '';

@@ -12,6 +12,7 @@ import { AnimalDetailPage } from './pages/AnimalDetailPage';
 import { BillingPage } from './pages/BillingPage';
 import { HealthPage } from './pages/HealthPage';
 import { HerdPage } from './pages/HerdPage';
+import { HowItWorksPage } from './pages/HowItWorksPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { MoneyPage } from './pages/MoneyPage';
@@ -48,6 +49,7 @@ export default function App() {
               <Suspense fallback={<RegisterRouteFallback />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/how-it-works" element={<HowItWorksPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/m" element={<Navigate to="/m/OKARA1" replace />} />

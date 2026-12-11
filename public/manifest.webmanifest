@@ -1,8 +1,8 @@
 {
   "id": "/app",
-  "name": "Blue Barn",
-  "short_name": "Blue Barn",
-  "description": "Zero new hardware. Daily dairy profit, milk safety, and solar savings in rupees.",
+  "name": "SunBarn",
+  "short_name": "SunBarn",
+  "description": "The munshi talks. The owner sees money. The farm runs on the sun.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

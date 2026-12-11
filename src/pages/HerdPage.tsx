@@ -397,8 +397,9 @@ export function HerdPage() {
               <button
                 key={key}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setFilter(key)}
-                className={`min-h-[40px] px-3 py-1.5 border rounded-[2px] text-xs font-mono-tabular cursor-pointer transition-colors whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1.5 border rounded-[2px] text-xs font-mono-tabular cursor-pointer transition-colors whitespace-nowrap ${
                   active
                     ? 'border-ink bg-ink text-milk'
                     : 'border-hairline bg-milk text-ink hover:border-ink'

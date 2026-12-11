@@ -52,9 +52,9 @@ export function LoginPage() {
   }, [navigate]);
 
   const openLocalDemo = () => {
-    setDataMode('demo', false);
+    setDataMode('demo', true);
     setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
-    navigate('/app');
+    navigate('/app?demo=1');
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -101,41 +101,8 @@ export function LoginPage() {
     }
   };
 
-  const handleDemo = async () => {
-    setError(null);
-    setDemoLoading(true);
-
-    if (
-      !supabase ||
-      getDataMode() === 'demo' ||
-      (typeof navigator !== 'undefined' && navigator.onLine === false)
-    ) {
-      openLocalDemo();
-      setDemoLoading(false);
-      return;
-    }
-
-    try {
-      const { error: authError } = await withTimeout(
-        supabase.auth.signInWithPassword({
-          email: 'demo@sunbarn.pk',
-          password: 'sunbarn-demo-2026',
-        }),
-        5000,
-        'Demo sign-in timed out',
-      );
-      if (authError) {
-        openLocalDemo();
-        return;
-      }
-      clearDemoSession();
-      setDataMode('live', false);
-      navigate('/app');
-    } catch {
-      openLocalDemo();
-    } finally {
-      setDemoLoading(false);
-    }
+  const handleDemo = () => {
+    openLocalDemo();
   };
 
   return (
@@ -203,7 +170,7 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading || demoLoading}
+              disabled={loading}
               className="w-full min-h-[44px] px-5 py-2.5 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors duration-200 cursor-pointer disabled:opacity-60"
             >
               {loading ? t.auth.signingIn : t.auth.signInBtn}
@@ -214,10 +181,9 @@ export function LoginPage() {
             <button
               type="button"
               onClick={handleDemo}
-              disabled={loading || demoLoading}
-              className="w-full min-h-[44px] px-5 py-2.5 border border-ink bg-milk-2 text-ink rounded-[2px] text-base font-medium hover:bg-butter-sun transition-colors duration-200 cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] px-5 py-2.5 border border-ink bg-milk-2 text-ink rounded-[2px] text-sm sm:text-base font-medium hover:bg-butter-sun transition-colors duration-200 cursor-pointer"
             >
-              {demoLoading ? t.landing.closing.enteringDemo : t.auth.enterDemoBtn}
+              Continue without account (Instant Demo) → /app?demo=1
             </button>
             <p className="text-xs text-muted">{t.auth.demoNote}</p>
           </div>

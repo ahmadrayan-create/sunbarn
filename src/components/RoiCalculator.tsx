@@ -62,7 +62,7 @@ export function RoiCalculator({ nightMode = false }: RoiCalculatorProps) {
             step={1}
             value={animals}
             onChange={(e) => setAnimals(Number(e.target.value))}
-            className="w-full h-2 accent-azure-barn cursor-pointer"
+            className="w-full h-2 accent-barn-blue cursor-pointer"
           />
           <div className={`flex items-center justify-between font-mono-tabular text-[11px] ${textSecondary}`}>
             <span>10 {bc.animalsUnit}</span>

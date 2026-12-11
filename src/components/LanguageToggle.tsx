@@ -29,6 +29,7 @@ export function LanguageToggle({ nightMode = false, onAfterChange }: LanguageTog
     >
       <button
         type="button"
+        aria-pressed={lang === 'en'}
         onClick={() => handleSelect('en')}
         className={`px-3 min-h-[44px] text-xs font-mono-tabular whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
           lang === 'en' ? activeClass : idleClass
@@ -38,6 +39,7 @@ export function LanguageToggle({ nightMode = false, onAfterChange }: LanguageTog
       </button>
       <button
         type="button"
+        aria-pressed={lang === 'ur'}
         onClick={() => handleSelect('ur')}
         className={`px-3 min-h-[44px] text-xs whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
           lang === 'ur' ? activeClass : idleClass

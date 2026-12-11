@@ -277,6 +277,22 @@ export function MunshiPage() {
                 ))}
               </div>
 
+              <div className="flex items-center justify-between text-xs font-mono-tabular pt-1">
+                <span className="text-muted">Demo PIN: 1234</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const d: [string, string, string, string] = ['1', '2', '3', '4'];
+                    setDigits(d);
+                    setPinError(null);
+                    void attemptJoin(normalizedCode, '1234');
+                  }}
+                  className="min-h-[44px] px-2 inline-flex items-center text-barn-blue underline hover:text-ink cursor-pointer font-medium"
+                >
+                  Fill Demo PIN (1234)
+                </button>
+              </div>
+
               {pinError && (
                 <p className="text-sm text-alert-red font-medium" role="alert">
                   {pinError}
@@ -296,7 +312,7 @@ export function MunshiPage() {
 
         <footer className="max-w-md w-full mx-auto pt-4 border-t border-hairline text-xs font-mono-tabular text-muted flex items-center justify-between">
           <span>{t.brand}</span>
-          <Link to="/" className="hover:underline">
+          <Link to="/" className="min-h-[44px] inline-flex items-center hover:underline">
             {t.nav.backHome}
           </Link>
         </footer>

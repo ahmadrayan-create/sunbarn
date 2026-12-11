@@ -28,7 +28,7 @@ export function FirstTimeGuide() {
     >
       <div className="space-y-1">
         <h3 className="text-sm font-medium text-ink">
-          {lang === 'ur' ? 'بلیو بارن میں خوش آمدید — 4 آسان مراحل' : 'Welcome to Blue Barn — Quick Start Guide'}
+          {lang === 'ur' ? 'سن بارن میں خوش آمدید — 4 آسان مراحل' : 'Welcome to SunBarn — Quick Start Guide'}
         </h3>
         <p className="font-mono-tabular text-xs text-muted">
           1 Read tonight's brief · 2 Scan the munshi QR (Press P) · 3 Optimize the Sun page · 4 Check Milk & Money

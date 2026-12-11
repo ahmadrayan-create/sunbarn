@@ -70,7 +70,7 @@ export function MessageComposer({
   prominentMic = false,
   onSaveRecords,
 }: MessageComposerProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [text, setText] = useState('');
   const [stage, setStage] = useState<ComposerStage>('compose');
@@ -342,16 +342,45 @@ export function MessageComposer({
 
       {stage === 'compose' && (
         <div className="space-y-3">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-mono-tabular text-muted">
+              <span>{lang === 'ur' ? 'آزمائشی پیغامات (ایک ٹیپ):' : 'Tap sample message to test:'}</span>
+              <span className="hidden sm:inline">1-tap Urdu demo</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[
+                'صبح رانی نے 9 لیٹر دودھ دیا، بادل نے 6۔ رانی کو بخار ہے، ونڈا 2 بوری 4200',
+                'رانی کو انجکشن لگایا، 3 دن دودھ نہیں بیچنا',
+                'شام کو چاندنی نے 11 لیٹر دودھ دیا، بجلی 2 گھنٹے بند رہی',
+              ].map((sample, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setText(sample);
+                    if (savedCount !== null) setSavedCount(null);
+                    textareaRef.current?.focus();
+                  }}
+                  className="min-h-[44px] inline-flex items-center px-3 py-2 border border-hairline bg-milk-2 text-ink hover:border-ink hover:bg-butter-sun rounded-[2px] text-xs font-urdu text-right transition-colors cursor-pointer"
+                  dir="rtl"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <textarea
             ref={textareaRef}
             rows={prominentMic ? 4 : 3}
             value={text}
+            aria-label={t.composer.placeholder}
             onChange={(e) => {
               setText(e.target.value);
               if (savedCount !== null) setSavedCount(null);
             }}
             placeholder={t.composer.placeholder}
-            className="w-full p-4 bg-milk border border-hairline rounded-[2px] text-base leading-relaxed text-ink placeholder:text-muted focus:outline-none focus:border-ink resize-y"
+            className="w-full p-4 bg-milk border border-hairline rounded-[2px] text-base leading-relaxed text-ink placeholder:text-muted focus:border-ink resize-y"
           />
 
           {micError && (
@@ -379,11 +408,16 @@ export function MessageComposer({
                     <MicIcon className={prominentMic ? 'w-7 h-7' : 'w-5 h-5'} />
                   </button>
 
-                  <div className="inline-flex border border-hairline rounded-[2px] overflow-hidden text-xs font-mono-tabular">
+                  <div
+                    className="inline-flex border border-hairline rounded-[2px] overflow-hidden text-xs font-mono-tabular"
+                    role="group"
+                    aria-label="Voice recognition language"
+                  >
                     <button
                       type="button"
+                      aria-pressed={voiceLang === 'en-IN'}
                       onClick={() => handleVoiceLangToggle('en-IN')}
-                      className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 py-2 cursor-pointer transition-colors ${
                         voiceLang === 'en-IN' ? 'bg-ink text-milk' : 'bg-milk text-muted hover:text-ink'
                       }`}
                     >
@@ -391,8 +425,9 @@ export function MessageComposer({
                     </button>
                     <button
                       type="button"
+                      aria-pressed={voiceLang === 'ur-PK'}
                       onClick={() => handleVoiceLangToggle('ur-PK')}
-                      className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 py-2 cursor-pointer transition-colors ${
                         voiceLang === 'ur-PK' ? 'bg-ink text-milk' : 'bg-milk text-muted hover:text-ink'
                       }`}
                     >

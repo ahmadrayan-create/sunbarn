@@ -393,9 +393,11 @@ export function OwnerDashboardPage() {
                 </Link>
               </p>
             )}
-            <p className="font-mono-tabular text-xs text-barn-blue font-medium">
-              {t.app.leak.paybackNote}
-            </p>
+            {t.app.leak.paybackNote && (
+              <p className="font-mono-tabular text-xs text-barn-blue font-medium">
+                {t.app.leak.paybackNote}
+              </p>
+            )}
           </div>
 
           <button

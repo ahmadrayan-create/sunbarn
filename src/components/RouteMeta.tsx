@@ -9,7 +9,9 @@ export function RouteMeta() {
   useEffect(() => {
     let title = t.meta.landing;
 
-    if (pathname.startsWith('/login')) {
+    if (pathname.startsWith('/how-it-works')) {
+      title = t.meta.howItWorks;
+    } else if (pathname.startsWith('/login')) {
       title = t.meta.login;
     } else if (pathname.startsWith('/signup')) {
       title = t.meta.signup;

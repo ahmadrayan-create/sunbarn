@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LanguageToggle } from './LanguageToggle';
-import { BlueBarnMark } from './Pictograms';
+import { SunBarnMark } from './Pictograms';
 import { useLanguage } from '../context/LanguageContext';
 
 export function BackendNotice() {
@@ -21,7 +21,7 @@ export function BackendNotice() {
       <main className="max-w-xl w-full mx-auto my-auto py-16">
         <div className="border border-hairline bg-milk-2 rounded-[2px] p-6 sm:p-10">
           <div className="flex items-center gap-3 text-barn-blue mb-5">
-            <BlueBarnMark className="w-6 h-6 shrink-0" />
+            <SunBarnMark className="w-6 h-6 shrink-0" />
             <span className="font-mono-tabular text-xs text-muted">
               {t.brand}
             </span>

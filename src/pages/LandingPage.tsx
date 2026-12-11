@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { Clock } from '../components/Clock';
 import { LanguageToggle } from '../components/LanguageToggle';
@@ -8,14 +8,7 @@ import { PricingRegister } from '../components/PricingRegister';
 import { RoiCalculator } from '../components/RoiCalculator';
 import { SunArc } from '../components/SunArc';
 import { useLanguage } from '../context/LanguageContext';
-import { supabase } from '../lib/supabase';
-import {
-  clearDemoSession,
-  getDataMode,
-  setDataMode,
-  setDemoSession,
-  withTimeout,
-} from '../services/dataSource';
+import { setDataMode, setDemoSession } from '../services/dataSource';
 
 const CHAPTER_TIMES = ['05:00', '10:00', '13:00', '17:00', '21:00'] as const;
 
@@ -46,8 +39,8 @@ function getDayColor(progress: number): string {
   if (progress <= 0.65) {
     return lerpColor('#F7F4EC', '#EBD9C2', (progress - 0.35) / 0.3);
   }
-  if (progress <= 0.84) {
-    return lerpColor('#EBD9C2', '#1C2430', (progress - 0.65) / 0.19);
+  if (progress <= 0.76) {
+    return lerpColor('#EBD9C2', '#1C2430', (progress - 0.65) / 0.11);
   }
   return '#1C2430';
 }
@@ -55,13 +48,20 @@ function getDayColor(progress: number): string {
 export function LandingPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
-  const [demoLoading, setDemoLoading] = useState(false);
-  const [demoError, setDemoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get('demo') === '1') {
+      setDataMode('demo', true);
+      setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
+      navigate('/app?demo=1', { replace: true });
+    }
+  }, [searchParams, navigate]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -83,50 +83,17 @@ export function LandingPage() {
     }
   }, [prefersReducedMotion]);
 
-  const isNight = scrollProgress >= 0.76;
+  const isNight = scrollProgress >= 0.71;
   const bgColor = prefersReducedMotion ? '#F3E3D3' : getDayColor(scrollProgress);
 
   const openLocalDemo = () => {
-    setDataMode('demo', false);
+    setDataMode('demo', true);
     setDemoSession('demo-farm-okara1', 'demo@sunbarn.pk');
-    navigate('/app');
+    navigate('/app?demo=1');
   };
 
-  const handleEnterDemo = async () => {
-    setDemoError(null);
-    setDemoLoading(true);
-
-    if (
-      !supabase ||
-      getDataMode() === 'demo' ||
-      (typeof navigator !== 'undefined' && navigator.onLine === false)
-    ) {
-      openLocalDemo();
-      setDemoLoading(false);
-      return;
-    }
-
-    try {
-      const { error } = await withTimeout(
-        supabase.auth.signInWithPassword({
-          email: 'demo@sunbarn.pk',
-          password: 'sunbarn-demo-2026',
-        }),
-        5000,
-        'Demo sign-in timed out',
-      );
-      if (error) {
-        openLocalDemo();
-        return;
-      }
-      clearDemoSession();
-      setDataMode('live', false);
-      navigate('/app');
-    } catch {
-      openLocalDemo();
-    } finally {
-      setDemoLoading(false);
-    }
+  const handleEnterDemo = () => {
+    openLocalDemo();
   };
 
   const textPrimary = isNight ? 'text-milk' : 'text-ink';
@@ -139,6 +106,7 @@ export function LandingPage() {
   return (
     <div
       ref={containerRef}
+      data-night={isNight ? 'true' : 'false'}
       className={`min-h-screen ${textPrimary}`}
       style={{ backgroundColor: bgColor }}
     >
@@ -156,25 +124,31 @@ export function LandingPage() {
             <span>{t.brand}</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm">
+          <nav className="hidden md:flex items-center gap-6 text-sm" aria-label="Landing chapters and pages">
             {CHAPTER_TIMES.map((time, idx) => (
               <a
                 key={time}
                 href={`#chapter-${time.replace(':', '')}`}
-                className={`font-mono-tabular whitespace-nowrap shrink-0 transition-opacity duration-200 hover:opacity-100 ${
+                className={`font-mono-tabular whitespace-nowrap shrink-0 transition-opacity duration-200 hover:opacity-100 py-2 ${
                   activeChapter === idx
                     ? `underline decoration-2 underline-offset-4 opacity-100 font-semibold ${
-                        isNight ? 'decoration-azure-barn text-milk' : 'decoration-azure-barn text-barn-blue'
+                        isNight ? 'decoration-butter-sun text-milk' : 'decoration-barn-blue text-barn-blue'
                       }`
-                    : 'opacity-65'
+                    : 'opacity-75'
                 }`}
               >
                 {time}
               </a>
             ))}
             <Link
+              to="/how-it-works"
+              className="whitespace-nowrap shrink-0 opacity-85 hover:opacity-100 hover:underline underline-offset-4 transition-opacity duration-200 py-2"
+            >
+              {t.nav.howItWorks}
+            </Link>
+            <Link
               to="/login"
-              className="whitespace-nowrap shrink-0 opacity-80 hover:opacity-100 transition-opacity duration-200"
+              className="whitespace-nowrap shrink-0 opacity-85 hover:opacity-100 hover:underline underline-offset-4 transition-opacity duration-200 py-2"
             >
               {t.nav.signIn}
             </Link>
@@ -220,13 +194,12 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={handleEnterDemo}
-                  disabled={demoLoading}
-                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  className="inline-flex items-center justify-center min-h-[44px] px-6 py-3 bg-ink text-milk rounded-[2px] text-base font-medium hover:bg-barn-blue transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
-                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.heroActions.enterDemo}
+                  {t.landing.heroActions.enterDemo}
                 </button>
                 <Link
-                  to="/m/OKARA1"
+                  to="/m/OKARA1?demo=1"
                   className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 border ${ruleBorder} rounded-[2px] text-base font-medium hover:border-ink transition-colors duration-200 whitespace-nowrap`}
                 >
                   {t.landing.heroActions.openMunshiApp}
@@ -237,12 +210,13 @@ export function LandingPage() {
                 >
                   {t.landing.heroActions.seeSolarDay}
                 </a>
+                <Link
+                  to="/how-it-works"
+                  className="md:hidden inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap"
+                >
+                  {t.nav.howItWorks}
+                </Link>
               </div>
-              {demoError && (
-                <p className="mt-3 text-sm text-alert-red font-medium" role="alert">
-                  {demoError}
-                </p>
-              )}
             </div>
 
             <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-end">
@@ -273,8 +247,8 @@ export function LandingPage() {
                     href={`#chapter-${time.replace(':', '')}`}
                     className={`flex items-center justify-between py-1 ps-2.5 border-s-2 text-xs font-mono-tabular transition-all ${
                       activeChapter === idx
-                        ? `opacity-100 font-semibold border-azure-barn ${
-                            isNight ? 'text-milk' : 'text-barn-blue'
+                        ? `opacity-100 font-semibold ${
+                            isNight ? 'border-butter-sun text-milk' : 'border-barn-blue text-barn-blue'
                           }`
                         : 'border-transparent opacity-50 hover:opacity-80'
                     }`}
@@ -535,7 +509,9 @@ export function LandingPage() {
                   </span>
                 </div>
                 <p className="text-base mb-2">{ch.c21.briefLine1}</p>
-                <p className="text-base text-butter-sun font-medium">{ch.c21.briefLine2}</p>
+                <p className={`text-base font-medium ${isNight ? 'text-butter-sun' : 'text-barn-blue'}`}>
+                  {ch.c21.briefLine2}
+                </p>
               </div>
             </article>
 
@@ -609,14 +585,13 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={handleEnterDemo}
-                  disabled={demoLoading}
-                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-[2px] text-base font-medium transition-colors duration-200 cursor-pointer disabled:opacity-60 whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center min-h-[44px] px-6 py-3 rounded-[2px] text-base font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isNight
                       ? 'bg-butter-sun text-ink hover:bg-milk'
                       : 'bg-ink text-milk hover:bg-barn-blue'
                   }`}
                 >
-                  {demoLoading ? t.landing.closing.enteringDemo : t.landing.closing.enterDemo}
+                  {t.landing.closing.enterDemo}
                 </button>
                 <Link
                   to="/signup"
@@ -625,7 +600,7 @@ export function LandingPage() {
                   {t.landing.closing.startFree}
                 </Link>
                 <Link
-                  to="/m/OKARA1"
+                  to="/m/OKARA1?demo=1"
                   className="inline-flex items-center justify-center min-h-[44px] px-4 py-3 text-base font-medium underline underline-offset-4 hover:opacity-80 transition-opacity duration-200 whitespace-nowrap"
                 >
                   {t.nav.openMunshiDemo}
@@ -639,14 +614,17 @@ export function LandingPage() {
       <footer className={`border-t ${ruleBorder} py-8`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-mono-tabular">
           <span>{t.brand} · {t.landing.kicker}</span>
-          <div className="flex items-center gap-6">
-            <Link to="/m/OKARA1" className="hover:underline">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <Link to="/how-it-works" className="min-h-[44px] inline-flex items-center hover:underline">
+              {t.nav.howItWorks}
+            </Link>
+            <Link to="/m/OKARA1?demo=1" className="min-h-[44px] inline-flex items-center hover:underline">
               {t.nav.openMunshiDemo}
             </Link>
-            <Link to="/login" className="hover:underline">
+            <Link to="/login" className="min-h-[44px] inline-flex items-center hover:underline">
               {t.nav.signIn}
             </Link>
-            <Link to="/signup" className="hover:underline">
+            <Link to="/signup" className="min-h-[44px] inline-flex items-center hover:underline">
               {t.nav.startFree}
             </Link>
           </div>

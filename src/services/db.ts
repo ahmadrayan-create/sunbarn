@@ -1195,10 +1195,9 @@ export async function munshiJoin(code: string, pin: string): Promise<MunshiJoinR
         setOfflineCachedState(true);
         return cached;
       }
-      // Fall back to demo seed seamlessly if live munshi join cannot reach network and no cache exists
-      if (normalizedCode === 'OKARA1') {
-        return demoStore.munshiJoin(code, pin);
-      }
+    }
+    if (normalizedCode === 'OKARA1' && pin.trim() === '1234') {
+      return demoStore.munshiJoin(code, pin);
     }
     throw err;
   }

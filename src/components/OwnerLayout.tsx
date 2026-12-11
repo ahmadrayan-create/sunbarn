@@ -10,7 +10,8 @@ import { RegisterSkeleton } from './RegisterSkeleton';
 import { useLanguage } from '../context/LanguageContext';
 import { supabase } from '../lib/supabase';
 import { formatLitres, formatPKR, litresToday, sellableRevenueToday, toLocalDateKey } from '../services/calc';
-import { clearDemoSession, withTimeout } from '../services/dataSource';
+import { clearDemoSession, getDataMode, withTimeout } from '../services/dataSource';
+import { resetDemo } from '../services/demo/demoStore';
 import { updateFarm, useFarmData, type FarmDataState } from '../services/db';
 import {
   buildBaselinePlan,
@@ -153,6 +154,10 @@ export function OwnerLayout() {
               ? 'health'
               : 'today';
 
+  const isDemo =
+    location.search.includes('demo=1') ||
+    getDataMode() === 'demo';
+
   const today = new Date();
   const totalLitresToday = litresToday(farmState.records, today);
   const revenueToday = farmState.farm
@@ -280,6 +285,31 @@ export function OwnerLayout() {
 
   return (
     <div className="min-h-screen bg-milk text-ink pb-20 md:pb-12">
+      {/* Calm register strip for interactive demo mode */}
+      {isDemo && (
+        <div className="bg-milk-2 border-b border-hairline px-4 sm:px-8 py-2 text-xs font-mono-tabular flex flex-wrap items-center justify-between gap-3 text-ink no-print">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-butter-sun border border-ink/40" />
+            <span>Interactive Demo Mode (18-animal Okara farm · No login required)</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                resetDemo();
+                void farmState.refresh();
+              }}
+              className="min-h-[44px] inline-flex items-center underline hover:text-barn-blue cursor-pointer font-medium"
+            >
+              Reset Demo Data
+            </button>
+            <Link to="/login" className="min-h-[44px] inline-flex items-center underline hover:text-barn-blue">
+              Switch to Live Account
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Top Bar: Brand / Farm — Date — Actions */}
       <header className="border-b border-hairline bg-milk no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -322,6 +352,12 @@ export function OwnerLayout() {
             >
               {t.pricing.tiers[farmState.farm.plan].name}
               {farmState.farm.plan === 'free' ? ` · ${farmState.animals.length}/10` : ''}
+            </Link>
+            <Link
+              to="/how-it-works"
+              className="min-h-[44px] inline-flex items-center px-2.5 py-2 text-xs font-mono-tabular text-muted hover:text-ink hover:underline underline-offset-4 transition-colors whitespace-nowrap"
+            >
+              {t.nav.howItWorks}
             </Link>
             <LanguageToggle onAfterChange={(next) => void handleLanguageSwitch(next)} />
             <button
@@ -379,7 +415,7 @@ export function OwnerLayout() {
                 to={item.to}
                 className={`py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'border-azure-barn text-ink'
+                    ? 'border-barn-blue text-ink'
                     : 'border-transparent text-muted hover:text-ink'
                 }`}
               >
@@ -424,7 +460,7 @@ export function OwnerLayout() {
               <button
                 type="button"
                 onClick={farmState.dismissArrival}
-                className="min-h-[36px] px-2.5 py-1 border border-hairline bg-milk rounded-[2px] text-xs font-mono-tabular text-muted hover:text-ink cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 border border-hairline bg-milk rounded-[2px] text-xs font-mono-tabular text-muted hover:text-ink cursor-pointer"
               >
                 {t.app.arrival.dismiss}
               </button>

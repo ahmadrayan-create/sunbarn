@@ -5,6 +5,7 @@ export interface Translations {
   tagline: string;
   nav: {
     story: string;
+    howItWorks: string;
     signIn: string;
     startFree: string;
     enterDemo: string;
@@ -117,6 +118,7 @@ export interface Translations {
   };
   meta: {
     landing: string;
+    howItWorks: string;
     login: string;
     signup: string;
     munshi: string;
@@ -710,14 +712,71 @@ export interface Translations {
       breeding: string;
     };
   };
+  howItWorks: {
+    back: string;
+    kicker: string;
+    title: string;
+    subtitle: string;
+    jump: {
+      impact: string;
+      architecture: string;
+      algorithms: string;
+      inclusion: string;
+    };
+    impact: {
+      index: string;
+      title: string;
+      lead: string;
+      colMetric: string;
+      colPaper: string;
+      colSunBarn: string;
+      rows: {
+        metric: string;
+        paper: string;
+        sunbarn: string;
+      }[];
+    };
+    architecture: {
+      index: string;
+      title: string;
+      lead: string;
+      diagramAriaLabel: string;
+      stages: {
+        step: string;
+        title: string;
+        detail: string;
+      }[];
+    };
+    algorithms: {
+      index: string;
+      title: string;
+      lead: string;
+      unitTitle: string;
+      unitFormula: string;
+      unitNote: string;
+      solarTitle: string;
+      solarFormula: string;
+      solarSteps: string[];
+    };
+    inclusion: {
+      index: string;
+      title: string;
+      lead: string;
+      items: {
+        label: string;
+        detail: string;
+      }[];
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
   en: {
-    brand: 'Blue Barn',
+    brand: 'SunBarn',
     tagline: 'The munshi talks. The owner sees money. The farm runs on the sun.',
     nav: {
       story: 'A Day on the Farm',
+      howItWorks: 'How it works',
       signIn: 'Sign in',
       startFree: 'Start free',
       enterDemo: 'Enter demo farm',
@@ -804,14 +863,14 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         whyBetterValue: 'Zero hardware or forms: the munshi speaks Urdu, the shed runs on the sun, and it works offline.',
       },
       businessCase: {
-        kicker: 'Unit Economics · Built to Pay for Itself',
-        heading: 'The Business Case · Built to Pay for Itself',
+        kicker: 'Farm Economics · Built to Pay for Itself',
+        heading: 'Farm Economics · Built to Pay for Itself',
         subtitle:
           'Stop silent milk contamination, underperforming feed hogs, and peak-hour grid bills without buying sensors.',
         sliderLabel: 'Milking animals on farm',
         animalsUnit: 'animals',
         lossStoppedLabel: 'Estimated monthly loss stopped',
-        subscriptionLabel: 'Blue Barn subscription cost',
+        subscriptionLabel: 'SunBarn subscription cost',
         netGainLabel: 'Net monthly profit gained',
         paybackSuffix: 'return · pays for itself in',
         daysUnit: 'days',
@@ -819,30 +878,31 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         farmPlanLabel: 'Farm tier',
         enterprisePlanLabel: 'Enterprise tier',
         perMonth: '/mo',
-        scaleKicker: 'Venture Scale',
+        scaleKicker: 'Farm Advantage',
         scaleCols: {
-          wedgeTitle: 'Zero-Hardware Wedge',
+          wedgeTitle: 'Zero-Hardware Voice',
           wedgeBody: 'Works on any basic Android phone via Urdu voice & WhatsApp—no sensors or capex.',
-          roiTitle: '10× Customer ROI',
-          roiBody: 'Average 40-animal farm recovers Rs 54,000/mo for a Rs 4,999/mo subscription.',
-          expansionTitle: 'Expansion Revenue',
-          expansionBody: 'Verified daily milk & feed ledgers unlock embedded input credit, cattle insurance, and solar financing.',
+          roiTitle: 'Proven Farm ROI',
+          roiBody: 'Average 40-animal farm recovers Rs 54,000/mo in saved milk, feed math, and solar timing.',
+          expansionTitle: 'Living Farm Ledger',
+          expansionBody: 'Verified daily milk & feed ledgers unlock fair buyer rates and bank-ready statements.',
         },
       },
     },
     meta: {
-      landing: 'Blue Barn — Dairy Farm Profit & Solar Operations',
-      login: 'Sign in · Blue Barn',
-      signup: 'Start free · Blue Barn',
-      munshi: 'Munshi · Blue Barn',
-      today: 'Today · Blue Barn',
-      herd: 'Herd · Blue Barn',
-      money: 'Milk & Money · Blue Barn',
-      sun: 'Sun · Blue Barn',
-      health: 'Health · Blue Barn',
-      animal: 'Animal · Blue Barn',
-      settings: 'Settings · Blue Barn',
-      billing: 'Billing · Blue Barn',
+      landing: 'SunBarn — Dairy Farm Profit, Milk Safety & Solar Operations',
+      howItWorks: 'How It Works · SunBarn',
+      login: 'Sign in · SunBarn',
+      signup: 'Start free · SunBarn',
+      munshi: 'Munshi · SunBarn',
+      today: 'Today · SunBarn',
+      herd: 'Herd · SunBarn',
+      money: 'Milk & Money · SunBarn',
+      sun: 'Sun · SunBarn',
+      health: 'Health · SunBarn',
+      animal: 'Animal · SunBarn',
+      settings: 'Settings · SunBarn',
+      billing: 'Billing · SunBarn',
     },
     errorBoundary: {
       tag: 'Register recovery',
@@ -876,7 +936,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       enterDemoBtn: 'Enter demo farm',
       continueDemoBtn: 'Continue now with demo data',
       demoNote: 'Opens Bilal’s 18-animal Okara demo farm instantly.',
-      noAccount: 'New to Blue Barn?',
+      noAccount: 'New to SunBarn?',
       haveAccount: 'Already have a farm account?',
       goSignup: 'Start free',
       goLogin: 'Sign in',
@@ -908,7 +968,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       landingSubtitle: 'Start free with your first 10 animals. Upgrade when your herd and solar plant grow.',
       billingHeading: 'Farm plan & billing',
       billingSubtitle: 'Choose the tier that matches your shed size and solar automation.',
-      testModeNote: 'Pilot tier preview · Instant activation',
+      testModeNote: 'Test mode, no payment taken',
       herdUsageLabel: 'Registered herd',
       currentPlan: 'Current plan',
       switchPlan: 'Switch plan',
@@ -971,11 +1031,11 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         solarNowLabel: 'solar now',
       },
       leak: {
-        bannerPrefix: 'This week Blue Barn found',
+        bannerPrefix: 'This week SunBarn found',
         bannerSuffix: 'leaking',
         electricityJoin: '… and',
         electricitySuffix: 'a month in avoidable grid + diesel cost',
-        electricityOnlyPrefix: 'This week Blue Barn found',
+        electricityOnlyPrefix: 'This week SunBarn found',
         electricityOnlySuffix: 'a month in avoidable grid + diesel cost.',
         noneFound: 'This week no animals are losing money against daily feed cost.',
         viewBreakdown: 'View losing animals',
@@ -991,7 +1051,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         avgLitres: '7d avg',
         feedCost: 'Feed share',
         noLosingAnimals: 'Every milking animal is currently covering feed costs.',
-        paybackNote: 'Subscription payback: 9× covered by savings found',
+        paybackNote: '',
       },
       alerts: {
         heading: 'Open alerts',
@@ -1276,7 +1336,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           paymentRegularity: 'Buyer payment regularity',
         },
         downloadStatementBtn: 'Download farm statement',
-        statementTitle: 'Blue Barn Verified Farm Statement',
+        statementTitle: 'SunBarn Verified Farm Statement',
         weeklyReportBtn: 'Weekly profit report',
       },
       health: {
@@ -1359,8 +1419,8 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       pwa: {
         installBtn: 'Install app',
         installIosBtn: 'Add to Home Screen',
-        iosTitle: 'Install Blue Barn on iPhone / iPad',
-        iosSteps: 'Tap Share in Safari, then choose Add to Home Screen so Blue Barn opens offline in standalone mode.',
+        iosTitle: 'Install SunBarn on iPhone / iPad',
+        iosSteps: 'Tap Share in Safari, then choose Add to Home Screen so SunBarn opens offline in standalone mode.',
         sectionTitle: 'Offline app install',
         installedNote: 'Running as an installed offline-ready app.',
       },
@@ -1434,12 +1494,134 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         breeding: 'Breeding',
       },
     },
+    howItWorks: {
+      back: '← Back',
+      kicker: 'Engineering & Impact Broadsheet · Okara to Lahore',
+      title: 'How SunBarn Works',
+      subtitle:
+        'From spoken Urdu voice notes in the parlour to deterministic per-animal unit economics, antibiotic milk-hold locks, and 15-minute solar load scheduling.',
+      jump: {
+        impact: '01. Impact',
+        architecture: '02. Pipeline',
+        algorithms: '03. Algorithms',
+        inclusion: '04. Inclusion',
+      },
+      impact: {
+        index: '01',
+        title: 'The Real-World Problem & Quantified Impact',
+        lead: 'Manual paper registers and delayed phone calls hide daily per-animal losses, antibiotic spoilage risk, and avoidable WAPDA peak grid charges.',
+        colMetric: 'Operational Area',
+        colPaper: 'Paper Register & Phone Calls',
+        colSunBarn: 'SunBarn',
+        rows: [
+          {
+            metric: 'Daily reconciliation',
+            paper: '~2 hrs/day manual tallying & missed calls between Okara and Lahore',
+            sunbarn: '15-sec Urdu voice or text log synced straight to the owner ledger',
+          },
+          {
+            metric: 'Spoilage prevention',
+            paper: 'Entire 400 L chiller batch at risk if treated cow milk is mixed in',
+            sunbarn: 'Automatic antibiotic milk-hold lock isolates treated animals immediately',
+          },
+          {
+            metric: 'WAPDA & outages',
+            paper: 'Chillers & chaff cutters run blindly on peak grid or fail mid-outage',
+            sunbarn: 'Solar load shifting & pre-cool scheduling recover Rs 15,000–35,000/mo',
+          },
+          {
+            metric: 'Herd unit economics',
+            paper: 'Blended herd totals hide feed-losing animals for months',
+            sunbarn: 'Live daily Rs/day profit calculation per cow and buffalo',
+          },
+        ],
+      },
+      architecture: {
+        index: '02',
+        title: 'System Architecture & Data Pipeline',
+        lead: 'Every munshi utterance traverses five deterministic stages—with zero hardware sensors and instant localStorage outbox resilience when rural 3G drops.',
+        diagramAriaLabel:
+          'Five-stage SunBarn data pipeline from Urdu voice input to real-time owner profit and solar schedule',
+        stages: [
+          {
+            step: '01',
+            title: 'Urdu Voice / Text',
+            detail: 'Web Speech API + Eastern digit cleanup on any phone',
+          },
+          {
+            step: '02',
+            title: 'Schema Extraction',
+            detail: 'Structured AI parse with deterministic on-device regex fallback',
+          },
+          {
+            step: '03',
+            title: 'Atomic Ledger & Locks',
+            detail: 'DB triggers generate alerts & set milk_hold_until dates',
+          },
+          {
+            step: '04',
+            title: 'Offline Outbox Queue',
+            detail: 'localStorage queue retries automatically when 3G returns',
+          },
+          {
+            step: '05',
+            title: 'Owner Profit & Solar',
+            detail: 'Live PKR unit economics & 96-slot solar schedule view',
+          },
+        ],
+      },
+      algorithms: {
+        index: '03',
+        title: 'Algorithms Under the Hood',
+        lead: 'All financial and energy calculations execute in pure TypeScript modules (calc.ts and energy.ts) with zero opaque magic.',
+        unitTitle: 'Per-Animal Unit Economics & Milk-Hold Mask',
+        unitFormula:
+          'Profit_i = (Litres_i × Price × HoldMask_i) − (TotalFeed7d / (MilkingCount × 7))',
+        unitNote:
+          'HoldMask_i evaluates to 0 whenever animals.milk_hold_until >= today, immediately accounting for discarded milk revenue during antibiotic withdrawal periods.',
+        solarTitle: 'Solar Farm Day: 15-Minute Greedy Peak-Shaving Scheduler',
+        solarFormula: 'P_solar(t) = P_kw × max(0, sin(π × (t − 6) / 12))  for t ∈ [6, 18]',
+        solarSteps: [
+          'Discretizes the 24-hour farm day into 96 steps of 0.25 hours (15 minutes) and models clear-sky photovoltaic output with the half-sine curve above.',
+          'Sorts flexible machines (pumps, chaff cutters, chillers) by descending kW demand and places each load across feasible slots to minimize grid draw max(0, P_load − P_solar) while strictly avoiding load-shedding outage intervals.',
+          'Automatically injects a 1-hour 3.0 kW chiller pre-cool block immediately prior to scheduled load-shedding windows so evening milk stays cold without diesel backup.',
+        ],
+      },
+      inclusion: {
+        index: '04',
+        title: 'Accessibility & Inclusion by Design',
+        lead: 'Engineered for shared entry-level Android handsets in noisy sheds and bilingual farm owners reviewing books at night.',
+        items: [
+          {
+            label: '360px Mobile-First Layout',
+            detail: 'Single-column munshi flow with >= 44px thumb tap targets and zero horizontal scroll at 360px.',
+          },
+          {
+            label: 'English & Urdu RTL Nastaliq',
+            detail: 'Instant language toggle flips document direction to RTL with Noto Nastaliq Urdu at 2.1 line height.',
+          },
+          {
+            label: 'Eastern-to-Western Digit Normalization',
+            detail: 'Automatically converts Eastern Arabic/Urdu numerals (۰-۹) into standard 0-9 Western digits during parsing and display.',
+          },
+          {
+            label: 'Offline-First Outbox Resilience',
+            detail: 'Rural 3G dropouts queue records safely in localStorage and flush silently when connectivity resumes.',
+          },
+          {
+            label: 'WCAG AA Contrast & Reduced Motion',
+            detail: 'High-contrast ink on warm paper, visible keyboard focus rings across day and night modes, and prefers-reduced-motion compliance.',
+          },
+        ],
+      },
+    },
   },
   ur: {
-    brand: 'بلیو بارن',
+    brand: 'سن بارن',
     tagline: 'منشی بولتا ہے۔ مالک پیسہ دیکھتا ہے۔ فارم دھوپ پر چلتا ہے۔',
     nav: {
       story: 'فارم کا ایک دن',
+      howItWorks: 'طریقہ کار',
       signIn: 'سائن ان',
       startFree: 'مفت شروع کریں',
       enterDemo: 'ڈیمو فارم دیکھیں',
@@ -1526,14 +1708,14 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         whyBetterValue: 'کوئی اضافی مشینری یا فارم نہیں: منشی اردو میں بولتا ہے، فارم دھوپ پر چلتا ہے، اور آف لائن بھی چلتا ہے۔',
       },
       businessCase: {
-        kicker: 'کاروباری حساب · خود اپنا خرچ نکالنے والا نظام',
-        heading: 'کاروباری فائدہ · خود اپنا خرچ نکالے',
+        kicker: 'فارم کا حساب · خود اپنا خرچ نکالنے والا نظام',
+        heading: 'فارم بچت کا خود حساب لگائیں',
         subtitle:
           'بغیر کسی سینسر کے دودھ کی خرابی، خسارے والے جانوروں اور دوپہر کی مہنگی بجلی کا نقصان روکیں۔',
         sliderLabel: 'فارم پر دودھ دینے والے جانور',
         animalsUnit: 'جانور',
         lossStoppedLabel: 'ماہانہ متوقع بچت (نقصان کی روک تھام)',
-        subscriptionLabel: 'بلیو بارن ماہانہ فیس',
+        subscriptionLabel: 'سن بارن ماہانہ فیس',
         netGainLabel: 'خالص ماہانہ اضافی منافع',
         paybackSuffix: 'منافع · خرچ وصولی صرف',
         daysUnit: 'دن میں',
@@ -1541,30 +1723,31 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         farmPlanLabel: 'فارم پلان',
         enterprisePlanLabel: 'انٹرپرائز پلان',
         perMonth: '/ماہ',
-        scaleKicker: 'کاروباری پھیلاؤ',
+        scaleKicker: 'فارم کے فوائد',
         scaleCols: {
           wedgeTitle: 'بغیر کسی ہارڈویئر کے شروعات',
           wedgeBody: 'کسی بھی سادہ اینڈرائیڈ فون پر اردو آواز اور واٹس ایپ کے ذریعے چلتا ہے—کوئی سینسر یا اضافی سرمایہ نہیں۔',
-          roiTitle: '10× گاہک منافع',
-          roiBody: '40 جانوروں والا عام فارم Rs 4,999 ماہانہ فیس کے بدلے Rs 54,000 ماہانہ بچاتا ہے۔',
-          expansionTitle: 'اضافی مالیاتی آمدن',
-          expansionBody: 'روزانہ تصدیق شدہ دودھ اور چارے کے کھاتے سے ونڈا قرض، مویشی بیمہ اور سولر فنانسنگ کھلتی ہے۔',
+          roiTitle: 'فارم منافع کی حفاظت',
+          roiBody: '40 جانوروں والا عام فارم دودھ کی بچت، فی جانور حساب اور سولر ٹائمنگ سے ماہانہ ہزاروں روپے بچاتا ہے۔',
+          expansionTitle: 'زندہ فارم کھاتہ',
+          expansionBody: 'روزانہ تصدیق شدہ دودھ اور چارے کا کھاتہ باڑے کو منظم اور بینک کے لیے تیار رکھتا ہے۔',
         },
       },
     },
     meta: {
-      landing: 'بلیو بارن — ڈیری فارم منافع اور سولر آپریشنز',
-      login: 'سائن ان · بلیو بارن',
-      signup: 'مفت شروع کریں · بلیو بارن',
-      munshi: 'منشی · بلیو بارن',
-      today: 'آج · بلیو بارن',
-      herd: 'ریوڑ · بلیو بارن',
-      money: 'دودھ اور پیسہ · بلیو بارن',
-      sun: 'سولر · بلیو بارن',
-      health: 'صحت · بلیو بارن',
-      animal: 'جانور · بلیو بارن',
-      settings: 'ترتیبات · بلیو بارن',
-      billing: 'بلنگ · بلیو بارن',
+      landing: 'سن بارن — ڈیری فارم منافع اور سولر آپریشنز',
+      howItWorks: 'طریقہ کار · سن بارن',
+      login: 'سائن ان · سن بارن',
+      signup: 'مفت شروع کریں · سن بارن',
+      munshi: 'منشی · سن بارن',
+      today: 'آج · سن بارن',
+      herd: 'ریوڑ · سن بارن',
+      money: 'دودھ اور پیسہ · سن بارن',
+      sun: 'سولر · سن بارن',
+      health: 'صحت · سن بارن',
+      animal: 'جانور · سن بارن',
+      settings: 'ترتیبات · سن بارن',
+      billing: 'بلنگ · سن بارن',
     },
     errorBoundary: {
       tag: 'رجسٹر بحالی',
@@ -1598,7 +1781,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       enterDemoBtn: 'ڈیمو فارم دیکھیں',
       continueDemoBtn: 'ابھی ڈیمو ڈیٹا کے ساتھ جاری رکھیں',
       demoNote: 'اوکاڑہ کے 18 جانوروں والا بلال کا ڈیمو فارم کھولتا ہے۔',
-      noAccount: 'بلیو بارن پر نئے ہیں؟',
+      noAccount: 'سن بارن پر نئے ہیں؟',
       haveAccount: 'پہلے سے فارم اکاؤنٹ موجود ہے؟',
       goSignup: 'مفت شروع کریں',
       goLogin: 'سائن ان',
@@ -1630,7 +1813,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
       landingSubtitle: 'پہلے 10 جانوروں کے ساتھ مفت شروع کریں۔ ریوڑ اور سولر بڑھنے پر پلان بدلیں۔',
       billingHeading: 'فارم پلان اور بلنگ',
       billingSubtitle: 'اپنے باڑے کے جانوروں اور سولر نظام کے مطابق پلان منتخب کریں۔',
-      testModeNote: 'پائلٹ پلان پیش منظر · فوری فعالی',
+      testModeNote: 'ٹیسٹ موڈ، کوئی ادائیگی نہیں لی جا رہی',
       herdUsageLabel: 'رجسٹرڈ جانور',
       currentPlan: 'موجودہ پلان',
       switchPlan: 'پلان بدلیں',
@@ -1693,11 +1876,11 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         solarNowLabel: 'اس وقت سولر',
       },
       leak: {
-        bannerPrefix: 'اس ہفتے بلیو بارن نے',
+        bannerPrefix: 'اس ہفتے سن بارن نے',
         bannerSuffix: 'کا نقصان پکڑا',
         electricityJoin: '… اور ماہانہ',
         electricitySuffix: 'گرڈ بجلی و ڈیزل کے جو بچ سکتے ہیں',
-        electricityOnlyPrefix: 'اس ہفتے بلیو بارن نے ماہانہ',
+        electricityOnlyPrefix: 'اس ہفتے سن بارن نے ماہانہ',
         electricityOnlySuffix: 'کی بجلی اور ڈیزل بچت پکڑی جو دھوپ ادا کر سکتی ہے۔',
         noneFound: 'اس ہفتے کوئی جانور روزانہ چارے سے کم کمائی نہیں کر رہا۔',
         viewBreakdown: 'خسارے والے جانور دیکھیں',
@@ -1713,7 +1896,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         avgLitres: '7 دن اوسط',
         feedCost: 'چارہ حصہ',
         noLosingAnimals: 'اس وقت ہر دودھ والا جانور اپنا چارہ نکال رہا ہے۔',
-        paybackNote: 'فیس کی وصولی: بچت سے 9× زیادہ فائدہ',
+        paybackNote: '',
       },
       alerts: {
         heading: 'کھلے الرٹس',
@@ -1998,7 +2181,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
           paymentRegularity: 'خریداروں سے بروقت وصولی',
         },
         downloadStatementBtn: 'فارم اسٹیٹمنٹ ڈاؤن لوڈ کریں',
-        statementTitle: 'بلیو بارن تصدیق شدہ فارم اسٹیٹمنٹ',
+        statementTitle: 'سن بارن تصدیق شدہ فارم اسٹیٹمنٹ',
         weeklyReportBtn: 'ہفتہ وار منافع رپورٹ',
       },
       health: {
@@ -2082,7 +2265,7 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         installBtn: 'ایپ انسٹال کریں',
         installIosBtn: 'ہوم اسکرین پر شامل کریں',
         iosTitle: 'آئی فون / آئی پیڈ پر انسٹال کریں',
-        iosSteps: 'سفاری میں شیئر بٹن دبائیں اور ہوم اسکرین پر شامل کریں منتخب کریں تاکہ بلیو بارن آف لائن بھی کھلے۔',
+        iosSteps: 'سفاری میں شیئر بٹن دبائیں اور ہوم اسکرین پر شامل کریں منتخب کریں تاکہ سن بارن آف لائن بھی کھلے۔',
         sectionTitle: 'آف لائن ایپ انسٹال',
         installedNote: 'آف لائن ایپ موڈ میں فعال ہے۔',
       },
@@ -2154,6 +2337,127 @@ export const TRANSLATIONS: Record<FarmLanguage, Translations> = {
         payment: 'ادائیگی',
         vaccination: 'ٹیکہ کاری',
         breeding: 'نسل کشی',
+      },
+    },
+    howItWorks: {
+      back: '← واپس',
+      kicker: 'سسٹم آرکیٹیکچر اور عملی اثر · اوکاڑہ تا لاہور',
+      title: 'سن بارن کیسے کام کرتا ہے',
+      subtitle:
+        'باڑے میں بولی گئی اردو آواز سے لے کر فی جانور یومیہ منافع، اینٹی بائیوٹک دودھ کی حفاظت، اور 15 منٹ کے سولر شیڈول تک مکمل نظام۔',
+      jump: {
+        impact: '01. عملی اثر',
+        architecture: '02. پائپ لائن',
+        algorithms: '03. الگورتھم',
+        inclusion: '04. رسائی',
+      },
+      impact: {
+        index: '01',
+        title: 'حقیقی مسئلہ اور عملی اثر',
+        lead: 'کاغذ کے رجسٹر اور فون کالز روزانہ نقصان، دودھ خراب ہونے کے خطرے، اور واپڈا کے مہنگے نرخوں کو چھپا دیتے ہیں۔',
+        colMetric: 'عملی پہلو',
+        colPaper: 'کاغذ کا رجسٹر اور فون کالز',
+        colSunBarn: 'سن بارن',
+        rows: [
+          {
+            metric: 'روزانہ حساب کتاب',
+            paper: 'اوکاڑہ اور لاہور کے درمیان روزانہ تقریباً 2 گھنٹے کا حساب اور مس کالز',
+            sunbarn: '15 سیکنڈ کا اردو صوتی یا تحریری اندراج براہ راست مالک کے کھاتے میں',
+          },
+          {
+            metric: 'دودھ ضائع ہونے سے بچاؤ',
+            paper: 'علاج والی گائے یا بھینس کا دودھ ملنے سے پورا 400 لیٹر چلر خراب ہونے کا خطرہ',
+            sunbarn: 'علاج کے ساتھ ہی خودکار دودھ روک لاک تاکہ خراب دودھ الگ رہے',
+          },
+          {
+            metric: 'واپڈا اور لوڈشیڈنگ',
+            paper: 'چلر اور ٹوکہ مہنگے پیک آورز میں چلنا یا بجلی بند ہونے سے دودھ خراب ہونا',
+            sunbarn: 'سولر شیڈولنگ اور پری کولنگ سے ماہانہ Rs 15,000 تا 35,000 کی بچت',
+          },
+          {
+            metric: 'فی جانور منافع',
+            paper: 'مجموعی اوسط میں نقصان دینے والے جانور مہینوں تک چھپے رہتے ہیں',
+            sunbarn: 'ہر گائے اور بھینس کا روزانہ خالص منافع یا نقصان روپے میں',
+          },
+        ],
+      },
+      architecture: {
+        index: '02',
+        title: 'سسٹم آرکیٹیکچر اور ڈیٹا پائپ لائن',
+        lead: 'منشی کا ہر پیغام پانچ مراحل سے گزرتا ہے—بغیر کسی مہنگے سینسر کے اور دیہی 3G بند ہونے پر آف لائن بیک اپ کے ساتھ۔',
+        diagramAriaLabel:
+          'سن بارن کی پانچ مراحل پر مشتمل ڈیٹا پائپ لائن: اردو آواز سے مالک کے منافع اور سولر شیڈول تک',
+        stages: [
+          {
+            step: '01',
+            title: 'اردو آواز / تحریر',
+            detail: 'سادہ اینڈرائیڈ فون پر بول کر یا لکھ کر اندراج',
+          },
+          {
+            step: '02',
+            title: 'اسکیما تجزیہ',
+            detail: 'اے آئی تجزیہ اور فون پر آف لائن اصولی بیک اپ',
+          },
+          {
+            step: '03',
+            title: 'ایٹامک کھاتہ اور لاک',
+            detail: 'ڈیٹا بیس ٹریگر سے الرٹ اور دودھ روک کی تاریخ',
+          },
+          {
+            step: '04',
+            title: 'آف لائن آؤٹ باکس',
+            detail: 'انٹرنیٹ بند ہونے پر لوکل محفوظ قطار اور خودکار سنک',
+          },
+          {
+            step: '05',
+            title: 'منافع اور سولر ویو',
+            detail: 'مالک کے لیے براہ راست روپے کا کھاتہ اور سولر پلان',
+          },
+        ],
+      },
+      algorithms: {
+        index: '03',
+        title: 'بنیادی الگورتھمز اور ریاضی',
+        lead: 'تمام مالی اور توانائی کے حساب خالص ٹائپ اسکرپٹ ماڈیولز (calc.ts اور energy.ts) میں واضح اصولوں کے تحت چلتے ہیں۔',
+        unitTitle: 'فی جانور منافع اور دودھ روک ماسک',
+        unitFormula:
+          'Profit_i = (Litres_i × Price × HoldMask_i) − (TotalFeed7d / (MilkingCount × 7))',
+        unitNote:
+          'جب animals.milk_hold_until آج کی تاریخ یا اس کے بعد کی ہو تو HoldMask_i صفر ہو جاتا ہے، تاکہ روکے گئے دودھ کی آمدنی فوری طور پر منفی یا صفر شمار ہو۔',
+        solarTitle: 'سولر فارم ڈے: 15 منٹ کا پیک شیونگ شیڈیولر',
+        solarFormula: 'P_solar(t) = P_kw × max(0, sin(π × (t − 6) / 12))  for t ∈ [6, 18]',
+        solarSteps: [
+          'پوری دن رات کو 15 منٹ (0.25 گھنٹے) کے 96 حصوں میں تقسیم کر کے سورج کی پیداوار کا سائن کرو ماڈل بنایا جاتا ہے۔',
+          'زیادہ واٹ والی مشینوں کو ترتیب سے ایسے اوقات میں رکھا جاتا ہے جہاں گرڈ کا استعمال max(0, P_load − P_solar) کم سے کم ہو اور لوڈشیڈنگ کے اوقات سے بچا جا سکے۔',
+          'لوڈشیڈنگ شروع ہونے سے فوراً پہلے 1 گھنٹے کا 3.0 kW چلر پری کولنگ بلاک خودکار طور پر شامل کیا جاتا ہے تاکہ شام کا دودھ ٹھنڈا رہے۔',
+        ],
+      },
+      inclusion: {
+        index: '04',
+        title: 'رسائی اور شمولیت کی خصوصیات',
+        lead: 'باڑے کے شور میں استعمال ہونے والے سادہ اینڈرائیڈ فونز اور دو لسانی مالکان کی آسانی کے لیے ڈیزائن کیا گیا۔',
+        items: [
+          {
+            label: '360px موبائل فرسٹ لے آؤٹ',
+            detail: 'ایک کالم پر مشتمل منشی اسکرین، 44px یا اس سے بڑے بٹن اور بغیر کسی افقی اسکرول کے۔',
+          },
+          {
+            label: 'انگریزی اور اردو نستعلیق (RTL)',
+            detail: 'ایک بٹن سے پورا صفحہ دائیں سے بائیں (RTL) اور خوبصورت اردو نستعلیق رسم الخط میں منتقل ہوتا ہے۔',
+          },
+          {
+            label: 'ہندوستانی/اردو سے مغربی ہندسوں کی تبدیلی (۰-۹ → 0-9)',
+            detail: 'تحریر اور آواز میں آنے والے اردو ہندسے خودکار طور پر واضح مغربی اعداد 0-9 میں تبدیل ہوتے ہیں۔',
+          },
+          {
+            label: 'آف لائن آؤٹ باکس تحفظ',
+            detail: 'دیہی علاقوں میں انٹرنیٹ منقطع ہونے پر اندراجات محفوظ رہتے ہیں اور سگنل آتے ہی اپ لوڈ ہو جاتے ہیں۔',
+          },
+          {
+            label: 'WCAG AA کنٹراسٹ اور کم حرکت کا احترام',
+            detail: 'دن اور رات کے رنگوں میں واضح تحریر، کی بورڈ فوکس، اور prefers-reduced-motion کی مکمل پابندی۔',
+          },
+        ],
       },
     },
   },
